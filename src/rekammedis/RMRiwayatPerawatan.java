@@ -39479,66 +39479,20 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                                  "</tr>"
                             );
 
-                            int a,b;
-                            String[] urut={"18","17","16","15","14","13","12","11","21","22","23","24","25","26","27","28","55","54","53","52","51","61","62","63","64","65","85","84","83","82","81","71","72","73","74","75","48","47","46","45","44","43","42","41","31","32","33","34","35","36","37","38"};
-                            int[] awal={0,16,26,36},akhir={16,26,36,52};
-                            String[] kondisiGigi=new String[urut.length],ketGigi=new String[urut.length];
-                            
-                            try {
-                                rs3=koneksi.prepareStatement("select penilaian_awal_medis_gigi_odontogram.no_gigi,penilaian_awal_medis_gigi_odontogram.kondisi,penilaian_awal_medis_gigi_odontogram.keterangan from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat='"+norawat+"'").executeQuery();
-                                while(rs3.next()){
-                                    for(a=0;a<urut.length;a++){
-                                        if(urut[a].equals(rs3.getString("no_gigi"))){
-                                            kondisiGigi[a]=rs3.getString("kondisi");
-                                            ketGigi[a]=rs3.getString("keterangan");
-                                        }
-                                    }
-                                }
-                            } catch (Exception e) {
-                                System.out.println("Notif : "+e);
-                            } finally{
-                                if(rs3!=null){
-                                    rs3.close();
-                                }
-                            }
-                            
+                            // RSPK: odontogram diambil dari modul Odontogram RS (tabel odontogram_detail), bukan penilaian_awal_medis_gigi_odontogram
+                            String dataGigi=RMOdontogram.dataGambar(koneksi,norawat);
                             htmlContent.append(
                                  "<tr>").append(
                                     "<td valign='top'>").append(
                                        "II. STATUS ODONTOGRAM").append(
-                                       "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>"
+                                       "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").append(
+                                          "<tr>").append(
+                                             "<td border='0' align='center'><img alt='Odontogram' src='").append(widget.PanelOdontogram.urlGambar(dataGigi,1200)).append("' width='600' height='").append(Math.round(600.0*widget.PanelOdontogram.TINGGI_DASAR/widget.PanelOdontogram.LEBAR_DASAR)).append("'></td>").append(
+                                          "</tr>").append(
+                                          "<tr>").append(
+                                             "<td border='0'>").append(RMOdontogram.htmlKeterangan(dataGigi)).append("</td>").append(
+                                          "</tr>"
                             );
-                            for(a=0;a<awal.length;a++){
-                                htmlContent.append(
-                                     "<tr>").append(
-                                        "<td border='0' align='center'>").append(
-                                           "<table border='0' align='center' cellpadding='0' cellspacing='1' bgcolor='#8c8c8c'>").append(
-                                              "<tr>"
-                                );
-                                for(b=awal[a];b<akhir[a];b++){
-                                    htmlContent.append("<td width='34' height='30' align='center' style='border-right:0px;border-bottom:0px' bgcolor='").append(kondisiGigi[b]==null?"#FFFFFF":"#FFF4BE").append("'>").append(urut[b]).append("<br>").append(kondisiGigi[b]==null?"&nbsp;":kondisiGigi[b].substring(0,3)).append("</td>");
-                                }
-                                htmlContent.append(
-                                              "</tr>").append(
-                                           "</table>").append(
-                                        "</td>").append(
-                                     "</tr>"
-                                );
-                            }
-                            htmlContent.append(
-                                 "<tr>").append(
-                                    "<td bgcolor='#FFFAF8' align='center'>No. Gigi - Kondisi - Keterangan</td>").append(
-                                 "</tr>"
-                            );
-                            for(a=0;a<urut.length;a++){
-                                if(kondisiGigi[a]!=null){
-                                    htmlContent.append(
-                                         "<tr>").append(
-                                            "<td>Gigi ").append(urut[a]).append(" : ").append(kondisiGigi[a]).append(ketGigi[a].equals("")?"":" ("+ketGigi[a]+")").append("</td>").append(
-                                         "</tr>"
-                                    );
-                                }
-                            }
                             htmlContent.append(
                                        "</table>").append(
                                     "</td>").append(

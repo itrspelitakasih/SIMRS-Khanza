@@ -180,6 +180,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
         }
         tbOdontogram1.setDefaultRenderer(Object.class, new WarnaTable());
         PanelGigi1.setModel(tabModeGigiDetail);
+        pasangOdontogramRS();
         
         TNoRw.setDocument(new batasInput((byte)17).getKata(TNoRw));    
         KdDokter.setDocument(new batasInput((byte)20).getKata(KdDokter));  
@@ -1658,63 +1659,15 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
             param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
             finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",tbObat.getValueAt(tbObat.getSelectedRow(),5).toString());
             param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+tbObat.getValueAt(tbObat.getSelectedRow(),6).toString()+"\nID "+(finger.equals("")?tbObat.getValueAt(tbObat.getSelectedRow(),5).toString():finger)+"\n"+Valid.SetTgl3(tbObat.getValueAt(tbObat.getSelectedRow(),7).toString()));
+            // RSPK: gambar odontogram PDGI + keterangan dari tabel odontogram_detail
+            String dataGigiCetak=RMOdontogram.dataGambar(koneksi,tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
+            param.put("odontogram",widget.PanelOdontogram.gambarCetak(dataGigiCetak,1360));
+            param.put("ket_odontogram",keteranganCetakGigi(dataGigiCetak));
             Valid.MyReportqry("rptCetakPengkajianAwalMedisGigiMulut.jasper","report","::[ Laporan Pengkajian Awal Medis Rawat Jalan Gigi dan Mulut ]::",
                 "select penilaian_awal_medis_gigi_mulut.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,pasien.jk,penilaian_awal_medis_gigi_mulut.tanggal,penilaian_awal_medis_gigi_mulut.kd_dokter,dokter.nm_dokter,penilaian_awal_medis_gigi_mulut.anamnesis,penilaian_awal_medis_gigi_mulut.hubungan,penilaian_awal_medis_gigi_mulut.keluhan_utama,penilaian_awal_medis_gigi_mulut.rps,"+
                 "penilaian_awal_medis_gigi_mulut.rpd,penilaian_awal_medis_gigi_mulut.rpo,penilaian_awal_medis_gigi_mulut.alergi,penilaian_awal_medis_gigi_mulut.riwayat_keluarga,penilaian_awal_medis_gigi_mulut.occlusi,penilaian_awal_medis_gigi_mulut.torus_palatinus,penilaian_awal_medis_gigi_mulut.torus_mandibularis,penilaian_awal_medis_gigi_mulut.supernumerary,penilaian_awal_medis_gigi_mulut.ket_supernumerary,"+
                 "penilaian_awal_medis_gigi_mulut.gigi_anomali,penilaian_awal_medis_gigi_mulut.ket_gigi_anomali,penilaian_awal_medis_gigi_mulut.diastema,penilaian_awal_medis_gigi_mulut.ket_diastema,penilaian_awal_medis_gigi_mulut.lain_lain,penilaian_awal_medis_gigi_mulut.data_penunjang,penilaian_awal_medis_gigi_mulut.diagnosa,penilaian_awal_medis_gigi_mulut.masalah_keperawatan,penilaian_awal_medis_gigi_mulut.terapi,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='11') as g11,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='12') as g12,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='13') as g13,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='14') as g14,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='15') as g15,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='16') as g16,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='17') as g17,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='18') as g18,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='21') as g21,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='22') as g22,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='23') as g23,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='24') as g24,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='25') as g25,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='26') as g26,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='27') as g27,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='28') as g28,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='31') as g31,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='32') as g32,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='33') as g33,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='34') as g34,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='35') as g35,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='36') as g36,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='37') as g37,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='38') as g38,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='41') as g41,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='42') as g42,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='43') as g43,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='44') as g44,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='45') as g45,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='46') as g46,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='47') as g47,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='48') as g48,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='51') as g51,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='52') as g52,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='53') as g53,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='54') as g54,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='55') as g55,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='61') as g61,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='62') as g62,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='63') as g63,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='64') as g64,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='65') as g65,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='71') as g71,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='72') as g72,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='73') as g73,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='74') as g74,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='75') as g75,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='81') as g81,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='82') as g82,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='83') as g83,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='84') as g84,"+
-                "(select left(penilaian_awal_medis_gigi_odontogram.kondisi,3) from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.no_gigi='85') as g85,"+
-                "(select group_concat(concat(penilaian_awal_medis_gigi_odontogram.no_gigi,' : ',penilaian_awal_medis_gigi_odontogram.keterangan) order by penilaian_awal_medis_gigi_odontogram.no_gigi separator '; ') from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=penilaian_awal_medis_gigi_mulut.no_rawat and penilaian_awal_medis_gigi_odontogram.keterangan<>'') as ket_gigi "+
+                "'' as ket_gigi "+
                 "from penilaian_awal_medis_gigi_mulut inner join reg_periksa on penilaian_awal_medis_gigi_mulut.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
                 "inner join dokter on penilaian_awal_medis_gigi_mulut.kd_dokter=dokter.kd_dokter where penilaian_awal_medis_gigi_mulut.no_rawat='"+tbObat.getValueAt(tbObat.getSelectedRow(),0).toString()+"'",param
             );
@@ -2239,6 +2192,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
         MasalahKeperawatan.setText("");
         Terapi.setText("");
         Valid.tabelKosong(tabModeGigi);
+        muatOdontogramRS();
         Tanggal.setDate(new Date());
         TabRawat.setSelectedIndex(0);
         KeluhanUtama.requestFocus();
@@ -2276,10 +2230,8 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
             Diagnosa.setText(tbObat.getValueAt(tbObat.getSelectedRow(),24).toString());
             MasalahKeperawatan.setText(tbObat.getValueAt(tbObat.getSelectedRow(),25).toString());
             Terapi.setText(tbObat.getValueAt(tbObat.getSelectedRow(),26).toString());
-            Valid.tabelKosong(tabModeGigi);
-            for(i=0;i<tabModeGigiDetail.getRowCount();i++){
-                tabModeGigi.addRow(new Object[]{tabModeGigiDetail.getValueAt(i,0),tabModeGigiDetail.getValueAt(i,1),tabModeGigiDetail.getValueAt(i,2)});
-            }
+            GambarGigi.setData(GambarGigi1.getData());
+            LInfoGigi.setText("Odontogram tersimpan.");
         }
     }
 
@@ -2321,6 +2273,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
         TCari.setText(norwt);
         DTPCari2.setDate(tgl2);
         isRawat(); 
+        muatOdontogramRS();
         runBackground(() ->tampil());
     }
     public void setTampil(){
@@ -2329,6 +2282,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
 
     public void isCek(){
         BtnSimpan.setEnabled(akses.getpenilaian_awal_medis_gigi_mulut());
+        GambarGigi.setBisaDitandai(akses.getpenilaian_awal_medis_gigi_mulut());
         BtnHapus.setEnabled(akses.getpenilaian_awal_medis_gigi_mulut());
         BtnEdit.setEnabled(akses.getpenilaian_awal_medis_gigi_mulut());
         BtnPrint.setEnabled(akses.getpenilaian_awal_medis_gigi_mulut()); 
@@ -2363,16 +2317,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
                     LainLain.getText(),DataPenunjang.getText(),Diagnosa.getText(),MasalahKeperawatan.getText(),Terapi.getText()
                 });
                 LCount.setText(""+tabMode.getRowCount());
-                Valid.tabelKosong(tabModeGigiDetail);
-                for(i=0;i<tabModeGigi.getRowCount();i++){
-                    if(Sequel.menyimpantf2("penilaian_awal_medis_gigi_odontogram","?,?,?,?",4,new String[]{
-                            TNoRw.getText(),tabModeGigi.getValueAt(i,0).toString(),tabModeGigi.getValueAt(i,1).toString(),tabModeGigi.getValueAt(i,2).toString()
-                        })==true){
-                        tabModeGigiDetail.addRow(new Object[]{
-                            tabModeGigi.getValueAt(i,0).toString(),tabModeGigi.getValueAt(i,1).toString(),tabModeGigi.getValueAt(i,2).toString()
-                        });
-                    }
-                }
+                simpanOdontogramRS();
                 TNoRM1.setText(TNoRM.getText());
                 TPasien1.setText(TPasien.getText());
                 emptTeks();
@@ -2414,17 +2359,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
                 tbObat.setValueAt(Diagnosa.getText(),tbObat.getSelectedRow(),24);
                 tbObat.setValueAt(MasalahKeperawatan.getText(),tbObat.getSelectedRow(),25);
                 tbObat.setValueAt(Terapi.getText(),tbObat.getSelectedRow(),26);
-                Sequel.meghapus("penilaian_awal_medis_gigi_odontogram","no_rawat",tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
-                Valid.tabelKosong(tabModeGigiDetail);
-                for(i=0;i<tabModeGigi.getRowCount();i++){
-                    if(Sequel.menyimpantf2("penilaian_awal_medis_gigi_odontogram","?,?,?,?",4,new String[]{
-                            TNoRw.getText(),tabModeGigi.getValueAt(i,0).toString(),tabModeGigi.getValueAt(i,1).toString(),tabModeGigi.getValueAt(i,2).toString()
-                        })==true){
-                        tabModeGigiDetail.addRow(new Object[]{
-                            tabModeGigi.getValueAt(i,0).toString(),tabModeGigi.getValueAt(i,1).toString(),tabModeGigi.getValueAt(i,2).toString()
-                        });
-                    }
-                }
+                simpanOdontogramRS();
                 TNoRM1.setText(TNoRM.getText());
                 TPasien1.setText(TPasien.getText());
                 emptTeks();
@@ -2441,6 +2376,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
             TNoRM1.setText("");
             TPasien1.setText("");
             Valid.tabelKosong(tabModeGigiDetail);
+            GambarGigi1.setData("");
             TabRawat.setSelectedIndex(1);
         }else{
             JOptionPane.showMessageDialog(null,"Gagal menghapus..!!");
@@ -2467,31 +2403,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
         if(tbObat.getSelectedRow()!= -1){
             TNoRM1.setText(tbObat.getValueAt(tbObat.getSelectedRow(),1).toString());
             TPasien1.setText(tbObat.getValueAt(tbObat.getSelectedRow(),2).toString());
-            try {
-                Valid.tabelKosong(tabModeGigiDetail);
-                ps=koneksi.prepareStatement(
-                    "select penilaian_awal_medis_gigi_odontogram.no_gigi,penilaian_awal_medis_gigi_odontogram.kondisi,penilaian_awal_medis_gigi_odontogram.keterangan "+
-                    "from penilaian_awal_medis_gigi_odontogram where penilaian_awal_medis_gigi_odontogram.no_rawat=? order by penilaian_awal_medis_gigi_odontogram.no_gigi"
-                );
-                try {
-                    ps.setString(1,tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
-                    rs=ps.executeQuery();
-                    while(rs.next()){
-                        tabModeGigiDetail.addRow(new Object[]{rs.getString("no_gigi"),rs.getString("kondisi"),rs.getString("keterangan")});
-                    }
-                } catch (Exception e) {
-                    System.out.println("Notif : "+e);
-                } finally{
-                    if(rs!=null){
-                        rs.close();
-                    }
-                    if(ps!=null){
-                        ps.close();
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            }
+            tampilOdontogramDetail(tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
         }
     }
 
@@ -2521,6 +2433,221 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
         }
     }
     
+    // ===================================================================================================
+    // RSPK: bagian odontogram bawaan (combo No.Gigi/Kondisi + tabel penilaian_awal_medis_gigi_odontogram)
+    // diganti panel odontogram PDGI RS (widget.PanelOdontogram). Data disimpan di tabel odontogram &
+    // odontogram_detail, sama dengan form Odontogram (RMOdontogram), jadi satu kunjungan satu odontogram.
+    // Komponen bawaan hanya disembunyikan (file .form tidak diubah) supaya merge upstream tetap mudah.
+    // ===================================================================================================
+    private final widget.PanelOdontogram GambarGigi=new widget.PanelOdontogram();
+    private final widget.PanelOdontogram GambarGigi1=new widget.PanelOdontogram();
+    private final widget.Table PaletGigi=new widget.Table();
+    private final widget.ScrollPane scrollPaletGigi=new widget.ScrollPane();
+    private final widget.Label LDMFGigi=new widget.Label();
+    private final widget.Label LInfoGigi=new widget.Label();
+    private final widget.Button BtnGigiTerakhir=new widget.Button();
+    private final widget.Button BtnGigiBersih=new widget.Button();
+
+    private void pasangOdontogramRS(){
+        RMOdontogram.buatTabel(koneksi);
+        for(java.awt.Component c:new java.awt.Component[]{PanelGigi,jLabelGigi,jLabel39,NoGigi,jLabelKondisi,Kondisi,jLabelKetGigi,KetGigi,BtnTambahGigi,BtnHapusGigi,scrollOdontogram}){
+            c.setVisible(false);
+        }
+
+        // area bawaan: x 44-854, y 260-603. Gambar di kiri (rasio diagram), palet kondisi di kanan.
+        int tinggi=330;
+        int lebar=(int)Math.round(tinggi*(double)widget.PanelOdontogram.LEBAR_DASAR/widget.PanelOdontogram.TINGGI_DASAR);
+        GambarGigi.setBisaDitandai(true);
+        FormInput.add(GambarGigi);
+        GambarGigi.setBounds(44,265,lebar,tinggi);
+        GambarGigi.addPropertyChangeListener("data",e->tampilDMFGigi());
+
+        int xKanan=44+lebar+8,lebarKanan=854-xKanan;
+        DefaultTableModel modePalet=new DefaultTableModel(null,new Object[]{"Kondisi"}){
+            @Override public boolean isCellEditable(int rowIndex,int colIndex){return false;}
+        };
+        for(String kode:widget.PanelOdontogram.daftarKode()){
+            modePalet.addRow(new Object[]{kode});
+        }
+        PaletGigi.setModel(modePalet);
+        PaletGigi.setTableHeader(null);
+        PaletGigi.setRowHeight(34);
+        PaletGigi.setShowGrid(false);
+        PaletGigi.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        PaletGigi.setDefaultRenderer(Object.class,new javax.swing.table.DefaultTableCellRenderer(){
+            private static final long serialVersionUID = 1L;
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable table,Object value,boolean isSelected,boolean hasFocus,int row,int column) {
+                super.getTableCellRendererComponent(table,value,isSelected,hasFocus,row,column);
+                String kode=String.valueOf(value);
+                setFont(new java.awt.Font("Tahoma",0,11));
+                setText("<html><b>"+kode+"</b> "+widget.PanelOdontogram.namaKondisi(kode)+
+                        "<br><font color='#777777'>"+widget.PanelOdontogram.keteranganSimbol(kode)+"</font></html>");
+                setToolTipText(widget.PanelOdontogram.isKondisiPermukaan(kode)?"Kondisi permukaan: klik permukaan gigi (M/D/B/L/O)":"Kondisi gigi: klik di mana saja pada gigi");
+                setIcon(widget.PanelOdontogram.ikon(kode,26));
+                setIconTextGap(6);
+                setBackground(isSelected?new java.awt.Color(255,225,150):java.awt.Color.WHITE);
+                setForeground(new java.awt.Color(50,50,50));
+                return this;
+            }
+        });
+        PaletGigi.getSelectionModel().addListSelectionListener(e->{
+            if(PaletGigi.getSelectedRow()>-1){
+                GambarGigi.setKodeAktif(PaletGigi.getValueAt(PaletGigi.getSelectedRow(),0).toString());
+            }
+        });
+        PaletGigi.setRowSelectionInterval(0,0);
+        scrollPaletGigi.setViewportView(PaletGigi);
+        scrollPaletGigi.setColumnHeaderView(null);
+        FormInput.add(scrollPaletGigi);
+        scrollPaletGigi.setBounds(xKanan,265,lebarKanan,240);
+
+        LDMFGigi.setFont(new java.awt.Font("Tahoma",1,11));
+        FormInput.add(LDMFGigi);
+        LDMFGigi.setBounds(xKanan,510,lebarKanan,20);
+
+        BtnGigiTerakhir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/editcopy.png")));
+        BtnGigiTerakhir.setText("Data Terakhir");
+        BtnGigiTerakhir.setToolTipText("Isi gambar dengan kondisi gigi dari odontogram terakhir pasien");
+        BtnGigiTerakhir.addActionListener(e->{
+            if(GambarGigi.getJumlahEntri()==0||JOptionPane.showConfirmDialog(this,"Ganti isi gambar dengan odontogram terakhir pasien?","Konfirmasi",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){
+                muatOdontogramTerakhir();
+            }
+        });
+        FormInput.add(BtnGigiTerakhir);
+        BtnGigiTerakhir.setBounds(xKanan,533,(lebarKanan-4)/2,23);
+
+        BtnGigiBersih.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/stop_f2.png")));
+        BtnGigiBersih.setText("Kosongkan");
+        BtnGigiBersih.setToolTipText("Hapus semua tanda pada gambar odontogram");
+        BtnGigiBersih.addActionListener(e->{
+            if(GambarGigi.getJumlahEntri()>0&&JOptionPane.showConfirmDialog(this,"Hapus semua tanda pada odontogram?","Konfirmasi",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){
+                GambarGigi.hapusSemua();
+                LInfoGigi.setText("");
+            }
+        });
+        FormInput.add(BtnGigiBersih);
+        BtnGigiBersih.setBounds(xKanan+(lebarKanan-4)/2+4,533,(lebarKanan-4)/2,23);
+
+        LInfoGigi.setFont(new java.awt.Font("Tahoma",2,10));
+        LInfoGigi.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        FormInput.add(LInfoGigi);
+        LInfoGigi.setBounds(xKanan,559,lebarKanan,40);
+
+        // panel samping (data tersimpan): gambar + ringkasan per gigi
+        GambarGigi1.setBisaDitandai(false);
+        int lebar1=440;
+        GambarGigi1.setPreferredSize(new Dimension(lebar1,(int)Math.round(lebar1*(double)widget.PanelOdontogram.TINGGI_DASAR/widget.PanelOdontogram.LEBAR_DASAR)));
+        scrollOdontogram1.setViewportView(GambarGigi1);
+        scrollOdontogram1.setPreferredSize(new Dimension(100,GambarGigi1.getPreferredSize().height+6));
+        tampilDMFGigi();
+    }
+
+    private void tampilDMFGigi(){
+        int[] dmf=GambarGigi.getDMF();
+        LDMFGigi.setText("D = "+dmf[0]+"   M = "+dmf[1]+"   F = "+dmf[2]+"   (DMF-T = "+(dmf[0]+dmf[1]+dmf[2])+")");
+    }
+
+    /** Muat odontogram kunjungan ini; bila belum ada, bawa kondisi gigi dari odontogram terakhir pasien. */
+    private void muatOdontogramRS(){
+        LInfoGigi.setText("");
+        if(TNoRw.getText().trim().equals("")){
+            GambarGigi.setData("");
+            return;
+        }
+        if(Sequel.cariInteger("select count(odontogram.no_rawat) from odontogram where odontogram.no_rawat=?",TNoRw.getText())>0){
+            GambarGigi.setData(RMOdontogram.dataGambar(koneksi,TNoRw.getText()));
+            LInfoGigi.setText("Odontogram kunjungan ini.");
+        }else{
+            GambarGigi.setData("");
+            muatOdontogramTerakhir();
+        }
+    }
+
+    private void muatOdontogramTerakhir(){
+        try (PreparedStatement pso=koneksi.prepareStatement(
+                "select odontogram.no_rawat,odontogram.tanggal,dokter.nm_dokter from odontogram inner join reg_periksa on odontogram.no_rawat=reg_periksa.no_rawat "+
+                "inner join dokter on odontogram.kd_dokter=dokter.kd_dokter "+
+                "where reg_periksa.no_rkm_medis=? and odontogram.no_rawat<>? order by odontogram.tanggal desc limit 1")){
+            pso.setString(1,TNoRM.getText());
+            pso.setString(2,TNoRw.getText());
+            try (ResultSet rso=pso.executeQuery()){
+                if(rso.next()){
+                    GambarGigi.setData(RMOdontogram.dataGambar(koneksi,rso.getString("no_rawat")));
+                    LInfoGigi.setText("<html>Dibawa dari odontogram "+rso.getString("tanggal").substring(0,10)+" ("+rso.getString("nm_dokter")+"). Perbarui lalu Simpan.</html>");
+                }else{
+                    LInfoGigi.setText("Belum ada odontogram sebelumnya.");
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notifikasi odontogram terakhir : "+e);
+        }
+    }
+
+    private static String teksAdaGigi(widget.ComboBox pilihan,widget.TextBox ket){
+        return pilihan.getSelectedItem().toString().equals("Ada")?("Ada"+(ket.getText().trim().equals("")?"":", "+ket.getText().trim())):"Tidak Ada";
+    }
+
+    /** Simpan gambar ke odontogram/odontogram_detail. Header baru diisi dari form ini; header yang sudah ada (mis. dari form Odontogram) hanya diperbarui D/M/F. */
+    private boolean simpanOdontogramRS(){
+        String norawat=TNoRw.getText();
+        int[] dmf=GambarGigi.getDMF();
+        boolean sukses;
+        if(Sequel.cariInteger("select count(odontogram.no_rawat) from odontogram where odontogram.no_rawat=?",norawat)>0){
+            sukses=Sequel.queryu2tf("update odontogram set d=?,m=?,f=? where no_rawat=?",4,new String[]{""+dmf[0],""+dmf[1],""+dmf[2],norawat});
+        }else{
+            sukses=Sequel.queryu2tf("insert into odontogram(no_rawat,tanggal,kd_dokter,occlusi,torus_palatinus,torus_mandibularis,diastema,gigi_anomali,lain_lain,d,m,f) values(?,?,?,?,?,?,?,?,?,?,?,?)",12,new String[]{
+                norawat,Valid.SetTgl(Tanggal.getSelectedItem()+"")+" "+Tanggal.getSelectedItem().toString().substring(11,19),KdDokter.getText(),
+                Occlusi.getSelectedItem().toString(),TorusPalatinus.getSelectedItem().toString(),TorusMandibularis.getSelectedItem().toString(),
+                teksAdaGigi(Diastema,KetDiastema),teksAdaGigi(GigiAnomali,KetGigiAnomali),LainLain.getText(),""+dmf[0],""+dmf[1],""+dmf[2]
+            });
+        }
+        if(sukses){
+            sukses=Sequel.queryu2tf("delete from odontogram_detail where no_rawat=?",1,new String[]{norawat});
+        }
+        if(sukses){
+            for(String[] e:GambarGigi.getEntri()){
+                if(!Sequel.queryu2tf("insert into odontogram_detail(no_rawat,gigi,permukaan,kode) values(?,?,?,?)",4,new String[]{norawat,e[0],e[1],e[2]})){
+                    sukses=false;
+                }
+            }
+        }
+        if(!sukses){
+            JOptionPane.showMessageDialog(null,"Pengkajian tersimpan, tetapi odontogram gagal disimpan..!!");
+        }
+        tampilOdontogramDetail(norawat);
+        return sukses;
+    }
+
+    /** Panel samping: gambar + ringkasan kondisi per gigi untuk satu no_rawat. */
+    private void tampilOdontogramDetail(String norawat){
+        String data=RMOdontogram.dataGambar(koneksi,norawat);
+        GambarGigi1.setData(data);
+        Valid.tabelKosong(tabModeGigiDetail);
+        for(String r:widget.PanelOdontogram.ringkasan(data)){
+            int p=r.indexOf(" : ");
+            tabModeGigiDetail.addRow(new Object[]{r.substring(0,p),r.substring(p+3),""});
+        }
+    }
+
+    /** Ringkasan kondisi per gigi + arti simbol yang dipakai, untuk laporan Jasper. */
+    private static String keteranganCetakGigi(String data){
+        StringBuilder sb=new StringBuilder();
+        java.util.List<String> ringkas=widget.PanelOdontogram.ringkasan(data);
+        if(ringkas.isEmpty()){
+            sb.append("Semua gigi dalam keadaan normal / tidak ada tanda.");
+        }else{
+            for(String r:ringkas){
+                sb.append(sb.length()>0?"; ":"").append(r);
+            }
+            sb.append("\n\nKeterangan simbol :");
+            for(String k:widget.PanelOdontogram.kodeTerpakai(data)){
+                sb.append("\n").append(k).append(" = ").append(widget.PanelOdontogram.namaKondisi(k)).append(" (").append(widget.PanelOdontogram.keteranganSimbol(k)).append(")");
+            }
+        }
+        return sb.toString();
+    }
+
     @Override
     public void dispose() {
         executor.shutdownNow();
