@@ -3972,6 +3972,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
                                 + htmlContent.toString()
                                 + "</table>"
                                 + "</html>");
+                        htmlContent=null;
 
                         if (rs != null) {
                             rs.close();
