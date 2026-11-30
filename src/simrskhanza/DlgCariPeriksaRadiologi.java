@@ -709,7 +709,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
         MnUbahDokterPetugas.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnUbahDokterPetugas.setForeground(new java.awt.Color(50, 50, 50));
         MnUbahDokterPetugas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        MnUbahDokterPetugas.setText("Ubah P.J.Lab, Perujuk & Petugas");
+        MnUbahDokterPetugas.setText("Ubah P.J.Rad, Perujuk & Petugas");
         MnUbahDokterPetugas.setName("MnUbahDokterPetugas"); // NOI18N
         MnUbahDokterPetugas.setPreferredSize(new java.awt.Dimension(220, 28));
         MnUbahDokterPetugas.addActionListener(new java.awt.event.ActionListener() {
