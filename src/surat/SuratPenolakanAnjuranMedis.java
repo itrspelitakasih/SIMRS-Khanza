@@ -217,11 +217,10 @@ public final class SuratPenolakanAnjuranMedis extends javax.swing.JDialog {
                 ".isi8 td{font: 8.5px Arial;border:none;height:12px;background: #ffffff;color:#00AA00;}"+
                 ".isi9 td{font: 8.5px Arial;border:none;height:12px;background: #ffffff;color:#969696;}"
         );
-        Document doc = kit.createDefaultDocument();
-        LoadHTML.setDocument(doc);
+        LoadHTML.setDocument(kit.createDefaultDocument());
         LoadHTML2.setEditable(true);
         LoadHTML2.setEditorKit(kit);
-        LoadHTML2.setDocument(doc);
+        LoadHTML2.setDocument(kit.createDefaultDocument());
     }
     
     
@@ -1189,6 +1188,7 @@ public final class SuratPenolakanAnjuranMedis extends javax.swing.JDialog {
                       "</table>"+
                     "</html>"
                 );
+                htmlContent=null;
 
                 File g = new File("file2.css");            
                 BufferedWriter bg = new BufferedWriter(new FileWriter(g));

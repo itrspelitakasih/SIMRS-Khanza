@@ -1,0 +1,749 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.0.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rptCetakPengkajianAwalMedisGigiMulut" pageWidth="595" pageHeight="842" columnWidth="557" leftMargin="19" rightMargin="19" topMargin="19" bottomMargin="19" uuid="18aa96de-5280-4ed7-80cd-47796a8ce86d">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="namars" class="java.lang.String"/>
+	<parameter name="alamatrs" class="java.lang.String"/>
+	<parameter name="kotars" class="java.lang.String"/>
+	<parameter name="propinsirs" class="java.lang.String"/>
+	<parameter name="kontakrs" class="java.lang.String"/>
+	<parameter name="emailrs" class="java.lang.String"/>
+	<parameter name="logo" class="java.io.InputStream"/>
+	<parameter name="finger" class="java.lang.String"/>
+	<parameter name="odontogram" class="java.io.InputStream"/>
+	<parameter name="ket_odontogram" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[select penilaian_awal_medis_gigi_mulut.no_rawat,
+                pasien.no_rkm_medis,
+                pasien.nm_pasien,
+                pasien.tgl_lahir,
+                pasien.jk,
+                penilaian_awal_medis_gigi_mulut.tanggal,
+                penilaian_awal_medis_gigi_mulut.kd_dokter,
+                dokter.nm_dokter,
+                penilaian_awal_medis_gigi_mulut.anamnesis,
+                penilaian_awal_medis_gigi_mulut.hubungan,
+                penilaian_awal_medis_gigi_mulut.keluhan_utama,
+                penilaian_awal_medis_gigi_mulut.rps,
+                penilaian_awal_medis_gigi_mulut.rpd,
+                penilaian_awal_medis_gigi_mulut.rpo,
+                penilaian_awal_medis_gigi_mulut.alergi,
+                penilaian_awal_medis_gigi_mulut.riwayat_keluarga,
+                penilaian_awal_medis_gigi_mulut.occlusi,
+                penilaian_awal_medis_gigi_mulut.torus_palatinus,
+                penilaian_awal_medis_gigi_mulut.torus_mandibularis,
+                penilaian_awal_medis_gigi_mulut.supernumerary,
+                penilaian_awal_medis_gigi_mulut.ket_supernumerary,
+                penilaian_awal_medis_gigi_mulut.gigi_anomali,
+                penilaian_awal_medis_gigi_mulut.ket_gigi_anomali,
+                penilaian_awal_medis_gigi_mulut.diastema,
+                penilaian_awal_medis_gigi_mulut.ket_diastema,
+                penilaian_awal_medis_gigi_mulut.lain_lain,
+                penilaian_awal_medis_gigi_mulut.data_penunjang,
+                penilaian_awal_medis_gigi_mulut.diagnosa,
+                penilaian_awal_medis_gigi_mulut.masalah_keperawatan,
+                penilaian_awal_medis_gigi_mulut.terapi,
+                '' as ket_gigi
+                from penilaian_awal_medis_gigi_mulut inner join reg_periksa on penilaian_awal_medis_gigi_mulut.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
+                inner join dokter on penilaian_awal_medis_gigi_mulut.kd_dokter=dokter.kd_dokter]]>
+	</queryString>
+	<field name="no_rawat" class="java.lang.String"/>
+	<field name="no_rkm_medis" class="java.lang.String"/>
+	<field name="nm_pasien" class="java.lang.String"/>
+	<field name="tgl_lahir" class="java.sql.Date"/>
+	<field name="jk" class="java.lang.String"/>
+	<field name="tanggal" class="java.sql.Timestamp"/>
+	<field name="kd_dokter" class="java.lang.String"/>
+	<field name="nm_dokter" class="java.lang.String"/>
+	<field name="anamnesis" class="java.lang.String"/>
+	<field name="hubungan" class="java.lang.String"/>
+	<field name="keluhan_utama" class="java.lang.String"/>
+	<field name="rps" class="java.lang.String"/>
+	<field name="rpd" class="java.lang.String"/>
+	<field name="rpo" class="java.lang.String"/>
+	<field name="alergi" class="java.lang.String"/>
+	<field name="riwayat_keluarga" class="java.lang.String"/>
+	<field name="occlusi" class="java.lang.String"/>
+	<field name="torus_palatinus" class="java.lang.String"/>
+	<field name="torus_mandibularis" class="java.lang.String"/>
+	<field name="supernumerary" class="java.lang.String"/>
+	<field name="ket_supernumerary" class="java.lang.String"/>
+	<field name="gigi_anomali" class="java.lang.String"/>
+	<field name="ket_gigi_anomali" class="java.lang.String"/>
+	<field name="diastema" class="java.lang.String"/>
+	<field name="ket_diastema" class="java.lang.String"/>
+	<field name="lain_lain" class="java.lang.String"/>
+	<field name="data_penunjang" class="java.lang.String"/>
+	<field name="diagnosa" class="java.lang.String"/>
+	<field name="masalah_keperawatan" class="java.lang.String"/>
+	<field name="terapi" class="java.lang.String"/>
+	<field name="ket_gigi" class="java.lang.String"/>
+	<detail>
+		<band height="750">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="557" height="12" uuid="83ddae14-36bc-4588-be99-9b662e88d72b"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["RJ.04.05"]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="12" width="205" height="60" uuid="f7deadfc-f95c-4754-8c84-83db8b8cfbb3"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Transparent" x="205" y="12" width="210" height="60" uuid="335d371c-65c2-48da-8463-690c462940c5"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Transparent" x="415" y="12" width="142" height="60" uuid="a246df1a-978d-42cc-a507-adf5d1988a5c"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<image scaleImage="FillFrame" isUsingCache="true" onErrorType="Blank">
+				<reportElement x="8" y="22" width="40" height="40" uuid="3604db7a-eec4-47c3-b188-0c41ba713562"/>
+				<imageExpression><![CDATA[$P{logo}]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement x="54" y="20" width="148" height="16" uuid="e2ccb53c-b6d5-460f-8cdb-44f0380c85b9"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="9" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{namars}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="54" y="36" width="148" height="34" uuid="415f46dc-eac4-448e-8960-e01b8e4d38e1"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{alamatrs}+", "+$P{kotars}+", "+$P{propinsirs}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="205" y="12" width="210" height="60" uuid="12e421f4-2148-4104-8a5c-158c5847f1db"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="10"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[PENGKAJIAN AWAL PASIEN 
+RAWAT JALAN GIGI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="418" y="18" width="40" height="14" uuid="64348436-312c-4654-8bd3-896abcc3f74d"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[No.RM]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="458" y="18" width="97" height="14" uuid="338ceddb-cfb5-4ada-83fa-7be104f7e93b"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": "+$F{no_rkm_medis}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="418" y="34" width="40" height="14" uuid="eab59f7e-9067-448a-84b5-534004b53b5d"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[NAMA]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="458" y="34" width="97" height="14" uuid="eb90b91e-0744-4469-8532-dbba2245394d"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": "+$F{nm_pasien}+" ("+$F{jk}+")"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="418" y="50" width="40" height="14" uuid="3f0e2c79-9c6e-45d1-8cb3-978cab3fbef3"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[TGL. LAHIR]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="458" y="50" width="97" height="14" uuid="09186f7e-ca6a-4cb9-9ffa-da080d6bf5ed"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": "+($F{tgl_lahir}==null?"":new SimpleDateFormat("dd-MM-yyyy").format($F{tgl_lahir}))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="72" width="557" height="14" backcolor="#D9D9D9" uuid="f9a9ce75-d7a3-4997-8aa5-0c3ad03bd734"/>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[ANAMNESA]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="250" y="72" width="304" height="14" uuid="0e8b6c2a-5d1f-4a8e-b1d2-7c3f9a4e6b10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Anamnesis : "+$F{anamnesis}+("Alloanamnesis".equals($F{anamnesis})?" ("+$F{hubungan}+")":"")]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="86" width="557" height="140" uuid="7e293272-e65d-47ca-ac2c-3d423b567652"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="3" y="87" width="140" height="12" uuid="3ed026a8-44d9-4183-8f06-8ee845d5ed5c"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Keluhan Utama]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="143" y="87" width="6" height="12" uuid="f2d6a43f-1c92-4683-aaa7-80cae4cdbe25"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="87" width="405" height="24" uuid="6aa31b66-7ee1-4d40-8cb4-4ef22ec3baa3"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{keluhan_utama}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="112" width="140" height="12" uuid="32b2751a-2968-45ea-b72c-d0028d0a4d97"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Riwayat Penyakit Sekarang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="143" y="112" width="6" height="12" uuid="3d5a523b-1d70-4614-9ef6-e093aa90fc2c"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="112" width="405" height="24" uuid="d983df76-5fff-476a-b2ad-25f80acedab8"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rps}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="137" width="140" height="12" uuid="c4d16a10-ae70-4d58-8814-edebcbe7860a"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Riwayat Penyakit Dahulu]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="143" y="137" width="6" height="12" uuid="d8c0d357-c022-4e3e-95ad-a778d4a5c659"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="137" width="405" height="24" uuid="9ada6d5e-06cf-483f-ba32-5596dc7e3166"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rpd}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="162" width="140" height="12" uuid="2e5ff2e2-1ccc-47dc-a83a-1e90f43f938d"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Riwayat Pengobatan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="143" y="162" width="6" height="12" uuid="f541b000-35df-4fa5-b462-3173e5a7ab36"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="162" width="405" height="24" uuid="8981a073-f216-4392-a31e-3930e84506c9"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rpo}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="213" width="140" height="12" uuid="4d0bdd8d-6d56-48fa-b598-1a9c5746f3eb"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Riwayat Alergi]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="143" y="213" width="6" height="12" uuid="1c176bdd-c32d-4f4f-b864-c14b79bbb984"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="213" width="405" height="12" uuid="326abe51-dd34-4c07-94fb-50ffe7daa7c6"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{alergi}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="187" width="140" height="12" uuid="a7ce37ce-9fb8-467c-898e-6ab7548883e6"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Riwayat Penyakit Keluarga]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="143" y="187" width="6" height="12" uuid="5a6c5342-2293-4fc0-8596-4a8089c0c9f4"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="187" width="405" height="26" uuid="1575a651-8647-4af2-8e85-f4631448e498"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{riwayat_keluarga}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="226" width="557" height="14" backcolor="#D9D9D9" uuid="4eb7b6c8-b18e-4168-b24e-a8cc07a772da"/>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[ODONTOGRAM]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="241" width="557" height="181" uuid="6b1f0f3a-2d4e-4c55-9a51-0d6f1c2a7e01"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<image scaleImage="RetainShape" hAlign="Center" vAlign="Middle" onErrorType="Blank">
+				<reportElement x="3" y="243" width="288" height="177" uuid="6b1f0f3a-2d4e-4c55-9a51-0d6f1c2a7e02"/>
+				<imageExpression><![CDATA[$P{odontogram}]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement x="296" y="244" width="258" height="175" uuid="6b1f0f3a-2d4e-4c55-9a51-0d6f1c2a7e03"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="6"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ket_odontogram}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="422" width="278" height="84" uuid="109bfd79-04ac-4b3c-b411-dc18fd01efba"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Transparent" x="278" y="422" width="279" height="84" uuid="4e976ba8-e186-4f09-98a6-23bc7026343a"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="3" y="424" width="85" height="12" uuid="7c7aa999-e22a-433a-b22f-d1f6f66143f6"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Occlusi]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="88" y="424" width="6" height="12" uuid="66c42a6e-0b60-4d05-969d-6841564edba4"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="95" y="424" width="183" height="12" uuid="32cec637-f6b2-4389-8581-eea4343e5d12"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Normal".equals($F{occlusi})?"[X] ":"[   ] ")+"Normal"+"   "+("Cross Bite".equals($F{occlusi})?"[X] ":"[   ] ")+"Cross Bite"+"   "+("Deep Bite".equals($F{occlusi})?"[X] ":"[   ] ")+"Deep Bite"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="440" width="85" height="12" uuid="ce562787-f789-408f-9d87-687138217a0d"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Torus Palatinus]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="88" y="440" width="6" height="12" uuid="c1c5cc2a-feac-43df-bac3-0e2d281b8360"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="95" y="440" width="183" height="12" uuid="5c5ab451-c354-4058-b10a-dde04982c2d0"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Tidak Ada".equals($F{torus_palatinus})?"[X] ":"[   ] ")+"Tidak ada"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="95" y="452" width="183" height="12" uuid="829b6f82-ed2e-4e5a-b51b-75b2eb4f4c13"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Kecil".equals($F{torus_palatinus})?"[X] ":"[   ] ")+"Kecil"+"  "+("Sedang".equals($F{torus_palatinus})?"[X] ":"[   ] ")+"Sedang"+"  "+("Besar".equals($F{torus_palatinus})?"[X] ":"[   ] ")+"Besar"+"  "+("Multiple".equals($F{torus_palatinus})?"[X] ":"[   ] ")+"Multiple"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="470" width="85" height="12" uuid="7ceccda4-3a49-494d-a75f-87c193f50139"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Torus Mandibularis]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="88" y="470" width="6" height="12" uuid="9f235a7c-e784-4e18-a5ce-6e844e8800dc"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="95" y="470" width="183" height="12" uuid="d9d189c6-3b2d-4322-9bf2-45f8f95609c1"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Tidak Ada".equals($F{torus_mandibularis})?"[X] ":"[   ] ")+"Tidak ada"+"   "+("Sisi Kanan".equals($F{torus_mandibularis})?"[X] ":"[   ] ")+"Sisi kanan"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="95" y="482" width="183" height="12" uuid="d549eb42-3dd6-4808-856a-d822eb28f154"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Sisi Kiri".equals($F{torus_mandibularis})?"[X] ":"[   ] ")+"Sisi kiri"+"   "+("Kedua Sisi".equals($F{torus_mandibularis})?"[X] ":"[   ] ")+"Kedua sisi"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="281" y="424" width="92" height="12" uuid="ca03b137-724d-496c-848d-85fa2487cdd7"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Supernumerary Teeth]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="373" y="424" width="6" height="12" uuid="aeafb9e0-3553-4764-91da-1d5b63535a67"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="380" y="424" width="176" height="16" uuid="e03bf42d-7faf-43c0-8aff-060e7be3b61c"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Ada".equals($F{supernumerary})?"[   ] Tidak Ada   [X] Ada : "+$F{ket_supernumerary}:"[X] Tidak Ada   [   ] Ada :")]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="281" y="442" width="92" height="12" uuid="54e5eafe-e89d-48fa-94d5-a4c84de4c5eb"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Gigi Anomali]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="373" y="442" width="6" height="12" uuid="4178aeb2-c494-4245-b037-7ce2f503b4e9"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="380" y="442" width="176" height="16" uuid="38434d18-2223-4304-ad32-5e94fe1d919a"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Ada".equals($F{gigi_anomali})?"[   ] Tidak Ada   [X] Ada : "+$F{ket_gigi_anomali}:"[X] Tidak Ada   [   ] Ada :")]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="281" y="460" width="92" height="12" uuid="b00f16bf-3d61-4bee-8940-4dbfa90f4727"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Diastema]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="373" y="460" width="6" height="12" uuid="6fb6df87-b63f-4046-b2b2-06343bcf44f4"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="380" y="460" width="176" height="16" uuid="2dc44ae7-d4e7-4444-a630-c6e9fc4bc342"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[("Ada".equals($F{diastema})?"[   ] Tidak Ada   [X] Ada : "+$F{ket_diastema}:"[X] Tidak Ada   [   ] Ada :")]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="281" y="478" width="92" height="12" uuid="e5978c28-d03e-42c4-8e36-65565d584fbe"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Lain - lain]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="373" y="478" width="6" height="12" uuid="fcb57c34-eaa3-43b7-af83-c5ca5e78d0e5"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="380" y="478" width="176" height="26" uuid="664b4f6f-935b-4aa4-bb89-0f88bec9b6ac"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="7"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lain_lain}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="506" width="557" height="34" uuid="7554b725-2db9-4773-92a4-8f3f65e00a8d"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="3" y="508" width="95" height="12" uuid="0eb4006e-073f-4d4d-b599-68ceaf8c4583"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Data Penunjang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="98" y="508" width="6" height="12" uuid="0549bb83-e79b-488a-9cce-78980a8ba8d5"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="106" y="508" width="449" height="30" uuid="160dea4d-9ebf-43e9-8710-f54fe290e26b"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{data_penunjang}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="540" width="557" height="32" uuid="5ccb9bd7-9499-4514-93b9-aa97a3b6177d"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="3" y="542" width="95" height="12" uuid="4b400fec-4710-4b54-8e13-77f0828de50e"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Diagnosa]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="98" y="542" width="6" height="12" uuid="97b8de8e-4e47-4307-9029-6b13016a0990"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="106" y="542" width="449" height="28" uuid="e7b82ea0-918d-499c-8e12-3abbbb264477"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{diagnosa}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="572" width="557" height="28" uuid="0c568741-64fc-4503-8a4a-9cb58e0d0dee"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="3" y="574" width="95" height="12" uuid="5981a9be-07da-4f07-af68-1d560f113772"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Masalah Keperawatan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="98" y="574" width="6" height="12" uuid="466501ca-1140-4ff9-b47a-8b756a83d860"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="106" y="574" width="449" height="24" uuid="442768bc-a7cf-40cd-9d05-0056a05c1af9"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{masalah_keperawatan}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="600" width="557" height="40" uuid="0abde737-ba8a-4381-98fc-923179e495b7"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="3" y="602" width="95" height="12" uuid="a084f543-4eb7-4884-bd0a-e15ccbdd9816"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Terapi]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="98" y="602" width="6" height="12" uuid="c49fbf2b-2c39-4f65-bf37-ab15c43fa3dd"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="106" y="602" width="449" height="36" uuid="29ea0e82-7a11-4ccd-8e78-eafd36db748c"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{terapi}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Transparent" x="0" y="640" width="557" height="110" uuid="110aebe7-2292-4e92-9404-56729373d609"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField isBlankWhenNull="true">
+				<reportElement x="280" y="642" width="277" height="12" uuid="2fbb51d3-882a-4baf-b7f0-3f4977ac14d6"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Tanggal "+(new SimpleDateFormat("dd-MM-yyyy HH:mm").format($F{tanggal}))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="280" y="656" width="274" height="12" uuid="f79e0ec8-2141-4ad9-a275-052862eef840"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Dokter Gigi]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement x="282" y="669" width="271" height="62" uuid="5b1a0e0c-3c63-4a4e-9f2b-0c6b1d7a9e11"/>
+				<jr:QRCode xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<jr:codeExpression><![CDATA[$P{finger}]]></jr:codeExpression>
+				</jr:QRCode>
+			</componentElement>
+			<textField isBlankWhenNull="true">
+				<reportElement x="280" y="732" width="274" height="12" uuid="2dd76ab4-0294-476c-9e0c-0c620c362406"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Tahoma" size="8"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["( "+$F{nm_dokter}+" )"]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

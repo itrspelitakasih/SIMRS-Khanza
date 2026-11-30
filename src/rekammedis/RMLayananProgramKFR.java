@@ -51,6 +51,7 @@ import kepegawaian.DlgCariPetugas;
  * @author perpustakaan
  */
 public final class RMLayananProgramKFR extends javax.swing.JDialog {
+    private Timer timerJam;
     private final DefaultTableModel tabMode;
     private Connection koneksi=koneksiDB.condb();
     private sekuel Sequel=new sekuel();
@@ -142,9 +143,8 @@ public final class RMLayananProgramKFR extends javax.swing.JDialog {
                 ".isi8 td{font: 8.5px Arial;border:none;height:12px;background: #ffffff;color:#00AA00;}"+
                 ".isi9 td{font: 8.5px Arial;border:none;height:12px;background: #ffffff;color:#969696;}"
         );
-        Document doc = kit.createDefaultDocument();
-        LoadHTML.setDocument(doc);
-        LoadHTML2.setDocument(doc);
+        LoadHTML.setDocument(kit.createDefaultDocument());
+        LoadHTML2.setDocument(kit.createDefaultDocument());
         
         ChkAccor.setSelected(false);
         isPhoto();
@@ -1034,6 +1034,7 @@ public final class RMLayananProgramKFR extends javax.swing.JDialog {
                                   "</table>"+
                                 "</html>"
                             );
+                            htmlContent=null;
 
                             f = new File("DataLayananProgramKFR.html");            
                             bw = new BufferedWriter(new FileWriter(f));            
@@ -1097,6 +1098,7 @@ public final class RMLayananProgramKFR extends javax.swing.JDialog {
                                   "</table>"+
                                 "</html>"
                             );
+                            htmlContent=null;
 
                             f = new File("DataLayananProgramKFR.wps");            
                             bw = new BufferedWriter(new FileWriter(f));            
@@ -1129,6 +1131,7 @@ public final class RMLayananProgramKFR extends javax.swing.JDialog {
                             f = new File("DataLayananProgramKFR.csv");            
                             bw = new BufferedWriter(new FileWriter(f));            
                             bw.write(htmlContent.toString());
+                            htmlContent=null;
                             bw.close();                         
                             Desktop.getDesktop().browse(f.toURI());
                         break; 
@@ -1667,7 +1670,8 @@ public final class RMLayananProgramKFR extends javax.swing.JDialog {
             }
         };
         // Timer
-        new Timer(1000, taskPerformer).start();
+        timerJam = new javax.swing.Timer(1000, taskPerformer);
+        timerJam.start();
     }
 
     private void ganti() {
@@ -1794,7 +1798,18 @@ public final class RMLayananProgramKFR extends javax.swing.JDialog {
     
     @Override
     public void dispose() {
+        if (timerJam != null) {
+            timerJam.stop();
+        }
         executor.shutdownNow();
         super.dispose();
+    }
+    
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        if (timerJam != null && !timerJam.isRunning()) {
+            timerJam.start();
+        }
     }
 }

@@ -246,9 +246,10 @@ public final class RMPenilaianBishop extends javax.swing.JDialog {
 
         jPopupMenu1.setName("jPopupMenu1"); // NOI18N
 
-        MnFormulir.setName("MnFormulir"); // NOI18N
         MnFormulir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
         MnFormulir.setText("Formulir Penilaian Skor Bishop");
+        MnFormulir.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnFormulir.setName("MnFormulir"); // NOI18N
         MnFormulir.setPreferredSize(new java.awt.Dimension(230, 26));
         MnFormulir.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -1070,6 +1071,7 @@ public final class RMPenilaianBishop extends javax.swing.JDialog {
                                   "</table>"+
                                 "</html>"
                             );
+                            htmlContent=null;
 
                             f = new File("DataPenilaianBishop.html");            
                             bw = new BufferedWriter(new FileWriter(f));            
@@ -1149,6 +1151,7 @@ public final class RMPenilaianBishop extends javax.swing.JDialog {
                                   "</table>"+
                                 "</html>"
                             );
+                            htmlContent=null;
 
                             f = new File("DataPenilaianBishop.wps");            
                             bw = new BufferedWriter(new FileWriter(f));            
@@ -1181,6 +1184,7 @@ public final class RMPenilaianBishop extends javax.swing.JDialog {
                             f = new File("DataPenilaianBishop.csv");            
                             bw = new BufferedWriter(new FileWriter(f));            
                             bw.write(htmlContent.toString());
+                            htmlContent=null;
                             bw.close();                         
                             Desktop.getDesktop().browse(f.toURI());
                         break; 

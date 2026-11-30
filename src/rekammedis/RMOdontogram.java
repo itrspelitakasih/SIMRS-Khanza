@@ -107,7 +107,7 @@ public final class RMOdontogram extends javax.swing.JDialog {
         } catch (Exception e) {
             TANGGALMUNDUR="yes";
         }
-        buatTabel();
+        buatTabel(koneksi);
     }
 
     /** Palet kondisi PDGI: widget.Table 1 kolom berisi ikon simbol, kode, nama dan keterangan warna/simbol. */
@@ -1270,8 +1270,13 @@ public final class RMOdontogram extends javax.swing.JDialog {
     }
 
     // ======================= Data =======================
-    private void buatTabel() {
-        // tabel tambahan RS (lihat update_odontogram.sql), dibuat otomatis bila belum ada
+    private static boolean tabelSiap=false;
+
+    /** Tabel tambahan RS (lihat update_odontogram.sql), dibuat otomatis bila belum ada. Juga dipakai Pengkajian Awal Medis Gigi. */
+    public static void buatTabel(Connection koneksi) {
+        if(tabelSiap){
+            return;
+        }
         try (java.sql.Statement st=koneksi.createStatement()){
             st.executeUpdate("CREATE TABLE IF NOT EXISTS `odontogram` ("+
                     "`no_rawat` varchar(17) NOT NULL,"+
@@ -1303,6 +1308,7 @@ public final class RMOdontogram extends javax.swing.JDialog {
                     "PRIMARY KEY (`no_rawat`,`gigi`,`permukaan`,`kode`),"+
                     "CONSTRAINT `odontogram_detail_ibfk_1` FOREIGN KEY (`no_rawat`) REFERENCES `odontogram` (`no_rawat`) ON DELETE CASCADE ON UPDATE CASCADE"+
                     ") ENGINE=InnoDB DEFAULT CHARSET=latin1");
+            tabelSiap=true;
         } catch (Exception e) {
             System.out.println("Notifikasi buat tabel odontogram : "+e);
         }
