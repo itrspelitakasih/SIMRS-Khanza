@@ -1339,6 +1339,7 @@ public class frmUtama extends javax.swing.JFrame {
         tambahMenuTemplatePesanWA();
         tambahMenuRoleUser();
         tambahMenuPanduan();
+        tambahMenuInfoUpdate();
         tambahMenuSuratMenemaniBerobat();
         jMenu5.setOpaque(false);
         jMenu6.setOpaque(false);
@@ -15821,10 +15822,13 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             }
     }//GEN-LAST:event_MnUpdateBtnLogActionPerformed
 
-    // Cek update.zip di server saat aplikasi dibuka (background, tanpa popup bila tidak ada versi baru)
+    // Cek update.zip & changelog.txt di server saat aplikasi dibuka (background)
     private void cekUpdateOtomatis() {
         new Thread(() -> {
             try {
+                if (sudahDisembunyikanHariIni()) {
+                    return;
+                }
                 Properties propServ = new Properties();
                 try (FileInputStream fis = new FileInputStream("settingupdate/database.xml")) {
                     propServ.loadFromXML(fis);
@@ -15833,24 +15837,185 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 if (URLSERVER == null || URLSERVER.trim().isEmpty()) {
                     return;
                 }
-                String[] versiServer = cekVersiServer(URLSERVER.trim());
-                if (versiServer == null || !adaVersiBaru(versiServer)) {
+                String urlUpdate = URLSERVER.trim();
+                String urlChangelog = ambilUrlChangelog(propServ, urlUpdate);
+                String[] versiServer = cekVersiServer(urlUpdate);
+                boolean adaUpdate = (versiServer != null && adaVersiBaru(versiServer));
+                String changelog = ambilChangelogServer(urlChangelog);
+
+                if (!adaUpdate && (changelog == null || changelog.isEmpty())) {
                     return;
                 }
-                long modifServer = Long.parseLong(versiServer[1]);
-                String tanggal = modifServer > 0 ? new java.text.SimpleDateFormat("dd-MM-yyyy").format(new java.util.Date(modifServer)) : "-";
-                java.awt.EventQueue.invokeLater(() -> {
-                    int jawab = JOptionPane.showConfirmDialog(this,
-                        "Versi tersedia (rilis " + tanggal + ").\nDownload sekarang?",
-                        "Update Tersedia", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
-                    if (jawab == JOptionPane.YES_OPTION) {
-                        MnUpdateBtnLogActionPerformed(null);
+
+                String tanggal = "-";
+                if (versiServer != null) {
+                    long modifServer = Long.parseLong(versiServer[1]);
+                    if (modifServer > 0) {
+                        tanggal = new java.text.SimpleDateFormat("dd-MM-yyyy").format(new java.util.Date(modifServer));
                     }
+                }
+                final String tglRilis = tanggal;
+                java.awt.EventQueue.invokeLater(() -> {
+                    tampilkanPopupInfoUpdate(adaUpdate, tglRilis, changelog, false);
                 });
             } catch (Exception ex) {
                 System.out.println("Notifikasi Cek Update : " + ex);
             }
         }, "cek-update-simrs").start();
+    }
+
+    /** Tambah item "Info Update" di menu Ekstra (tepat di bawah Update) agar bisa dibuka kapan saja. */
+    private void tambahMenuInfoUpdate() {
+        javax.swing.JMenuItem MnInfoUpdate = new javax.swing.JMenuItem();
+        MnInfoUpdate.setBackground(new java.awt.Color(255, 255, 254));
+        MnInfoUpdate.setFont(new java.awt.Font("Tahoma", 0, 11));
+        MnInfoUpdate.setForeground(new java.awt.Color(50, 90, 40));
+        MnInfoUpdate.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/update.png")));
+        MnInfoUpdate.setText("Info Update");
+        MnInfoUpdate.setName("MnInfoUpdate");
+        MnInfoUpdate.setPreferredSize(new java.awt.Dimension(170, 30));
+        MnInfoUpdate.addActionListener(evt -> bukaInfoUpdateManual());
+        jMenuUpdate.insert(MnInfoUpdate, 1);
+    }
+
+    private void bukaInfoUpdateManual() {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new Thread(() -> {
+            try {
+                Properties propServ = new Properties();
+                try (FileInputStream fis = new FileInputStream("settingupdate/database.xml")) {
+                    propServ.loadFromXML(fis);
+                }
+                String URLSERVER = propServ.getProperty("URLSERVERUPDATE");
+                if (URLSERVER == null || URLSERVER.trim().isEmpty()) {
+                    java.awt.EventQueue.invokeLater(() -> {
+                        this.setCursor(Cursor.getDefaultCursor());
+                        JOptionPane.showMessageDialog(this, "Url update tidak ditemukan dalam settingupdate/database.xml.", "Info Update", JOptionPane.WARNING_MESSAGE);
+                    });
+                    return;
+                }
+                String urlUpdate = URLSERVER.trim();
+                String urlChangelog = ambilUrlChangelog(propServ, urlUpdate);
+                String[] versiServer = cekVersiServer(urlUpdate);
+                boolean adaUpdate = (versiServer != null && adaVersiBaru(versiServer));
+                String changelog = ambilChangelogServer(urlChangelog);
+                String tanggal = "-";
+                if (versiServer != null) {
+                    long modifServer = Long.parseLong(versiServer[1]);
+                    if (modifServer > 0) {
+                        tanggal = new java.text.SimpleDateFormat("dd-MM-yyyy").format(new java.util.Date(modifServer));
+                    }
+                }
+                final String tglRilis = tanggal;
+                final boolean sembunyi = sudahDisembunyikanHariIni();
+                java.awt.EventQueue.invokeLater(() -> {
+                    this.setCursor(Cursor.getDefaultCursor());
+                    tampilkanPopupInfoUpdate(adaUpdate, tglRilis, changelog, sembunyi);
+                });
+            } catch (Exception ex) {
+                System.out.println("Notifikasi Info Update : " + ex);
+                java.awt.EventQueue.invokeLater(() -> {
+                    this.setCursor(Cursor.getDefaultCursor());
+                    JOptionPane.showMessageDialog(this, "Gagal mengambil informasi update: " + ex.getMessage(), "Info Update", JOptionPane.ERROR_MESSAGE);
+                });
+            }
+        }, "buka-info-update").start();
+    }
+
+    private void tampilkanPopupInfoUpdate(boolean adaUpdate, String tanggalRilis, String isiChangelog, boolean sembunyiAwal) {
+        DlgInfoUpdate dlg = new DlgInfoUpdate(this, true);
+        dlg.setData(adaUpdate, tanggalRilis, isiChangelog, sembunyiAwal);
+        dlg.setLocationRelativeTo(this);
+        dlg.setVisible(true);
+        simpanSembunyiHariIni(dlg.isJanganTampilkanHariIni());
+        if (dlg.isPilihUpdate()) {
+            MnUpdateBtnLogActionPerformed(null);
+        }
+    }
+
+    private String ambilUrlChangelog(Properties propServ, String urlUpdate) {
+        String custom = propServ.getProperty("URLCHANGELOG");
+        if (custom != null && !custom.trim().isEmpty()) {
+            return custom.trim();
+        }
+        int idx = urlUpdate.lastIndexOf('/');
+        if (idx > 8) {
+            return urlUpdate.substring(0, idx + 1) + "changelog.txt";
+        }
+        return urlUpdate + "/changelog.txt";
+    }
+
+    private String ambilChangelogServer(String fileURL) {
+        java.net.HttpURLConnection conn = null;
+        try {
+            conn = (java.net.HttpURLConnection) new URL(fileURL).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(3000);
+            conn.setReadTimeout(3000);
+            conn.setUseCaches(false);
+            if (conn.getResponseCode() != java.net.HttpURLConnection.HTTP_OK) {
+                return null;
+            }
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+            try (InputStream in = conn.getInputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                int total = 0;
+                while ((n = in.read(buf)) != -1 && total < 262144) {
+                    baos.write(buf, 0, n);
+                    total += n;
+                }
+            }
+            String teks = new String(baos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+            if (teks.startsWith("\uFEFF")) {
+                teks = teks.substring(1);
+            }
+            teks = teks.trim();
+            return teks.isEmpty() ? null : teks;
+        } catch (Exception ex) {
+            System.out.println("Notifikasi Ambil Changelog : " + ex);
+            return null;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    private boolean sudahDisembunyikanHariIni() {
+        Properties versi = new Properties();
+        try (FileInputStream fis = new FileInputStream("settingupdate/version.xml")) {
+            versi.loadFromXML(fis);
+        } catch (Exception ex) {
+            return false;
+        }
+        String tglSembunyi = versi.getProperty("HIDE_INFO_UPDATE_DATE", "");
+        String hariIni = new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
+        return hariIni.equals(tglSembunyi);
+    }
+
+    private void simpanSembunyiHariIni(boolean sembunyi) {
+        Properties versi = new Properties();
+        try (FileInputStream fis = new FileInputStream("settingupdate/version.xml")) {
+            versi.loadFromXML(fis);
+        } catch (Exception ex) {
+            // file belum ada, dibuat baru bila perlu
+        }
+        boolean adaSebelumnya = versi.containsKey("HIDE_INFO_UPDATE_DATE");
+        if (sembunyi) {
+            String hariIni = new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
+            versi.setProperty("HIDE_INFO_UPDATE_DATE", hariIni);
+        } else if (adaSebelumnya) {
+            versi.remove("HIDE_INFO_UPDATE_DATE");
+        } else {
+            return;
+        }
+        new File("settingupdate").mkdirs();
+        try (FileOutputStream fos = new FileOutputStream("settingupdate/version.xml")) {
+            versi.storeToXML(fos, "KhanzaHMS");
+        } catch (Exception ex) {
+            System.out.println("Notifikasi Simpan Sembunyi Update : " + ex);
+        }
     }
 
     // Mengembalikan {ETag, Last-Modified(ms)} dari update.zip di server, null bila gagal
