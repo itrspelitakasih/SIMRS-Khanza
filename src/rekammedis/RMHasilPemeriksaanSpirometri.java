@@ -1016,7 +1016,7 @@ public final class RMHasilPemeriksaanSpirometri extends javax.swing.JDialog {
         FormInput.add(SuhuRuangan);
         SuhuRuangan.setBounds(114, 140, 45, 23);
 
-        jLabel_TekananBarometrik.setText("Tek. Barometrik (mmHg) :");
+        jLabel_TekananBarometrik.setText("Barometrik (mmHg) :");
         jLabel_TekananBarometrik.setName("jLabel_TekananBarometrik"); // NOI18N
         FormInput.add(jLabel_TekananBarometrik);
         jLabel_TekananBarometrik.setBounds(160, 140, 140, 23);

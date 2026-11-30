@@ -905,7 +905,7 @@
                         </Component>
                         <Component class="widget.Label" name="jLabel_TekananBarometrik">
                           <Properties>
-                            <Property name="text" type="java.lang.String" value="Tek. Barometrik (mmHg) :"/>
+                            <Property name="text" type="java.lang.String" value="Barometrik (mmHg) :"/>
                             <Property name="name" type="java.lang.String" value="jLabel_TekananBarometrik" noResource="true"/>
                           </Properties>
                           <Constraints>
