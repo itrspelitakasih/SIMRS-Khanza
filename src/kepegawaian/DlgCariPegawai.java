@@ -68,7 +68,11 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
         for (int i = 0; i < 24; i++) {
             TableColumn column = tbKamar.getColumnModel().getColumn(i);
             if(i==0){
-                column.setPreferredWidth(90);
+                // RSPK: NIP disembunyikan (lebar 0), tetap kolom pertama karena pemanggil membaca getValueAt(baris,0)
+                column.setMinWidth(0);
+                column.setMaxWidth(0);
+                column.setPreferredWidth(0);
+                column.setResizable(false);
             }else if(i==1){
                 column.setPreferredWidth(170);
             }else if(i==2){
