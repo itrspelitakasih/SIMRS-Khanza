@@ -6613,32 +6613,36 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             akuntindakanranap.SetAkunTindakanRanap();
         }
         
-        if(cacherawatinap.getKodePetugas()!=null){
-            kdptg.setText(cacherawatinap.getKodePetugas());
-        }
-        
-        if(cacherawatinap.getNamaPetugas()!=null){
-            TPerawat.setText(cacherawatinap.getNamaPetugas());
-        }
-        
-        if(cacherawatinap.getKodePetugas2()!=null){
-            kdptg2.setText(cacherawatinap.getKodePetugas2());
-        }
-        
-        if(cacherawatinap.getNamaPetugas2()!=null){
-            TPerawat2.setText(cacherawatinap.getNamaPetugas2());
-        }
-        
-        if(cacherawatinap.getKodePemeriksa()!=null){
-            KdPeg.setText(cacherawatinap.getKodePemeriksa());
-        }
-        
-        if(cacherawatinap.getNamaPemeriksa()!=null){
-            TPegawai.setText(cacherawatinap.getNamaPemeriksa());
-        }
-        
-        if(cacherawatinap.getJabatanPemeriksa()!=null){
-            Jabatan.setText(cacherawatinap.getJabatanPemeriksa());
+        // RSPK: cache petugas/pemeriksa hanya untuk Admin Utama. User dokter/petugas sudah diisi isCek dengan
+        // kode login; bila ditimpa cache (pengguna sebelumnya) simpan pemeriksaan ditolak "bukan yang bersangkutan".
+        if(akses.getjml2()<1){
+            if(cacherawatinap.getKodePetugas()!=null){
+                kdptg.setText(cacherawatinap.getKodePetugas());
+            }
+            
+            if(cacherawatinap.getNamaPetugas()!=null){
+                TPerawat.setText(cacherawatinap.getNamaPetugas());
+            }
+            
+            if(cacherawatinap.getKodePetugas2()!=null){
+                kdptg2.setText(cacherawatinap.getKodePetugas2());
+            }
+            
+            if(cacherawatinap.getNamaPetugas2()!=null){
+                TPerawat2.setText(cacherawatinap.getNamaPetugas2());
+            }
+            
+            if(cacherawatinap.getKodePemeriksa()!=null){
+                KdPeg.setText(cacherawatinap.getKodePemeriksa());
+            }
+            
+            if(cacherawatinap.getNamaPemeriksa()!=null){
+                TPegawai.setText(cacherawatinap.getNamaPemeriksa());
+            }
+            
+            if(cacherawatinap.getJabatanPemeriksa()!=null){
+                Jabatan.setText(cacherawatinap.getJabatanPemeriksa());
+            }
         }
         
         if(koneksiDB.CARICEPAT().equals("aktif")){
