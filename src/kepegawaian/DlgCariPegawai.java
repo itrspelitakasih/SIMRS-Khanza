@@ -68,7 +68,11 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
         for (int i = 0; i < 24; i++) {
             TableColumn column = tbKamar.getColumnModel().getColumn(i);
             if(i==0){
-                column.setPreferredWidth(90);
+                // RSPK: NIP disembunyikan (lebar 0), tetap kolom pertama karena pemanggil membaca getValueAt(baris,0)
+                column.setMinWidth(0);
+                column.setMaxWidth(0);
+                column.setPreferredWidth(0);
+                column.setResizable(false);
             }else if(i==1){
                 column.setPreferredWidth(170);
             }else if(i==2){
@@ -401,7 +405,7 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
             ps=koneksi.prepareStatement("select pegawai.nik,pegawai.nama,pegawai.jk,pegawai.jbtn,pegawai.jnj_jabatan,pegawai.departemen,pegawai.bidang,pegawai.stts_wp,pegawai.stts_kerja,"+
                  "pegawai.npwp,pegawai.pendidikan,pegawai.tmp_lahir,pegawai.tgl_lahir,pegawai.alamat,pegawai.kota,pegawai.mulai_kerja,pegawai.ms_kerja,"+
                  "pegawai.indexins,pegawai.bpd,pegawai.rekening,pegawai.stts_aktif,pegawai.wajibmasuk,pegawai.mulai_kontrak,pegawai.no_ktp from pegawai "+
-                 "where pegawai.stts_aktif<>'KELUAR' order by pegawai.id ASC ");
+                 "where pegawai.stts_aktif<>'KELUAR' order by pegawai.nama ASC ");
             try {
                 rs=ps.executeQuery();
                 while(rs.next()){
@@ -456,13 +460,13 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
             response = root.path("pegawai");
             if(response.isArray()){
                 if(TCari.getText().trim().equals("")){
-                    for(JsonNode list:response){
+                    for(JsonNode list:urutNama(response)){
                         tabMode.addRow(new Object[]{
                             list.path("NIP").asText(),list.path("Nama").asText(),list.path("JK").asText(),list.path("Jabatan").asText(),list.path("KodeJenjang").asText(),list.path("Departemen").asText(),list.path("Bidang").asText(),list.path("Status").asText(),list.path("StatusKaryawan").asText(),list.path("NPWP").asText(),list.path("Pendidikan").asText(),list.path("TmpLahir").asText(),list.path("TglLahir").asText(),list.path("Alamat").asText(),list.path("Kota").asText(),list.path("MulaiKerja").asText(),list.path("KodeMsKerja").asText(),list.path("KodeIndex").asText(),list.path("BPD").asText(),list.path("Rekening").asText(),list.path("SttsAktif").asText(),list.path("WajibMasuk").asText(),list.path("MulaiKontrak").asText(),list.path("NoKTP").asText()
                         });
                     }
                 }else{
-                    for(JsonNode list:response){
+                    for(JsonNode list:urutNama(response)){
                         if(list.path("NIP").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Nama").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Jabatan").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Bidang").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Departemen").asText().toLowerCase().contains(TCari.getText().toLowerCase())){
                             tabMode.addRow(new Object[]{
                                 list.path("NIP").asText(),list.path("Nama").asText(),list.path("JK").asText(),list.path("Jabatan").asText(),list.path("KodeJenjang").asText(),list.path("Departemen").asText(),list.path("Bidang").asText(),list.path("Status").asText(),list.path("StatusKaryawan").asText(),list.path("NPWP").asText(),list.path("Pendidikan").asText(),list.path("TmpLahir").asText(),list.path("TglLahir").asText(),list.path("Alamat").asText(),list.path("Kota").asText(),list.path("MulaiKerja").asText(),list.path("KodeMsKerja").asText(),list.path("KodeIndex").asText(),list.path("BPD").asText(),list.path("Rekening").asText(),list.path("SttsAktif").asText(),list.path("WajibMasuk").asText(),list.path("MulaiKontrak").asText(),list.path("NoKTP").asText()
@@ -485,6 +489,16 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
         }
     } 
     
+    /** RSPK: isi cache pegawai.iyem diurutkan berdasarkan nama (cache lama bisa masih urut id). */
+    private static java.util.List<JsonNode> urutNama(JsonNode daftar){
+        java.util.List<JsonNode> hasil=new java.util.ArrayList<>();
+        for(JsonNode n:daftar){
+            hasil.add(n);
+        }
+        hasil.sort((a,b)->a.path("Nama").asText().compareToIgnoreCase(b.path("Nama").asText()));
+        return hasil;
+    }
+
     public String tampil3(String kode) {
         try {
             if(Valid.daysOld("./cache/pegawai.iyem")>7){
