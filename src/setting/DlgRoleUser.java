@@ -85,7 +85,12 @@ public final class DlgRoleUser extends javax.swing.JDialog {
             @Override public Class<?> getColumnClass(int c){return c==0?Boolean.class:Object.class;}
         };
         tbUser.setModel(modeUser);
-        aturKolom(tbUser,new int[]{25,100,170,150});
+        aturKolom(tbUser,new int[]{25,0,170,150});
+        // ID User disembunyikan (lebar 0); tetap kolom ke-2 karena dipakai saat pasang role
+        tbUser.getColumnModel().getColumn(1).setMinWidth(0);
+        tbUser.getColumnModel().getColumn(1).setMaxWidth(0);
+        tbUser.getColumnModel().getColumn(1).setPreferredWidth(0);
+        tbUser.getColumnModel().getColumn(2).setPreferredWidth(250);
         modeUser.addTableModelListener(e->{
             if(!memuat&&e.getColumn()==0&&e.getFirstRow()>=0){
                 for(int r=e.getFirstRow();r<=e.getLastRow()&&r<modeUser.getRowCount();r++){
@@ -1385,7 +1390,8 @@ public final class DlgRoleUser extends javax.swing.JDialog {
         String sql="select u.id,ifnull((select pegawai.nama from pegawai where pegawai.nik=u.id),ifnull((select dokter.nm_dokter from dokter where dokter.kd_dokter=u.id),"+
                 "ifnull((select petugas.nama from petugas where petugas.nip=u.id),''))) as nama,"+
                 "ifnull((select group_concat(user_role.kd_role order by user_role.kd_role separator ', ') from user_role where user_role.id_user=u.id),'') as role "+
-                "from (select convert(AES_DECRYPT(user.id_user,'nur') using latin1) as id from user) u order by u.id";
+                "from (select convert(AES_DECRYPT(user.id_user,'nur') using latin1) as id from user) u "+
+                "where ifnull(u.id,'')<>'' order by nama='',nama,u.id";
         String cari=TCariUser.getText().trim().toLowerCase();
         try (Statement st=koneksi.createStatement();ResultSet rs=st.executeQuery(sql)){
             memuat=true;
