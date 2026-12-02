@@ -1823,7 +1823,7 @@ private void BtnPetugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FI
             }
             myObj.close();
         } catch (Exception ex) {
-            if(ex.toString().contains("java.io.FileNotFoundException")){
+            if(ex.toString().contains("java.io.FileNotFoundException")||ex.toString().contains("No content to map")){
                 tampilAkunBayar();
             }else{
                 System.out.println("Notifikasi : "+ex);

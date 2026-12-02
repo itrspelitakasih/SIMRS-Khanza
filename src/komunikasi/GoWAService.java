@@ -232,6 +232,7 @@ public class GoWAService {
     }
 
     private static void processDueMessages(Connection connection) throws Exception {
+        batalkanYangLewatHari(connection);
         List<QueueMessage> messages = new ArrayList<>();
         String sql = "SELECT NOMOR,NOWA,PESAN FROM wa_outbox "
                 + "WHERE STATUS='ANTRIAN' AND TYPE='TEXT' AND SOURCE IN ('KONTROL','REGISTRASI','" + SOURCE_PERAWATAN_INVENTARIS + "') "
@@ -263,6 +264,26 @@ public class GoWAService {
             } else {
                 finishQueueMessage(connection, message.nomorAntrian, sukses);
             }
+        }
+    }
+
+    /**
+     * RSPK: pesan ANTRIAN yang jadwal kirimnya sudah lewat hari (sebelum hari ini) dibatalkan otomatis,
+     * supaya pengingat kontrol/registrasi kemarin tidak terkirim terlambat. Pesan hari ini dan yang
+     * terjadwal ke depan tidak tersentuh. Kirim ulang karena gagal juga tidak menggeser jadwal ke hari berikutnya.
+     */
+    private static void batalkanYangLewatHari(Connection connection) {
+        String sql = "UPDATE wa_outbox SET STATUS='BATAL',SUCCESS='0',"
+                + "RESPONSE=CONCAT('Dibatalkan otomatis: jadwal kirim ',DATE_FORMAT(TANGGAL_JAM,'%d-%m-%Y %H:%i'),' sudah lewat hari') "
+                + "WHERE STATUS='ANTRIAN' AND TYPE='TEXT' AND SOURCE IN ('KONTROL','REGISTRASI','" + SOURCE_PERAWATAN_INVENTARIS + "') "
+                + "AND TANGGAL_JAM<CURDATE()";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int n = ps.executeUpdate();
+            if (n > 0) {
+                System.out.println("GoWA : " + n + " pesan antrian yang sudah lewat hari dibatalkan otomatis.");
+            }
+        } catch (Exception e) {
+            System.out.println("GoWA : gagal membatalkan antrian lewat hari : " + e.getMessage());
         }
     }
 
@@ -309,7 +330,7 @@ public class GoWAService {
         } else {
             sql = "UPDATE wa_outbox SET STATUS='ANTRIAN',SUCCESS='0',"
                     + "RESPONSE='Gagal dikirim melalui GoWA; dijadwalkan ulang',"
-                    + "TANGGAL_JAM=DATE_ADD(NOW(),INTERVAL 5 MINUTE) "
+                    + "TANGGAL_JAM=IF(DATE(DATE_ADD(NOW(),INTERVAL 5 MINUTE))=DATE(TANGGAL_JAM),DATE_ADD(NOW(),INTERVAL 5 MINUTE),TANGGAL_JAM) "
                     + "WHERE NOMOR=? AND STATUS='PROSES' AND TYPE='TEXT'";
         }
 

@@ -2018,7 +2018,7 @@ private void TAlamatKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_T
             }
             myObj.close();
         } catch (Exception ex) {
-            if(ex.toString().contains("java.io.FileNotFoundException")){
+            if(ex.toString().contains("java.io.FileNotFoundException")||ex.toString().contains("No content to map")){
                 tampil2();
             }else{
                 System.out.println("Notifikasi : "+ex);
