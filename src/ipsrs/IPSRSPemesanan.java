@@ -1470,7 +1470,7 @@ private void btnPetugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FI
             Kontra_Penerimaan_NonMedis=root.path("Kontra_Penerimaan_NonMedis").asText();
             myObj.close();
         } catch (Exception ex) {
-            if(ex.toString().contains("java.io.FileNotFoundException")){
+            if(ex.toString().contains("java.io.FileNotFoundException")||ex.toString().contains("No content to map")){
                 tampilAkun();
             }else{
                 System.out.println("Notifikasi : "+ex);

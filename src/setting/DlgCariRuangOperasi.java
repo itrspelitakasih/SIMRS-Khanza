@@ -452,7 +452,7 @@ public final class DlgCariRuangOperasi extends javax.swing.JDialog {
             }
             myObj.close();
         } catch (Exception ex) {
-            if(ex.toString().contains("java.io.FileNotFoundException")){
+            if(ex.toString().contains("java.io.FileNotFoundException")||ex.toString().contains("No content to map")){
                 runBackground(() ->tampil());
             }else{
                 System.out.println("Notifikasi : "+ex);
