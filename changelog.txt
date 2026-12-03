@@ -1,0 +1,37 @@
+INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
+========================================
+
+Versi 202612.06 (03-12-2026)
+----------------------------------------
+Fitur Baru:
+- Registrasi: panel Panggil Antrean Loket (OHR) di form Registrasi,
+  petugas bisa memanggil nomor antrean loket langsung dari SIMRS.
+- Pengaturan loket, URL API dan token OHR lewat setting/database-extra.xml
+  (LOKETANTRIAN, URLAPIOHR, TOKENAPIOHR).
+
+Versi 202612.05 (02-12-2026)
+----------------------------------------
+- WhatsApp: antrean yang jadwalnya sudah lewat hari dibatalkan otomatis.
+- Cache (.iyem) yang kosong/rusak otomatis dimuat ulang.
+
+Versi 202612.04
+----------------------------------------
+- Role User: kolom ID User disembunyikan, daftar diurutkan berdasarkan nama.
+
+Versi 202612.03
+----------------------------------------
+- Data Pegawai: diurutkan berdasarkan nama, kolom NIP disembunyikan.
+
+Versi 202612.02
+----------------------------------------
+- Rawat Jalan & Rawat Inap: petugas/dilakukan tetap user login,
+  simpan pemeriksaan tidak lagi ditolak.
+- Popup Informasi Update terbaru dengan pilihan "Jangan tampilkan hari ini"
+  (bisa dibuka lagi lewat menu Ekstra > Info Update).
+
+Versi 202612.01 (01-12-2026)
+----------------------------------------
+- Update dari SIMRS Khanza pusat: Spirometri, USG Kepala/Mammae/Testis,
+  Pengkajian Awal Medis Gigi (odontogram PDGI), Laporan MESO, PCRA/ICRA,
+  Profil Ringkas Rawat Jalan, tabel Alergi Pasien.
+- Role User: 12 hak akses baru.
