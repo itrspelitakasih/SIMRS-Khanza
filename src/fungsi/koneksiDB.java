@@ -1892,4 +1892,35 @@ public class koneksiDB {
         }
         return var;
     }
+
+    private static String readExtraProperty(String key, String defaultValue) {
+        try {
+            Properties extraProps = new Properties();
+            File extra = new File("setting/database-extra.xml");
+            if (extra.exists()) {
+                try (FileInputStream fisExtra = new FileInputStream(extra)) {
+                    extraProps.loadFromXML(fisExtra);
+                }
+            }
+            String value = extraProps.getProperty(key);
+            if (value == null || value.trim().isEmpty()) {
+                return defaultValue;
+            }
+            return value.trim();
+        } catch (Exception e) {
+            return defaultValue;
+        }
+    }
+
+    public static String LOKETANTRIAN() {
+        return readExtraProperty("LOKETANTRIAN", "1");
+    }
+
+    public static String URLAPIOHR() {
+        return readExtraProperty("URLAPIOHR", "");
+    }
+
+    public static String TOKENAPIOHR() {
+        return readExtraProperty("TOKENAPIOHR", "");
+    }
 }

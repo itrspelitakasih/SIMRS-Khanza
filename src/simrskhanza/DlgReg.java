@@ -6817,6 +6817,11 @@ public final class DlgReg extends javax.swing.JDialog {
         FormInput.add(btnCekBridging);
         btnCekBridging.setBounds(852, 102, 28, 23);
 
+        panelPanggilLoketOHR = new PanelPanggilLoketOHR();
+        panelPanggilLoketOHR.setName("panelPanggilLoketOHR"); // NOI18N
+        FormInput.add(panelPanggilLoketOHR);
+        panelPanggilLoketOHR.setBounds(894, 8, 360, 150);
+
         PanelInput.add(FormInput, java.awt.BorderLayout.CENTER);
 
         ChkInput.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/143.png"))); // NOI18N
@@ -17816,6 +17821,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     private widget.Button btnKel;
     private widget.Button btnPenjab;
     private widget.Button btnPenjab1;
+    private PanelPanggilLoketOHR panelPanggilLoketOHR;
     private widget.InternalFrame internalFrame1;
     private widget.InternalFrame internalFrame4;
     private widget.InternalFrame internalFrame5;
