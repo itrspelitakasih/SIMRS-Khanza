@@ -1,6 +1,20 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.07 (04-12-2026)
+----------------------------------------
+Fitur Baru:
+- Billing Ralan & Ranap: informasi pasien di sisi kanan tab Data Tagihan
+  (nama, No.RM, alamat, jenis bayar, perusahaan, tanggungan anak ke-,
+  penanggung jawab, telp P.J. dan telp wali, beserta foto pasien).
+- Billing: tombol "Ubah Telp P.J. / Wali" untuk memperbarui nomor telepon
+  keluarga/wali langsung dari billing.
+- Billing: ekspor rincian per tanggal, pasca ranap dan per kelompok.
+- Data Pasien: isian Telp Keluarga (P.J.) dan Telp Wali.
+- Data Pasien: tanda pasien Tanggungan Perusahaan (anak ke-) dan tab
+  Data Pasien Perusahaan. Diaktifkan lewat Set RM > Pengaturan Perusahaan.
+- Menu Ekstra > APM untuk membuka halaman Anjungan (APM) antrian.
+
 Versi 202612.06 (03-12-2026)
 ----------------------------------------
 Fitur Baru:
