@@ -2095,7 +2095,7 @@
                 </Property>
                 <Property name="mnemonic" type="int" value="69"/>
                 <Property name="text" type="java.lang.String" value="Ekspor Rincian"/>
-                <Property name="toolTipText" type="java.lang.String" value="Alt+E, ekspor rincian billing rawat inap utuh tanpa diskon ke file Excel"/>
+                <Property name="toolTipText" type="java.lang.String" value="Alt+E, ekspor rincian billing tanpa diskon ke Excel: sheet per kelompok seperti nota PAMA, per tanggal dan rincian utuh"/>
                 <Property name="horizontalAlignment" type="int" value="2"/>
                 <Property name="horizontalTextPosition" type="int" value="4"/>
                 <Property name="name" type="java.lang.String" value="BtnEksporRincian" noResource="true"/>

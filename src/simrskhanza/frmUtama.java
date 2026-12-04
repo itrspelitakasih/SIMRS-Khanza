@@ -1995,6 +1995,7 @@ public class frmUtama extends javax.swing.JFrame {
         MnUpdate = new javax.swing.JMenuItem();
         jSeparator16 = new javax.swing.JPopupMenu.Separator();
         MnAntrianPoli = new javax.swing.JMenuItem();
+        MnAPM = new javax.swing.JMenuItem();
         MnLaporanRL = new javax.swing.JMenuItem();
         MnKadaluarsa = new javax.swing.JMenuItem();
         PenyerahanResep = new javax.swing.JMenuItem();
@@ -8628,6 +8629,20 @@ public class frmUtama extends javax.swing.JFrame {
             }
         });
         jMenuUpdate.add(MnAntrianPoli);
+
+        MnAPM.setBackground(new java.awt.Color(255, 255, 254));
+        MnAPM.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnAPM.setForeground(new java.awt.Color(50, 90, 40));
+        MnAPM.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/My-Tickets24.png"))); // NOI18N
+        MnAPM.setText("APM");
+        MnAPM.setName("MnAPM"); // NOI18N
+        MnAPM.setPreferredSize(new java.awt.Dimension(205, 30));
+        MnAPM.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnAPMActionPerformed(evt);
+            }
+        });
+        jMenuUpdate.add(MnAPM);
 
         MnLaporanRL.setBackground(new java.awt.Color(255, 255, 254));
         MnLaporanRL.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -16088,6 +16103,13 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         Valid.panggilUrl("antrian/poli");
         this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_MnAntrianPoliActionPerformed
+
+    private void MnAPMActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnAPMActionPerformed
+        // RSPK: APM (anjungan) web, host/port/folder mengikuti HOSTHYBRIDWEB, PORTWEB, HYBRIDWEB di setting/database.xml
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        Valid.panggilUrl("antrian/");
+        this.setCursor(Cursor.getDefaultCursor());
+    }//GEN-LAST:event_MnAPMActionPerformed
 
     private void MnLaporanRLActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnLaporanRLActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
@@ -26061,6 +26083,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private widget.Menu MnAntrianFarmasi;
     private widget.Menu MnAntrianLaborat;
     private javax.swing.JMenuItem MnAntrianPoli;
+    private javax.swing.JMenuItem MnAPM;
     private javax.swing.JMenu MnAsistenAI;
     private widget.MenuItem MnBelumDatang;
     private widget.MenuItem MnBelumDatang1;
@@ -26783,7 +26806,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.06"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.07"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));

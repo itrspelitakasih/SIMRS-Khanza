@@ -240,6 +240,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
      * @param parent
      * @param modal */
     private final javax.swing.JLabel LblDiskonJenisBayar=new javax.swing.JLabel(); // RSPK
+    private javax.swing.JLabel LblKontakKeluarga; // RSPK
 
     public DlgBilingRanap(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
@@ -250,6 +251,8 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         LblDiskonJenisBayar.setName("LblDiskonJenisBayar");
         LblDiskonJenisBayar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0,4,0,16));
         panelGlass1.add(LblDiskonJenisBayar);
+        // RSPK: panel informasi pasien di sisi kanan tab Data Tagihan
+        LblKontakKeluarga=fungsi.KontakKeluarga.pasangInfo(TabRawat,Scroll);
         //this.setLocation(8,1);
         //setSize(891,640);
 
@@ -1976,7 +1979,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         BtnEksporRincian.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/export-excel.png"))); // NOI18N
         BtnEksporRincian.setMnemonic('E');
         BtnEksporRincian.setText("Ekspor Rincian");
-        BtnEksporRincian.setToolTipText("Alt+E, ekspor rincian billing rawat inap utuh tanpa diskon ke file Excel");
+        BtnEksporRincian.setToolTipText("Alt+E, ekspor rincian billing tanpa diskon ke Excel: sheet per kelompok seperti nota PAMA, per tanggal dan rincian utuh");
         BtnEksporRincian.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         BtnEksporRincian.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         BtnEksporRincian.setName("BtnEksporRincian"); // NOI18N
@@ -5003,144 +5006,17 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             JOptionPane.showMessageDialog(null,"Maaf, pilih dulu pasien yang mau diekspor rinciannya...!!!");
             return;
         }
-        javax.swing.JFileChooser pilih=new javax.swing.JFileChooser();
-        pilih.setDialogTitle("Simpan Rincian Rawat Inap (Excel)");
-        pilih.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Excel (*.xls)","xls"));
-        pilih.setSelectedFile(new File("Rincian Ranap "+TNoRw.getText().replaceAll("[^0-9A-Za-z]","")+" "+
-                TPasien.getText().trim().replaceAll("[\\\\/:*?\"<>|]","")+".xls"));
-        if(pilih.showSaveDialog(this)!=javax.swing.JFileChooser.APPROVE_OPTION){
-            return;
-        }
-        File file=pilih.getSelectedFile();
-        if(!file.getName().toLowerCase().endsWith(".xls")){
-            file=new File(file.getParentFile(),file.getName()+".xls");
-        }
-        if(file.exists()&&(JOptionPane.showConfirmDialog(null,"File "+file.getName()+" sudah ada, timpa?","Konfirmasi",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION)){
-            return;
-        }
-        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        try {
-            String[][] identitas={
-                {"No. Rawat",TNoRw.getText()},
-                {"No. RM",TNoRM.getText()},
-                {"Nama Pasien",TPasien.getText()},
-                {"Jenis Bayar",Sequel.cariIsi("select penjab.png_jawab from reg_periksa inner join penjab on penjab.kd_pj=reg_periksa.kd_pj where reg_periksa.no_rawat=?",TNoRw.getText())},
-                {"Tanggal",DTPTgl.getSelectedItem().toString()}
-            };
-            double[] hasil=tulisRincianExcel(tabModeRwJlDr,identitas,file);
-            this.setCursor(Cursor.getDefaultCursor());
-            JOptionPane.showMessageDialog(null,"Rincian tersimpan di:\n"+file.getAbsolutePath()+
-                    "\n\nTotal tanpa diskon : "+Valid.SetAngka(hasil[0])+
-                    (hasil[1]!=0?"\nDiskon yang tidak diikutkan : "+Valid.SetAngka(-hasil[1]):""));
-            try {
-                if(java.awt.Desktop.isDesktopSupported()){
-                    java.awt.Desktop.getDesktop().open(file);
-                }
-            } catch (Exception e) {
-                System.out.println("Notif Ekspor Rincian : "+e);
-            }
-        } catch (Exception e) {
-            this.setCursor(Cursor.getDefaultCursor());
-            System.out.println("Notif Ekspor Rincian : "+e);
-            JOptionPane.showMessageDialog(null,"Gagal menyimpan file Excel:\n"+e.getMessage());
-        }
+        String[][] identitas={
+            {"No. Rawat",TNoRw.getText()},
+            {"No. RM",TNoRM.getText()},
+            {"Nama Pasien",TPasien.getText()},
+            {"Jenis Bayar",Sequel.cariIsi("select penjab.png_jawab from reg_periksa inner join penjab on penjab.kd_pj=reg_periksa.kd_pj where reg_periksa.no_rawat=?",TNoRw.getText())},
+            {"Tanggal",DTPTgl.getSelectedItem().toString()}
+        };
+        // RSPK: sheet Per Tanggal (tindakan & obat dikelompokkan per tanggal) + sheet Rincian (isi tabel billing), tanpa diskon
+        EksporRincianPerTanggal.ekspor(this,"Ranap",TNoRw.getText(),norawatbayi,chkRalan.isSelected(),chkRanap.isSelected(),
+                tabModeRwJlDr,identitas,TPasien.getText());
     }//GEN-LAST:event_BtnEksporRincianActionPerformed
-
-    /**
-     * RSPK: tulis rincian billing ranap (isi tabel billing) ke Excel TANPA diskon: baris Potongan yang namanya
-     * mengandung "Diskon" (otomatis Jenis Bayar maupun ketikan kasir) dan baris subtotal (status Ttl...) tidak ditulis,
-     * teks " [Diskon ...]" di nama obat dibuang, lalu total tanpa diskon dihitung ulang dari baris yang ditulis.
-     * Kembalian: {total tanpa diskon, jumlah diskon yang dilewati (negatif)}.
-     */
-    static double[] tulisRincianExcel(javax.swing.table.TableModel m,String[][] identitas,File file) throws Exception {
-        double total=0,diskon=0;
-        boolean adaPotonganLain=false;
-        for(int r=0;r<m.getRowCount();r++){
-            String st=String.valueOf(m.getValueAt(r,8));
-            if(st.equals("Potongan")&&(m.getValueAt(r,7) instanceof Number)&&!String.valueOf(m.getValueAt(r,2)).toLowerCase().contains("diskon")){
-                adaPotonganLain=true;
-            }
-        }
-        try (org.apache.poi.hssf.usermodel.HSSFWorkbook wb=new org.apache.poi.hssf.usermodel.HSSFWorkbook();
-             java.io.FileOutputStream out=new java.io.FileOutputStream(file)) {
-            org.apache.poi.ss.usermodel.Sheet sh=wb.createSheet("Rincian Ranap");
-            org.apache.poi.ss.usermodel.Font tebal=wb.createFont();
-            tebal.setBold(true);
-            org.apache.poi.ss.usermodel.CellStyle gayaTebal=wb.createCellStyle();
-            gayaTebal.setFont(tebal);
-            org.apache.poi.ss.usermodel.CellStyle gayaAngka=wb.createCellStyle();
-            gayaAngka.setDataFormat(wb.createDataFormat().getFormat("#,##0"));
-            org.apache.poi.ss.usermodel.CellStyle gayaAngkaTebal=wb.createCellStyle();
-            gayaAngkaTebal.setDataFormat(wb.createDataFormat().getFormat("#,##0"));
-            gayaAngkaTebal.setFont(tebal);
-            int b=0;
-            org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-            row.createCell(0).setCellValue("RINCIAN BIAYA RAWAT INAP (TANPA DISKON)");
-            row.getCell(0).setCellStyle(gayaTebal);
-            for(String[] id:identitas){
-                row=sh.createRow(b++);
-                row.createCell(0).setCellValue(id[0]);
-                row.createCell(1).setCellValue(": "+(id[1]==null?"":id[1]));
-            }
-            b++;
-            row=sh.createRow(b++);
-            String[] judul={"Keterangan","Item","Harga","Jumlah","Tambahan","Total"};
-            for(int k=0;k<judul.length;k++){
-                row.createCell(k).setCellValue(judul[k]);
-                row.getCell(k).setCellStyle(gayaTebal);
-            }
-            for(int r=0;r<m.getRowCount();r++){
-                String st=String.valueOf(m.getValueAt(r,8));
-                String ket=m.getValueAt(r,1)==null?"":m.getValueAt(r,1).toString().trim();
-                String item=m.getValueAt(r,2)==null?"":m.getValueAt(r,2).toString().trim();
-                if(st.startsWith("Ttl")){
-                    continue;
-                }
-                if(st.equals("Potongan")){
-                    if((m.getValueAt(r,7) instanceof Number)&&item.toLowerCase().contains("diskon")){
-                        diskon=diskon+((Number)m.getValueAt(r,7)).doubleValue();
-                        continue;
-                    }
-                    if(!(m.getValueAt(r,7) instanceof Number)&&!adaPotonganLain){
-                        continue;
-                    }
-                }
-                item=item.replaceAll("\\s*\\[Diskon [^\\]]*\\]$","");
-                if(ket.equals("")&&item.equals("")&&!(m.getValueAt(r,7) instanceof Number)){
-                    continue;
-                }
-                row=sh.createRow(b++);
-                row.createCell(0).setCellValue(ket);
-                row.createCell(1).setCellValue(item.equals(":")?"":item);
-                int[] kolom={4,5,6,7};
-                for(int k=0;k<kolom.length;k++){
-                    Object v=m.getValueAt(r,kolom[k]);
-                    if(v instanceof Number){
-                        row.createCell(2+k).setCellValue(((Number)v).doubleValue());
-                        row.getCell(2+k).setCellStyle(gayaAngka);
-                    }
-                }
-                if(m.getValueAt(r,7) instanceof Number){
-                    total=total+((Number)m.getValueAt(r,7)).doubleValue();
-                }else if(!ket.equals("")){
-                    row.getCell(0).setCellStyle(gayaTebal);
-                }
-            }
-            b++;
-            row=sh.createRow(b++);
-            row.createCell(1).setCellValue("TOTAL (TANPA DISKON)");
-            row.getCell(1).setCellStyle(gayaTebal);
-            row.createCell(5).setCellValue(total);
-            row.getCell(5).setCellStyle(gayaAngkaTebal);
-            sh.setColumnWidth(0,30*256);
-            sh.setColumnWidth(1,60*256);
-            for(int k=2;k<=5;k++){
-                sh.setColumnWidth(k,16*256);
-            }
-            wb.write(out);
-        }
-        return new double[]{total,diskon};
-    }
 
     // No. Kwitansi = no. nota ranap yang sudah tersimpan (format RSPK); nota belum disimpan/format lama: nomor berikutnya.
     private String noKwitansi(){
@@ -5177,6 +5053,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             String infoDiskon=fungsi.DiskonPenjamin.ringkasan(TNoRw.getText(),"Ranap");
             LblDiskonJenisBayar.setText(infoDiskon.equals("")?"Diskon Jenis Bayar : tidak ada":"Diskon Jenis Bayar : "+infoDiskon);
             LblDiskonJenisBayar.setPreferredSize(null); panelGlass1.revalidate(); panelGlass1.repaint();
+            fungsi.KontakKeluarga.tampil(LblKontakKeluarga,TNoRw.getText());
             
             pscarirm=koneksi.prepareStatement("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?");
             try {

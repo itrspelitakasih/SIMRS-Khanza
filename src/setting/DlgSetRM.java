@@ -37,7 +37,7 @@ import javax.swing.table.TableColumn;
  * @author perpustakaan
  */
 public class DlgSetRM extends javax.swing.JDialog {
-    private final DefaultTableModel tabMode,tabMode2,tabMode3,tabMode4,tabMode5,tabMode6,tabMode7;
+    private final DefaultTableModel tabMode,tabMode2,tabMode3,tabMode4,tabMode5,tabMode6,tabMode7,tabMode8;
     private Connection koneksi=koneksiDB.condb();
     private sekuel Sequel=new sekuel();
     private validasi Valid=new validasi();
@@ -185,6 +185,16 @@ public class DlgSetRM extends javax.swing.JDialog {
         }
 
         tbTniPolri.setDefaultRenderer(Object.class, new WarnaTable());
+        
+        tabMode8=new DefaultTableModel(null,new Object[]{"Tampilkan pilihan data pasien tanggungan perusahaan (anak ke-)"}){
+              @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
+        };
+
+        tbPerusahaan.setModel(tabMode8);
+        tbPerusahaan.setPreferredScrollableViewportSize(new Dimension(500,500));
+        tbPerusahaan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        tbPerusahaan.getColumnModel().getColumn(0).setPreferredWidth(460);
+        tbPerusahaan.setDefaultRenderer(Object.class, new WarnaTable());
         
         norm.setDocument(new batasInput((byte)10).getKata(norm));
         PanjangKTP.setDocument(new batasInput((byte)3).getOnlyAngka(PanjangKTP));
@@ -355,6 +365,12 @@ public class DlgSetRM extends javax.swing.JDialog {
         panelGlass12 = new widget.panelisi();
         jLabel14 = new widget.Label();
         TampilkanTNI = new widget.ComboBox();
+        internalFrame9 = new widget.InternalFrame();
+        Scroll8 = new widget.ScrollPane();
+        tbPerusahaan = new widget.Table();
+        panelGlass13 = new widget.panelisi();
+        jLabel58 = new widget.Label();
+        TampilkanPerusahaan = new widget.ComboBox();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
@@ -1491,6 +1507,54 @@ public class DlgSetRM extends javax.swing.JDialog {
 
         TabRawat.addTab("Pengaturan TNI POLRI", internalFrame8);
 
+        internalFrame9.setBackground(new java.awt.Color(235, 255, 235));
+        internalFrame9.setBorder(null);
+        internalFrame9.setName("internalFrame9"); // NOI18N
+        internalFrame9.setLayout(new java.awt.BorderLayout(1, 1));
+
+        Scroll8.setName("Scroll8"); // NOI18N
+        Scroll8.setOpaque(true);
+
+        tbPerusahaan.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
+        tbPerusahaan.setName("tbPerusahaan"); // NOI18N
+        tbPerusahaan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tbPerusahaanMouseClicked(evt);
+            }
+        });
+        tbPerusahaan.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                tbPerusahaanKeyPressed(evt);
+            }
+        });
+        Scroll8.setViewportView(tbPerusahaan);
+
+        internalFrame9.add(Scroll8, java.awt.BorderLayout.CENTER);
+
+        panelGlass13.setName("panelGlass13"); // NOI18N
+        panelGlass13.setPreferredSize(new java.awt.Dimension(44, 47));
+        panelGlass13.setLayout(null);
+
+        jLabel58.setText("Tampilkan pilihan data pasien tanggungan perusahaan (anak ke-) :");
+        jLabel58.setName("jLabel58"); // NOI18N
+        panelGlass13.add(jLabel58);
+        jLabel58.setBounds(0, 12, 370, 23);
+
+        TampilkanPerusahaan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Yes", "No" }));
+        TampilkanPerusahaan.setName("TampilkanPerusahaan"); // NOI18N
+        TampilkanPerusahaan.setPreferredSize(new java.awt.Dimension(55, 28));
+        TampilkanPerusahaan.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TampilkanPerusahaanKeyPressed(evt);
+            }
+        });
+        panelGlass13.add(TampilkanPerusahaan);
+        TampilkanPerusahaan.setBounds(373, 12, 70, 23);
+
+        internalFrame9.add(panelGlass13, java.awt.BorderLayout.PAGE_START);
+
+        TabRawat.addTab("Pengaturan Perusahaan", internalFrame9);
+
         internalFrame1.add(TabRawat, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(internalFrame1, java.awt.BorderLayout.CENTER);
@@ -1621,6 +1685,18 @@ public class DlgSetRM extends javax.swing.JDialog {
                     JOptionPane.showMessageDialog(null,"Maaf, Hanya diijinkan satu pengaturan ...!!!!");
                     TampilkanTNI.requestFocus();
                 }   break;
+            case 7:
+                if(tabMode8.getRowCount()==0){
+                    if(fungsi.PasienPerusahaan.aktif()){
+                        Sequel.menyimpan("set_pasien_perusahaan",
+                                "'"+TampilkanPerusahaan.getSelectedItem().toString()+"'","Pengaturan Perusahaan"
+                        );
+                    }
+                    runBackground(() ->tampilperusahaan());
+                }else if(tabMode8.getRowCount()>0){
+                    JOptionPane.showMessageDialog(null,"Maaf, Hanya diijinkan satu pengaturan ...!!!!");
+                    TampilkanPerusahaan.requestFocus();
+                }   break;
             default:
                 break;
         }
@@ -1644,6 +1720,8 @@ public class DlgSetRM extends javax.swing.JDialog {
                 Valid.pindah(evt,ValidasiCatatan,BtnHapus);
             }else if(TabRawat.getSelectedIndex()==6){
                 Valid.pindah(evt,TampilkanTNI,BtnHapus);
+            }else if(TabRawat.getSelectedIndex()==7){
+                Valid.pindah(evt,TampilkanPerusahaan,BtnHapus);
             }             
         }
 }//GEN-LAST:event_BtnSimpanKeyPressed
@@ -1678,6 +1756,12 @@ public class DlgSetRM extends javax.swing.JDialog {
             case 6:
                 Sequel.queryu("delete from set_tni_polri");
                 runBackground(() ->tampiltni());
+                break;
+            case 7:
+                if(fungsi.PasienPerusahaan.aktif()){
+                    Sequel.queryu("delete from set_pasien_perusahaan");
+                }
+                runBackground(() ->tampilperusahaan());
                 break;
             default:
                 break;
@@ -1748,6 +1832,8 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
             runBackground(() ->tampilvalidasicatatan());
         }else if(TabRawat.getSelectedIndex()==6){
             runBackground(() ->tampiltni());
+        }else if(TabRawat.getSelectedIndex()==7){
+            runBackground(() ->tampilperusahaan());
         }
     }//GEN-LAST:event_formWindowOpened
 
@@ -1766,6 +1852,8 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
             runBackground(() ->tampilvalidasicatatan());
         }else if(TabRawat.getSelectedIndex()==6){
             runBackground(() ->tampiltni());
+        }else if(TabRawat.getSelectedIndex()==7){
+            runBackground(() ->tampilperusahaan());
         }
     }//GEN-LAST:event_TabRawatMouseClicked
 
@@ -2069,6 +2157,24 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
         // TODO add your handling code here:
     }//GEN-LAST:event_TampilkanTNIKeyPressed
 
+    private void tbPerusahaanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbPerusahaanMouseClicked
+        if(tabMode8.getRowCount()!=0){
+            getDataTampilkanPerusahaan();
+        }
+    }//GEN-LAST:event_tbPerusahaanMouseClicked
+
+    private void tbPerusahaanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tbPerusahaanKeyPressed
+        if(tabMode8.getRowCount()!=0){
+            if((evt.getKeyCode()==KeyEvent.VK_ENTER)||(evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)){
+                getDataTampilkanPerusahaan();
+            }
+        }
+    }//GEN-LAST:event_tbPerusahaanKeyPressed
+
+    private void TampilkanPerusahaanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TampilkanPerusahaanKeyPressed
+        Valid.pindah(evt,BtnKeluar,BtnSimpan);
+    }//GEN-LAST:event_TampilkanPerusahaanKeyPressed
+
     private void PropinsiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_PropinsiKeyPressed
         // TODO add your handling code here:
     }//GEN-LAST:event_PropinsiKeyPressed
@@ -2142,7 +2248,9 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
     private widget.ScrollPane Scroll5;
     private widget.ScrollPane Scroll6;
     private widget.ScrollPane Scroll7;
+    private widget.ScrollPane Scroll8;
     private widget.TabPane TabRawat;
+    private widget.ComboBox TampilkanPerusahaan;
     private widget.ComboBox TampilkanTNI;
     private widget.ComboBox ValidasiCatatan;
     private widget.ComboBox ValidasiRegistrasi;
@@ -2177,11 +2285,13 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
     private widget.InternalFrame internalFrame6;
     private widget.InternalFrame internalFrame7;
     private widget.InternalFrame internalFrame8;
+    private widget.InternalFrame internalFrame9;
     private widget.Label jLabel10;
     private widget.Label jLabel11;
     private widget.Label jLabel12;
     private widget.Label jLabel13;
     private widget.Label jLabel14;
+    private widget.Label jLabel58;
     private widget.Label jLabel15;
     private widget.Label jLabel16;
     private widget.Label jLabel17;
@@ -2231,6 +2341,7 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
     private widget.panelisi panelGlass10;
     private widget.panelisi panelGlass11;
     private widget.panelisi panelGlass12;
+    private widget.panelisi panelGlass13;
     private widget.panelisi panelGlass5;
     private widget.panelisi panelGlass7;
     private widget.panelisi panelGlass8;
@@ -2239,6 +2350,7 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
     private widget.Table tbKelengkapan;
     private widget.Table tbNoRM;
     private widget.Table tbNoUrut;
+    private widget.Table tbPerusahaan;
     private widget.Table tbTniPolri;
     private widget.Table tbValidasiCatatan;
     private widget.Table tbValidasiRegistrasi;
@@ -2604,6 +2716,21 @@ private void normKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_norm
         int row=tbTniPolri.getSelectedRow();
         if(row!= -1){
             TampilkanTNI.setSelectedItem(tbTniPolri.getValueAt(row,0).toString());
+        }
+    }
+
+    private void tampilperusahaan() {
+        Valid.tabelKosong(tabMode8);
+        String nilai=fungsi.PasienPerusahaan.pengaturan();
+        if(nilai!=null){
+            tabMode8.addRow(new Object[]{nilai});
+        }
+    }
+
+    private void getDataTampilkanPerusahaan() {
+        int row=tbPerusahaan.getSelectedRow();
+        if(row!= -1){
+            TampilkanPerusahaan.setSelectedItem(tbPerusahaan.getValueAt(row,0).toString());
         }
     }
     

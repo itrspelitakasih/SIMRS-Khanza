@@ -195,9 +195,13 @@ public class DlgBilingRalan extends javax.swing.JDialog {
     /** Creates new form DlgBiling
      * @param parent
      * @param modal */
+    private javax.swing.JLabel LblKontakKeluarga; // RSPK
+
     public DlgBilingRalan(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        // RSPK: panel informasi pasien di sisi kanan tab Data Tagihan
+        LblKontakKeluarga=fungsi.KontakKeluarga.pasangInfo(TabRawat,Scroll);
         
         tabModeRwJlDr=new DefaultTableModel(null,new Object[]{
             "Pilih","Keterangan","Tagihan/Tindakan/Terapi","","Biaya","Jml","Tambahan","Total Biaya",""}){
@@ -617,6 +621,7 @@ public class DlgBilingRalan extends javax.swing.JDialog {
         BtnSimpan = new widget.Button();
         BtnNota = new widget.Button();
         BtnView = new widget.Button();
+        BtnEksporRincian = new widget.Button();
         BtnKeluar = new widget.Button();
 
         jPopupMenu1.setName("jPopupMenu1"); // NOI18N
@@ -2102,6 +2107,21 @@ public class DlgBilingRalan extends javax.swing.JDialog {
         });
         panelGlass8.add(BtnView);
 
+        BtnEksporRincian.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/export-excel.png"))); // NOI18N
+        BtnEksporRincian.setMnemonic('E');
+        BtnEksporRincian.setText("Ekspor Rincian");
+        BtnEksporRincian.setToolTipText("Alt+E, ekspor rincian billing tanpa diskon ke Excel: sheet per tanggal, pasca rawat inap (klaim asuransi) dan rincian utuh");
+        BtnEksporRincian.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnEksporRincian.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        BtnEksporRincian.setName("BtnEksporRincian"); // NOI18N
+        BtnEksporRincian.setPreferredSize(new java.awt.Dimension(130, 30));
+        BtnEksporRincian.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnEksporRincianActionPerformed(evt);
+            }
+        });
+        panelGlass8.add(BtnEksporRincian);
+
         BtnKeluar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
         BtnKeluar.setMnemonic('K');
         BtnKeluar.setText("Keluar");
@@ -2467,6 +2487,22 @@ public class DlgBilingRalan extends javax.swing.JDialog {
                 }  
             }   
     }//GEN-LAST:event_BtnViewActionPerformed
+
+    private void BtnEksporRincianActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEksporRincianActionPerformed
+        if(TNoRw.getText().trim().equals("")||(tabModeRwJlDr.getRowCount()==0)){
+            JOptionPane.showMessageDialog(null,"Maaf, pilih dulu pasien yang mau diekspor rinciannya...!!!");
+            return;
+        }
+        String[][] identitas={
+            {"No. Rawat",TNoRw.getText()},
+            {"No. RM",TNoRM.getText()},
+            {"Nama Pasien",TPasien.getText()},
+            {"Jenis Bayar",Sequel.cariIsi("select penjab.png_jawab from reg_periksa inner join penjab on penjab.kd_pj=reg_periksa.kd_pj where reg_periksa.no_rawat=?",TNoRw.getText())},
+            {"Tanggal",DTPTgl.getSelectedItem().toString()}
+        };
+        // RSPK: sheet Per Tanggal (tindakan & obat dikelompokkan per tanggal) + sheet Rincian (isi tabel billing), tanpa diskon
+        EksporRincianPerTanggal.ekspor(this,"Ralan",TNoRw.getText(),"",true,false,tabModeRwJlDr,identitas,TPasien.getText());
+    }//GEN-LAST:event_BtnEksporRincianActionPerformed
 
     private void BtnViewKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnViewKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
@@ -3998,6 +4034,7 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
     private widget.Button BtnTambah;
     private widget.Button BtnTambahPotongan;
     private widget.Button BtnView;
+    private widget.Button BtnEksporRincian;
     private widget.Tanggal DTPTgl;
     private widget.MenuItem MnCariPeriksaLab;
     private widget.MenuItem MnCariPeriksaLabMB;
@@ -4131,6 +4168,7 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
             // RSPK: diskon jenis bayar otomatis (Obat/Alkes/Tindakan/Operasi/Lab/Radiologi/Kamar) sebagai Potongan, hanya bila billing belum disimpan
                             
             if(i==0){ fungsi.DiskonPenjamin.terapkan(TNoRw.getText(),"Ralan"); }
+            fungsi.KontakKeluarga.tampil(LblKontakKeluarga,TNoRw.getText());
                             
             pscarirm=koneksi.prepareStatement("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?");
             try{
@@ -4312,7 +4350,8 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
     }
     
     public void isRawat2() {
-        prosesCariReg();    
+        fungsi.KontakKeluarga.tampil(LblKontakKeluarga,TNoRw.getText());
+        prosesCariReg();
         if((chkLaborat.isSelected()==true)||(chkTarifDokter.isSelected()==true)||(chkTarifPrm.isSelected()==true)||(chkRadiologi.isSelected()==true)){
             tabModeRwJlDr.addRow(new Object[]{true,"Tindakan",":","",null,null,null,null,"Ralan Dokter"});
         }
@@ -4989,6 +5028,7 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
         BtnNota.setEnabled(akses.getbilling_ralan());
         BtnSimpan.setEnabled(akses.getbilling_ralan());
         BtnView.setEnabled(akses.getbilling_ralan());
+        BtnEksporRincian.setEnabled(akses.getbilling_ralan());
         MnRawatJalan.setEnabled(akses.gettindakan_ralan());
         MnInputTindakan.setEnabled(akses.gettindakan_ralan());
         MnPemberianObat.setEnabled(akses.getberi_obat());
