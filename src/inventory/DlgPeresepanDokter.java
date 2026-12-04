@@ -122,6 +122,7 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
              }
         };
         tbResep.setModel(tabModeResep);
+        tbResep.getSelectionModel().addListSelectionListener(e -> { if(!e.getValueIsAdjusting()) tampilInfoObat(); });
         //tbPenyakit.setDefaultRenderer(Object.class, new WarnaTable(panelJudul.getBackground(),tbPenyakit.getBackground()));
         tbResep.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbResep.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -233,6 +234,7 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
         };
 
         tbDetailResepObatRacikan.setModel(tabModeDetailResepRacikan);
+        tbDetailResepObatRacikan.getSelectionModel().addListSelectionListener(e -> { if(!e.getValueIsAdjusting()) tampilInfoObatRacikan(); });
         tbDetailResepObatRacikan.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbDetailResepObatRacikan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);        
         
@@ -378,6 +380,9 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
         jLabel7 = new widget.Label();
         LTotalTagihan = new widget.Label();
         TabRawat = new widget.TabPane();
+        PanelUmum = new widget.PanelBiasa();
+        PanelInfoObat = new inventory.PanelInfoBatchObat();
+        PanelInfoObatRacikan = new inventory.PanelInfoBatchObat();
         Scroll = new widget.ScrollPane();
         tbResep = new widget.Table();
         jPanel3 = new javax.swing.JPanel();
@@ -804,6 +809,9 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
             }
         });
 
+        PanelUmum.setName("PanelUmum"); // NOI18N
+        PanelUmum.setLayout(new java.awt.BorderLayout(1, 1));
+
         Scroll.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
         Scroll.setComponentPopupMenu(Popup);
         Scroll.setName("Scroll"); // NOI18N
@@ -828,7 +836,13 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
         });
         Scroll.setViewportView(tbResep);
 
-        TabRawat.addTab("Umum", Scroll);
+        PanelUmum.add(Scroll, java.awt.BorderLayout.CENTER);
+
+        PanelInfoObat.setName("PanelInfoObat"); // NOI18N
+        PanelInfoObat.setPreferredSize(new java.awt.Dimension(290, 200));
+        PanelUmum.add(PanelInfoObat, java.awt.BorderLayout.LINE_END);
+
+        TabRawat.addTab("Umum", PanelUmum);
 
         jPanel3.setName("jPanel3"); // NOI18N
         jPanel3.setOpaque(false);
@@ -871,6 +885,10 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
         Scroll2.setViewportView(tbDetailResepObatRacikan);
 
         jPanel3.add(Scroll2, java.awt.BorderLayout.CENTER);
+
+        PanelInfoObatRacikan.setName("PanelInfoObatRacikan"); // NOI18N
+        PanelInfoObatRacikan.setPreferredSize(new java.awt.Dimension(290, 200));
+        jPanel3.add(PanelInfoObatRacikan, java.awt.BorderLayout.LINE_END);
 
         TabRawat.addTab("Racikan", jPanel3);
 
@@ -1654,6 +1672,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
     private widget.TextBox TNoRw;
     private widget.TextBox TPasien;
     private widget.TabPane TabRawat;
+    private inventory.PanelInfoBatchObat PanelInfoObat;
+    private inventory.PanelInfoBatchObat PanelInfoObatRacikan;
+    private widget.PanelBiasa PanelUmum;
     private widget.Button btnDokter;
     private widget.ComboBox cmbDtk;
     private widget.ComboBox cmbJam;
@@ -4362,5 +4383,36 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         if (timerJam != null && !timerJam.isRunning()) {
             timerJam.start();
         }
+    }
+
+    // RSPK: info kode, nama, stok depo, No.Batch & tanggal ED obat yang dipilih
+    private String kdbangsalinfo="",nmbangsalinfo="";
+    private String namaDepoInfo(){
+        if(!bangsal.equals(kdbangsalinfo)){
+            kdbangsalinfo=bangsal;
+            nmbangsalinfo=Sequel.cariIsi("select bangsal.nm_bangsal from bangsal where bangsal.kd_bangsal=?",bangsal);
+        }
+        return nmbangsalinfo;
+    }
+
+    private void tampilInfoObat(){
+        int r=tbResep.getSelectedRow();
+        if(r<0||r>=tbResep.getRowCount()){
+            PanelInfoObat.kosongkan();
+            return;
+        }
+        PanelInfoObat.tampil(""+tbResep.getValueAt(r,3),""+tbResep.getValueAt(r,4),""+tbResep.getValueAt(r,5),
+                bangsal,namaDepoInfo(),""+tbResep.getValueAt(r,11));
+    }
+
+    // RSPK: info obat racikan yang dipilih (detail racikan)
+    private void tampilInfoObatRacikan(){
+        int r=tbDetailResepObatRacikan.getSelectedRow();
+        if(r<0||r>=tbDetailResepObatRacikan.getRowCount()){
+            PanelInfoObatRacikan.kosongkan();
+            return;
+        }
+        PanelInfoObatRacikan.tampil(""+tbDetailResepObatRacikan.getValueAt(r,1),""+tbDetailResepObatRacikan.getValueAt(r,2),""+tbDetailResepObatRacikan.getValueAt(r,3),
+                bangsal,namaDepoInfo(),""+tbDetailResepObatRacikan.getValueAt(r,7));
     }
 }
