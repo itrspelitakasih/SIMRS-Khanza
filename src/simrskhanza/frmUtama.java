@@ -21791,6 +21791,17 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         this.setCursor(Cursor.getDefaultCursor());
 }
     
+    private void btnTarikBerkasBPJSActionPerformed(java.awt.event.ActionEvent evt) {
+        isTutup();
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        bridging.BPJSTarikBerkas aplikasi=new bridging.BPJSTarikBerkas(this,false);
+        aplikasi.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        aplikasi.setLocationRelativeTo(PanelUtama);
+        aplikasi.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
     private void btnStatusSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {
         isTutup();
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
@@ -26797,7 +26808,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             btnSkriningTOLAC,btnAdmisiSkoringTOLAC,btnMonitoringTOLAC,btnHasilPersalinanTOLAC,btnLaporanReaksiTranfusi,btnPenilaianGRACEScore,btnPenilaianBISHOPScore,btnProfilRingkasRawatJalan,
             btnHasilUSGTestis,btnHasilUSGKepala,btnHasilUSGMammae,btnHasilPemeriksaanSpirometri,btnSuratPernyataanBersediaDirujuk,btnSuratPernyataanBersediaMenungguDiIGD,btnPenilaianAwalMedisRalanGigi,
             btnLaporanMESO,btnPCRAICRAKelasKewaspadaan,btnPCRAICRAMatriksKelasKewaspadaan,btnPCRAICRAPengkajianRisikoInfeksi,
-            btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat;
+            btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat,btnTarikBerkasBPJS;
     
     public void isWall(){
         try{            
@@ -26806,7 +26817,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.07"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.08"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));
@@ -29879,6 +29890,11 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 Panelmenu.add(btnInaCBGKlaimBaruOtomatis);
                 jmlmenu++;
             } 
+
+            if(akses.getinacbg_klaim_baru_otomatis()||akses.getinacbg_klaim_baru_manual()||akses.getbpjs_sep()){
+                Panelmenu.add(btnTarikBerkasBPJS);
+                jmlmenu++;
+            }
 
             if(akses.getinacbg_klaim_baru_manual()==true){
                 Panelmenu.add(btnInaCBGKlaimBaruManual);
@@ -36105,6 +36121,11 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             Panelmenu.add(btnInaCBGKlaimBaruOtomatis);
             jmlmenu++;
         } 
+
+        if(akses.getinacbg_klaim_baru_otomatis()||akses.getinacbg_klaim_baru_manual()||akses.getbpjs_sep()){
+            Panelmenu.add(btnTarikBerkasBPJS);
+            jmlmenu++;
+        }
 
         if(akses.getinacbg_klaim_baru_manual()==true){
             Panelmenu.add(btnInaCBGKlaimBaruManual);
@@ -43516,6 +43537,13 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 jmlmenu++;
             }                
         } 
+
+        if(akses.getinacbg_klaim_baru_otomatis()||akses.getinacbg_klaim_baru_manual()||akses.getbpjs_sep()){
+            if(btnTarikBerkasBPJS.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnTarikBerkasBPJS);
+                jmlmenu++;
+            }
+        }
 
         if(akses.getinacbg_klaim_baru_manual()==true){
             if(btnInaCBGKlaimBaruManual.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
@@ -53744,6 +53772,14 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         btnStatusSatuSehat.setName("btnStatusSatuSehat");
         btnStatusSatuSehat.setPreferredSize(new java.awt.Dimension(200, 90));
         btnStatusSatuSehat.addActionListener(this::btnStatusSatuSehatActionPerformed);
+
+        btnTarikBerkasBPJS = new widget.ButtonBig();
+        btnTarikBerkasBPJS.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/4852546_documents_files_folder_icon.png")));
+        btnTarikBerkasBPJS.setText("Tarik Berkas Klaim BPJS");
+        btnTarikBerkasBPJS.setIconTextGap(0);
+        btnTarikBerkasBPJS.setName("btnTarikBerkasBPJS");
+        btnTarikBerkasBPJS.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnTarikBerkasBPJS.addActionListener(this::btnTarikBerkasBPJSActionPerformed);
 
         btnKirimANCSatuSehat = new widget.ButtonBig();
         btnKirimANCSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/satusehat.png")));

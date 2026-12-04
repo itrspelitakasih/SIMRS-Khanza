@@ -1,6 +1,22 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.08 (05-12-2026)
+----------------------------------------
+Fitur Baru:
+- Bridging > Tarik Berkas Klaim BPJS: daftar pasien Rawat Jalan
+  (per tanggal registrasi) dan Rawat Inap (per tanggal pulang) beserta
+  status berkas klaim (SEP, SPRI/Surat Kontrol, Triase, Asesmen IGD,
+  Resume, CPPT, Rincian Biaya, Lab, Radiologi, EKG, Laporan Operasi,
+  Berkas Digital). Klik kanan untuk melihat satu berkas atau semua
+  berkas sekaligus (1 PDF), dan simpan ke folder bernama
+  "NAMA PASIEN - RM - SEP - RJ/RI tanggal" (bisa beberapa pasien
+  sekaligus, dengan PDF gabungan).
+- Peresepan Dokter & Input Obat (tab Umum dan Racikan): panel Info Obat
+  di samping tabel berisi kode, nama, stok depo, stok semua lokasi,
+  No.Batch, tanggal ED dan sisa per batch. ED yang sudah lewat ditandai
+  merah, ED kurang dari 3 bulan oranye.
+
 Versi 202612.07 (05-12-2026)
 ----------------------------------------
 Fitur Baru:
