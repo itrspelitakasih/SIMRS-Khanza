@@ -33,6 +33,7 @@ import org.apache.poi.hssf.record.formula.functions.Setvalue;
 
 //modif
 import AESsecurity.EnkripsiAES;
+import fungsi.TokenVerifikasi;
 import java.io.File;
 import java.sql.SQLException;
 import komunikasi.GoWAService;
@@ -1152,7 +1153,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
                 kodedokter=Sequel.cariIsi("select reg_periksa.kd_dokter from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText());
                 namadokter=Sequel.cariIsi("select dokter.nm_dokter from dokter where dokter.kd_dokter=?",kodedokter);
                 finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",kodedokter);
-                param.put("finger","https://apps.rspelitakasih.id/verifyPDF/?id="+EnkripsiAES.encrypt("{'x':'skk','t':'"+NoSurat.getText()+"'}"));
+                param.put("finger",TokenVerifikasi.url("skk", NoSurat.getText()));
                 //param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+namadokter+"\nID "+(finger.equals("")?kodedokter:finger)+"\n"+Sequel.cariIsi("select DATE_FORMAT(reg_periksa.tgl_registrasi,'%d-%m-%Y') from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText()));  
                 Valid.MyReportqrypdf("rptSuratKeteranganSehatRSPK.jasper","report","::[ Surat Keterangan Sehat ]::",
                               " select surat_keterangan_sehat.no_surat,surat_keterangan_sehat.tanggalsurat as tanggalsurat,surat_keterangan_sehat.berat,surat_keterangan_sehat.tinggi,surat_keterangan_sehat.tensi,surat_keterangan_sehat.suhu,surat_keterangan_sehat.spo2,surat_keterangan_sehat.nadi,pasien.tmp_lahir,pasien.tgl_lahir,surat_keterangan_sehat.butawarna, "+
@@ -1191,7 +1192,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
             namadokter = Sequel.cariIsi("select dokter.nm_dokter from dokter where dokter.kd_dokter=?", kodedokter);
             finger = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", kodedokter);
             //param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+namadokter+"\nID "+(finger.equals("")?kodedokter:finger)+"\n"+Sequel.cariIsi("select DATE_FORMAT(reg_periksa.tgl_registrasi,'%d-%m-%Y') from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText()));  
-            param.put("finger", "https://apps.rspelitakasih.id/verifyPDF/?id=" + EnkripsiAES.encrypt("{'x':'skk','t':'" + NoSurat.getText() + "'}"));
+            param.put("finger", TokenVerifikasi.url("skk", NoSurat.getText()));
             Valid.MyReportqrypdf("rptSuratKeteranganSehatBMI.jasper", "report", "::[ Surat Keterangan Sehat ]::",
                     " select surat_keterangan_sehat.no_surat,surat_keterangan_sehat.tanggalsurat as tanggalsurat,surat_keterangan_sehat.berat,surat_keterangan_sehat.tinggi,surat_keterangan_sehat.tensi,surat_keterangan_sehat.suhu,surat_keterangan_sehat.spo2,surat_keterangan_sehat.nadi,pasien.tmp_lahir,surat_keterangan_sehat.butawarna,surat_keterangan_sehat.bmi, "
                     + " surat_keterangan_sehat.butawarna,surat_keterangan_sehat.keperluan,surat_keterangan_sehat.kesimpulan,dokter.nm_dokter,pasien.jk,pasien.tgl_lahir as tgl_lahir,reg_periksa.kd_dokter,dokter.no_ijn_praktek, "
@@ -1389,7 +1390,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
                 kodedokter=Sequel.cariIsi("select reg_periksa.kd_dokter from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText());
                 namadokter=Sequel.cariIsi("select dokter.nm_dokter from dokter where dokter.kd_dokter=?",kodedokter);
                 finger=Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?",kodedokter);
-                param.put("finger","https://apps.rspelitakasih.id/verifyPDF/?id="+EnkripsiAES.encrypt("{'x':'skk','t':'"+NoSurat.getText()+"'}"));
+                param.put("finger",TokenVerifikasi.url("skk", NoSurat.getText()));
                 //param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+namadokter+"\nID "+(finger.equals("")?kodedokter:finger)+"\n"+Sequel.cariIsi("select DATE_FORMAT(reg_periksa.tgl_registrasi,'%d-%m-%Y') from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText()));  
                 Valid.MyReportqrypdf("rptSuratKeteranganSehatRSPK.jasper","report","::[ Surat Keterangan Sehat ]::",
                               " select surat_keterangan_sehat.no_surat,surat_keterangan_sehat.tanggalsurat as tanggalsurat,surat_keterangan_sehat.berat,surat_keterangan_sehat.tinggi,surat_keterangan_sehat.tensi,surat_keterangan_sehat.suhu,surat_keterangan_sehat.spo2,surat_keterangan_sehat.nadi,pasien.tmp_lahir,pasien.tgl_lahir,surat_keterangan_sehat.butawarna, "+
@@ -1434,7 +1435,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
             namadokter = Sequel.cariIsi("select dokter.nm_dokter from dokter where dokter.kd_dokter=?", kodedokter);
             finger = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", kodedokter);
             //param.put("finger","Dikeluarkan di "+akses.getnamars()+", Kabupaten/Kota "+akses.getkabupatenrs()+"\nDitandatangani secara elektronik oleh "+namadokter+"\nID "+(finger.equals("")?kodedokter:finger)+"\n"+Sequel.cariIsi("select DATE_FORMAT(reg_periksa.tgl_registrasi,'%d-%m-%Y') from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText()));  
-            param.put("finger", "https://apps.rspelitakasih.id/verifyPDF/?id=" + EnkripsiAES.encrypt("{'x':'skk','t':'" + NoSurat.getText() + "'}"));
+            param.put("finger", TokenVerifikasi.url("skk", NoSurat.getText()));
             Valid.MyReportqrypdf("RSPKLayakTerbang.jasper", "report", "::[ Surat Keterangan Sehat ]::",
                     " select surat_keterangan_sehat.no_surat,surat_keterangan_sehat.tanggalsurat as tanggalsurat,surat_keterangan_sehat.berat,surat_keterangan_sehat.tinggi,surat_keterangan_sehat.tensi,surat_keterangan_sehat.suhu,surat_keterangan_sehat.spo2,surat_keterangan_sehat.nadi,pasien.tmp_lahir,surat_keterangan_sehat.butawarna,surat_keterangan_sehat.bmi, "
                     + " surat_keterangan_sehat.butawarna,surat_keterangan_sehat.keperluan,surat_keterangan_sehat.kesimpulan,dokter.nm_dokter,pasien.jk,pasien.tgl_lahir as tgl_lahir,reg_periksa.kd_dokter,dokter.no_ijn_praktek, "

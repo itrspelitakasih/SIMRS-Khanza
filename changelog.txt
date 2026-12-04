@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.07 (04-12-2026)
+Versi 202612.07 (05-12-2026)
 ----------------------------------------
 Fitur Baru:
 - Billing Ralan & Ranap: informasi pasien di sisi kanan tab Data Tagihan
@@ -14,6 +14,19 @@ Fitur Baru:
 - Data Pasien: tanda pasien Tanggungan Perusahaan (anak ke-) dan tab
   Data Pasien Perusahaan. Diaktifkan lewat Set RM > Pengaturan Perusahaan.
 - Menu Ekstra > APM untuk membuka halaman Anjungan (APM) antrian.
+- Rawat Jalan & Rawat Inap: tombol pilih alergi dari kamus SATUSEHAT
+  di samping kolom Alergi (atau tekan F2), dengan konfirmasi bila isian
+  alergi tidak dikenali kamus saat simpan.
+- SATUSEHAT Alergi: memakai kamus alergi bersama (bisa ditambah dari
+  web admin SATUSEHAT > Kamus Alergi); beberapa alergi sekaligus
+  (mis. "udang, amoxicillin") dikirim satu per satu, dan alergi yang
+  tidak dikenali ditampilkan setelah kirim.
+
+Perbaikan:
+- Surat (sakit, sehat, kontrol, keterangan dokter, rawat inap, berobat,
+  buta warna, bebas narkoba, layak terbang, menemani berobat): QR
+  verifikasi keaslian memakai kode baru yang tidak bisa dipalsukan.
+  QR Surat Kontrol kini memakai tanggal kontrol.
 
 Versi 202612.06 (03-12-2026)
 ----------------------------------------

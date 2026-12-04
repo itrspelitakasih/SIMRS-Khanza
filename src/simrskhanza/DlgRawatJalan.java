@@ -1306,6 +1306,7 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
         TNadi = new widget.TextBox();
         TGCS = new widget.TextBox();
         TAlergi = new widget.TextBox();
+        BtnPilihAlergi = new widget.Button();
         scrollPane3 = new widget.ScrollPane();
         TPenilaian = new widget.TextArea();
         scrollPane6 = new widget.ScrollPane();
@@ -2425,7 +2426,18 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
             }
         });
         panelGlass12.add(TAlergi);
-        TAlergi.setBounds(697, 10, 206, 23);
+        TAlergi.setBounds(697, 10, 176, 23);
+
+        BtnPilihAlergi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png")));
+        BtnPilihAlergi.setToolTipText("Pilih alergi dari kamus SATUSEHAT (F2 di kolom Alergi)");
+        BtnPilihAlergi.setName("BtnPilihAlergi");
+        BtnPilihAlergi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnPilihAlergiActionPerformed(evt);
+            }
+        });
+        panelGlass12.add(BtnPilihAlergi);
+        BtnPilihAlergi.setBounds(875, 10, 28, 23);
 
         scrollPane3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         scrollPane3.setName("scrollPane3"); 
@@ -6736,6 +6748,10 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         }else{
             switch (TabRawat.getSelectedIndex()) {
                 case 3:
+                    if(!bridging.SatuSehatKamusAlergi.konfirmasiSimpan(this,TAlergi.getText())){
+                        TAlergi.requestFocus();
+                        break;
+                    }
                     if(KdPeg.getText().trim().equals("")||TPegawai.getText().trim().equals("")){
                             Valid.textKosong(KdPeg,"Dokter/Paramedis masih kosong...!!");
                     }else if((!TKeluhan.getText().trim().equals(""))||(!TPemeriksaan.getText().trim().equals(""))||(!TSuhu.getText().trim().equals(""))||
@@ -8066,8 +8082,20 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     }//GEN-LAST:event_TGCSKeyPressed
 
     private void TAlergiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TAlergiKeyPressed
+        if(evt.getKeyCode()==java.awt.event.KeyEvent.VK_F2){
+            BtnPilihAlergiActionPerformed(null);
+            return;
+        }
         Valid.pindah(evt,LingkarPerut,TPenilaian);
     }//GEN-LAST:event_TAlergiKeyPressed
+
+    private void BtnPilihAlergiActionPerformed(java.awt.event.ActionEvent evt) {
+        String baru=bridging.SatuSehatKamusAlergi.pilih(this,TAlergi.getText());
+        if(baru!=null){
+            TAlergi.setText(baru);
+        }
+        TAlergi.requestFocus();
+    }
 
     private void TPenilaianKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TPenilaianKeyPressed
         Valid.pindah2(evt,TAlergi,TindakLanjut);
@@ -11596,6 +11624,7 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.TextBox TAdnexaKanan;
     private widget.TextBox TAdnexaKiri;
     private widget.TextBox TAlergi;
+    private widget.Button BtnPilihAlergi;
     private widget.TextBox TBentuk;
     private widget.TextBox TBerat;
     private widget.TextBox TCari;
@@ -15810,6 +15839,10 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                 }  
                 break;
             case 3:
+                if(!bridging.SatuSehatKamusAlergi.konfirmasiSimpan(this,TAlergi.getText())){
+                    TAlergi.requestFocus();
+                    break;
+                }
                 if((!TKeluhan.getText().trim().equals(""))||(!TPemeriksaan.getText().trim().equals(""))||(!TSuhu.getText().trim().equals(""))||
                         (!TTensi.getText().trim().equals(""))||(!TAlergi.getText().trim().equals("")&&!TAlergi.getText().trim().equalsIgnoreCase("Tidak ada"))||(!TTinggi.getText().trim().equals(""))||
                         (!TBerat.getText().trim().equals(""))||(!TRespirasi.getText().trim().equals(""))||(!TNadi.getText().trim().equals(""))||

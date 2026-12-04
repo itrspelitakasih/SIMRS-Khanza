@@ -1,6 +1,7 @@
 package surat;
 
 import AESsecurity.EnkripsiAES;
+import fungsi.TokenVerifikasi;
 import fungsi.WarnaTable;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
@@ -1732,8 +1733,10 @@ public class SuratKontrol extends javax.swing.JDialog {
                 // (finger.equals("") ? tbObat.getValueAt(tbObat.getSelectedRow(),
                 // 13).toString() : finger) + "\n" +
                 // Valid.SetTgl3(tbObat.getValueAt(tbObat.getSelectedRow(), 10).toString()));
-                param.put("finger", "https://apps.rspelitakasih.id/verifyPDF/?id="
-                        + EnkripsiAES.encrypt("{'x':'lab','t':'" + TNoRM + "'}"));
+                // QR verifikasi Surat Kontrol: No.RM|tanggal kontrol (kolom 9 = tanggal_datang), dibaca verifyPDF jenis 'surkon'
+                String tglKontrolQR = String.valueOf(tabMode.getValueAt(tbObat.getSelectedRow(), 9));
+                param.put("finger", TokenVerifikasi.url("surkon", TNoRM.getText().trim() + "|"
+                        + (tglKontrolQR.length() >= 10 ? tglKontrolQR.substring(0, 10) : tglKontrolQR)));
                 Sequel.queryu("delete from temporary_booking_registrasi");
                 Sequel.menyimpan("temporary_booking_registrasi", "'0','"
                         + tabMode.getValueAt(tbObat.getSelectedRow(), 0).toString() + "','"
@@ -1964,11 +1967,12 @@ public class SuratKontrol extends javax.swing.JDialog {
                             + "where pegawai.nik=?",
                     tabMode.getValueAt(selectedRow, 13).toString());
 
-            String tanggal = tabMode.getValueAt(selectedRow, 10).toString().substring(0, 10);
-            String value = norm + "|" + tanggal;
+            // Tanggal kontrol (kolom 9 = tanggal_datang), sama dengan cetak biasa
+            String tglKontrolQR = String.valueOf(tabMode.getValueAt(selectedRow, 9));
+            String tanggal = tglKontrolQR.length() >= 10 ? tglKontrolQR.substring(0, 10) : tglKontrolQR;
+            String value = norm.trim() + "|" + tanggal;
 
-            String encrypted = EnkripsiAES.encrypt("{'x':'surkon','t':'" + value + "'}");
-            param.put("finger", "https://apps.rspelitakasih.id/verifyPDF/?id=" + encrypted);
+            param.put("finger", TokenVerifikasi.url("surkon", value));
 
             Sequel.queryu("delete from temporary_booking_registrasi");
 

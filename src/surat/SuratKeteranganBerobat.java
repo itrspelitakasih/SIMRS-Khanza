@@ -7,6 +7,7 @@
 package surat;
 
 import AESsecurity.EnkripsiAES;
+import fungsi.TokenVerifikasi;
 import fungsi.WarnaTable;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
@@ -826,7 +827,7 @@ public final class SuratKeteranganBerobat extends javax.swing.JDialog {
                 param.put("kontakrs",akses.getkontakrs());
                 param.put("emailrs",akses.getemailrs());
                 // QR verifikasi keaslian surat, dibaca verifyPDF (jenis 'skb' di dokumen.php)
-                param.put("finger","https://apps.rspelitakasih.id/verifyPDF/?id="+EnkripsiAES.encrypt("{'x':'skb','t':'"+noSuratCetak+"'}"));
+                param.put("finger",TokenVerifikasi.url("skb", noSuratCetak));
                 param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
                 Valid.MyReportqry("rptSuratBerobat.jasper","report","::[ Surat Keterangan Berobat]::",
                         "select surat_keterangan_berobat.no_surat,surat_keterangan_berobat.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,date_format(reg_periksa.tgl_registrasi,'%d-%m-%Y') as tgl_registrasi,"+
