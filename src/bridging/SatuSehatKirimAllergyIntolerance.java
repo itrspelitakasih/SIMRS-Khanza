@@ -10,6 +10,7 @@ import fungsi.WarnaTable;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
 import java.awt.Dimension;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
@@ -543,26 +544,22 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
+        StringBuilder tidakCocok=new StringBuilder();
         for(i=0;i<tbObat.getRowCount();i++){
             if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&tbObat.getValueAt(i,11).toString().equals("")){
                 FileReader myObj=null;
                 try {
                     String dicari=tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
                            category="",coding_system="",coding_code="",coding_display="",text="";
-                    myObj = new FileReader("./cache/alergisatusehat.iyem");
-                    root = mapper.readTree(myObj);
-                    response = root.path("alergi");
-                    if(response.isArray()){
-                        for(JsonNode list:response){
-                            if(dicari.contains(list.path("keyword").asText())){
-                                category=list.path("category").asText();
-                                coding_system=list.path("coding_system").asText();
-                                coding_code=list.path("coding_code").asText();
-                                coding_display=list.path("coding_display").asText();
-                                text=list.path("text").asText();
-                                break;
-                            }
-                        }
+                    // Kamus alergi bersama (tabel satu_sehat_kamus_alergi, dikelola dari web Kamus Alergi);
+                    // pencocokan tidak peka huruf besar/kecil. Cadangan: cache/alergisatusehat.iyem.
+                    SatuSehatKamusAlergi.Entri kamus=SatuSehatKamusAlergi.cocok(dicari);
+                    if(kamus!=null){
+                        category=kamus.category;
+                        coding_system=SatuSehatKamusAlergi.json(kamus.codingSystem);
+                        coding_code=SatuSehatKamusAlergi.json(kamus.codingCode);
+                        coding_display=SatuSehatKamusAlergi.json(kamus.codingDisplay);
+                        text=SatuSehatKamusAlergi.json(kamus.text);
                     }
                     if(!category.equals("")){
                         idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
@@ -637,13 +634,20 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                                 })==true){
                                     tbObat.setValueAt(response.asText(),i,11);
                                     tbObat.setValueAt(false,i,0);
+                                    // Alergi ke-2 dst. (mis. "udang, amoxicillin") dikirim sebagai resource tersendiri.
+                                    tidakCocok.append(SatuSehatKamusAlergi.kirimTambahan(api,link,dicari,tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,10).toString(),
+                                            tbObat.getValueAt(i,12).toString(),idpasien,tbObat.getValueAt(i,4).toString(),tbObat.getValueAt(i,6).toString(),idpraktisi,tbObat.getValueAt(i,8).toString()));
                                 }
                             }
                         }catch(Exception e){
                             System.out.println("Notifikasi Bridging : "+ApiSatuSehat.pesanError(e));
                         }
+                        for(String bagian:SatuSehatKamusAlergi.bagianTidakCocok(dicari)){
+                            tidakCocok.append("- ").append(tbObat.getValueAt(i,2)).append(" : ").append(bagian).append(" (tidak dikenali kamus)\n");
+                        }
+                    }else{
+                        tidakCocok.append("- ").append(tbObat.getValueAt(i,2)).append(" : ").append(tbObat.getValueAt(i,7)).append("\n");
                     }
-                    myObj.close();
                 } catch (Exception e) {
                     System.out.println("Notifikasi : "+e);
                 }finally {
@@ -652,6 +656,10 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                     root = null;
                 }
             }
+        }
+        if(tidakCocok.length()>0){
+            JOptionPane.showMessageDialog(null,"Alergi berikut tidak terkirim (tidak ada di kamus SATUSEHAT / gagal):\n"+tidakCocok+
+                "\nTambahkan kata kuncinya di web admin: SATUSEHAT > Kamus Alergi.");
         }
     }//GEN-LAST:event_BtnKirimActionPerformed
 
@@ -668,26 +676,22 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
     }//GEN-LAST:event_ppBersihkanActionPerformed
 
     private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
+        StringBuilder tidakCocok=new StringBuilder();
         for(i=0;i<tbObat.getRowCount();i++){
             if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&(!tbObat.getValueAt(i,11).toString().equals(""))){
                 FileReader myObj=null;
                 try {
                     String dicari=tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
                            category="",coding_system="",coding_code="",coding_display="",text="";
-                    myObj = new FileReader("./cache/alergisatusehat.iyem");
-                    root = mapper.readTree(myObj);
-                    response = root.path("alergi");
-                    if(response.isArray()){
-                        for(JsonNode list:response){
-                            if(dicari.contains(list.path("keyword").asText())){
-                                category=list.path("category").asText();
-                                coding_system=list.path("coding_system").asText();
-                                coding_code=list.path("coding_code").asText();
-                                coding_display=list.path("coding_display").asText();
-                                text=list.path("text").asText();
-                                break;
-                            }
-                        }
+                    // Kamus alergi bersama (tabel satu_sehat_kamus_alergi, dikelola dari web Kamus Alergi);
+                    // pencocokan tidak peka huruf besar/kecil. Cadangan: cache/alergisatusehat.iyem.
+                    SatuSehatKamusAlergi.Entri kamus=SatuSehatKamusAlergi.cocok(dicari);
+                    if(kamus!=null){
+                        category=kamus.category;
+                        coding_system=SatuSehatKamusAlergi.json(kamus.codingSystem);
+                        coding_code=SatuSehatKamusAlergi.json(kamus.codingCode);
+                        coding_display=SatuSehatKamusAlergi.json(kamus.codingDisplay);
+                        text=SatuSehatKamusAlergi.json(kamus.text);
                     }
                     if(!category.equals("")){
                         idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
@@ -759,8 +763,9 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                         }catch(Exception e){
                             System.out.println("Notifikasi Bridging : "+ApiSatuSehat.pesanError(e));
                         }
+                    }else{
+                        tidakCocok.append("- ").append(tbObat.getValueAt(i,2)).append(" : ").append(tbObat.getValueAt(i,7)).append("\n");
                     }
-                    myObj.close();
                 } catch (Exception e) {
                     System.out.println("Notifikasi : "+e);
                 }finally {
@@ -769,6 +774,10 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                     root = null;
                 }
             }
+        }
+        if(tidakCocok.length()>0){
+            JOptionPane.showMessageDialog(null,"Isian alergi berikut tidak ada di kamus alergi SATUSEHAT sehingga tidak dikirim:\n"+tidakCocok+
+                "\nTambahkan kata kuncinya di web admin: SATUSEHAT > Kamus Alergi.");
         }
     }//GEN-LAST:event_BtnUpdateActionPerformed
 

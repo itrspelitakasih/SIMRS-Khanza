@@ -6,6 +6,7 @@
 package surat;
 
 import AESsecurity.EnkripsiAES;
+import fungsi.TokenVerifikasi;
 import fungsi.WarnaTable;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
@@ -1252,7 +1253,7 @@ public final class SuratKeteranganLayakTerbang extends javax.swing.JDialog {
         param.put("tbj",TBJ.getText().trim());
         param.put("diagnosa",Diagnosa.getText().trim());
         // QR verifikasi keaslian surat, dibaca verifyPDF (jenis 'sklt' di dokumen.php)
-        param.put("finger","https://apps.rspelitakasih.id/verifyPDF/?id="+EnkripsiAES.encrypt("{'x':'sklt','t':'"+noSuratCetak+"'}"));
+        param.put("finger",TokenVerifikasi.url("sklt", noSuratCetak));
         // umur: di bawah 17 tahun ditulis tahun & bulan (mis. 1 Tahun 8 Bulan), selebihnya tahun saja
         Valid.MyReportqry(report,"report",judul,
                 "select surat_keterangan_layak_terbang.no_surat,surat_keterangan_layak_terbang.tanggal_periksa,surat_keterangan_layak_terbang.kehamilan,"+
