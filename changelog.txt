@@ -1,6 +1,11 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.14 (05-12-2026)
+----------------------------------------
+Perubahan:
+- Menu Extra > Lapor IT kini membuka https://ohr.rspelitakasih.id/lapor.
+
 Versi 202612.13 (05-12-2026)
 ----------------------------------------
 Fitur Baru:

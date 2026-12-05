@@ -16158,7 +16158,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
 
     private void LaporITActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LaporITActionPerformed
         try {
-            java.awt.Desktop.getDesktop().browse(new java.net.URI("https://lapor.rspelitakasih.id/lapor"));
+            java.awt.Desktop.getDesktop().browse(new java.net.URI("https://ohr.rspelitakasih.id/lapor"));
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal membuka halaman Lapor : " + e.getMessage());
         }
@@ -26828,7 +26828,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.13"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.14"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));
