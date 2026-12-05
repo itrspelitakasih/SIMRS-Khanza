@@ -1,6 +1,15 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.13 (05-12-2026)
+----------------------------------------
+Fitur Baru:
+- Nota/kwitansi billing rawat inap yang dicetak dengan QR kini tercatat,
+  sehingga nomor notanya bisa dicek manual di
+  https://apps.rspelitakasih.id/verifyPDF (jenis "Nota / Kwitansi
+  Pembayaran"). Nota yang dicetak sebelum update ini perlu dicetak ulang
+  agar bisa dicek lewat nomor.
+
 Versi 202612.12 (05-12-2026)
 ----------------------------------------
 Perubahan:
