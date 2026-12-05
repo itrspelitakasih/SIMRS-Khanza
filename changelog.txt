@@ -1,6 +1,13 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.09 (05-12-2026)
+----------------------------------------
+Fitur Baru:
+- Billing Ralan & Ranap > Ekspor Rincian: sheet baru "Tanpa Potongan"
+  berisi rincian billing tanpa semua potongan (diskon maupun potongan
+  lain) dan tanpa pembulatan (angka tampil 2 desimal).
+
 Versi 202612.08 (05-12-2026)
 ----------------------------------------
 Fitur Baru:
