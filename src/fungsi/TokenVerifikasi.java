@@ -19,6 +19,7 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * Kunci: properti QRVERIFYKEY di setting/database-extra.xml (cadangan: setting/database.xml), berisi 32 byte acak dalam base64
  * (buat dengan: openssl rand -base64 32), boleh juga dienkripsi EnkripsiAES seperti properti lain.
+ * Boleh juga berupa kata sandi biasa: kuncinya = SHA-256 dari teks itu (verifyPDF config.php memakai aturan yang sama).
  * Nilainya harus sama dengan 'qr_key' di verify-config.php pada server web.
  *
  * JANGAN mengganti kunci di EnkripsiAES: kelas itu juga dipakai untuk mendekripsi setting database.
@@ -120,7 +121,19 @@ public final class TokenVerifikasi {
         }
         k = decodeKunci(nilai);
         if (k == null && nilai != null && !nilai.trim().isEmpty()) {
-            k = decodeKunci(EnkripsiAES.decrypt(nilai.trim()));
+            String t = nilai.trim();
+            // Nilai terenkripsi EnkripsiAES (base64, kelipatan 16 byte); selain itu jangan didekripsi
+            if (t.length() >= 24 && t.length() % 4 == 0 && t.matches("[A-Za-z0-9+/=]+")) {
+                k = decodeKunci(EnkripsiAES.decrypt(t));
+            }
+            // Kata sandi biasa (bukan base64 32 byte): kunci = SHA-256(teks). Harus sama dengan config.php verifyPDF.
+            if (k == null) {
+                try {
+                    k = java.security.MessageDigest.getInstance("SHA-256").digest(t.getBytes(StandardCharsets.UTF_8));
+                } catch (Exception e) {
+                    System.out.println("TokenVerifikasi: gagal membuat kunci dari kata sandi: " + e);
+                }
+            }
         }
         if (k != null) {
             kunci = k;
