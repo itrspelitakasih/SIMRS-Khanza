@@ -41,6 +41,28 @@ public final class TokenVerifikasi {
         return kunci() != null;
     }
 
+    /**
+     * RSPK: parameter URL "&qr=..." untuk QR petugas di nota/kwitansi billing (webapps billing/qrnota.php, verifyPDF jenis "kw").
+     * Kosong bila QRVERIFYKEY belum diisi (token lama bisa dipalsukan, nota tetap mencetak QR teks lama).
+     */
+    public static String paramNota(String noRawat, String tanggal, String petugas, String nomor) {
+        if (!adaKunci()) {
+            return "";
+        }
+        tanggal = tanggal == null ? "" : tanggal.trim();
+        if (tanggal.length() < 10) {
+            tanggal = new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
+        }
+        String isi = (noRawat == null ? "" : noRawat.trim()) + "|" + tanggal.substring(0, 10) + "|" + (petugas == null ? "" : petugas.trim()) + "|"
+                + (nomor == null ? "" : nomor.trim().replace("|", "/"));
+        try {
+            return "&qr=" + java.net.URLEncoder.encode(token("kw", isi), "UTF-8");
+        } catch (Exception e) {
+            System.out.println("TokenVerifikasi: gagal membuat parameter QR nota: " + e);
+            return "";
+        }
+    }
+
     public static String token(String jenis, String nomor) {
         jenis = jenis == null ? "" : jenis.trim();
         nomor = nomor == null ? "" : nomor.trim();

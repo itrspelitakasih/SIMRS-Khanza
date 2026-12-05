@@ -1,6 +1,22 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.11 (05-12-2026)
+----------------------------------------
+Fitur Baru:
+- Semua nota billing rawat inap (Nota Umum, PT, PAMA, PAMA Setelah
+  Diskon, Asuransi, Kwitansi, Nota & Kwitansi, Kwitansi Piutang): QR
+  tanda tangan petugas bisa difoto dan diverifikasi di
+  https://apps.rspelitakasih.id/verifyPDF.
+- Ekspor Rincian billing ranap: sheet "Diskon Obat" berisi diskon tiap
+  obat 2 desimal, diskon per item nota PAMA Setelah Diskon dan
+  selisihnya; sheet Per Kelompok mencatat total billing, total Nota
+  PAMA Setelah Diskon dan selisihnya.
+Perubahan:
+- Diskon Jenis Bayar Obat/Alkes dibulatkan ke rupiah sejak awal,
+  sehingga Total Tagihan, Tagihan + PPN dan Kekurangan di billing
+  tidak lagi berdesimal (mis. 230.649,55 menjadi 230.650).
+
 Versi 202612.10 (05-12-2026)
 ----------------------------------------
 Fitur Baru:

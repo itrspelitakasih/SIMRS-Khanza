@@ -34,6 +34,8 @@ import javax.swing.table.TableModel;
  * 3. "Rincian": isi tabel billing utuh tanpa diskon (format lama tombol Ekspor Rincian billing ranap).
  * 4. "Tanpa Potongan": isi tabel billing tanpa SEMUA baris Potongan (diskon maupun potongan lain) dan angka apa adanya
  *    dengan 2 desimal (tanpa pembulatan tampilan).
+ * 5. "Diskon Obat" (billing ranap dengan diskon obat): diskon tiap obat 2 desimal vs diskon per item Nota PAMA Setelah Diskon
+ *    (dibulatkan), selisih per obat dan total, serta diskon yang tercatat di billing (lihat NotaPAMAExcel).
  */
 public final class EksporRincianPerTanggal {
     private static final String TANPA_TANGGAL="~";
