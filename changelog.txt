@@ -1,6 +1,13 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.12 (05-12-2026)
+----------------------------------------
+Perubahan:
+- Kunci QR verifikasi (QRVERIFYKEY di setting/database-extra.xml) kini
+  boleh berupa kata sandi biasa selain kunci base64 32 byte; aturan yang
+  sama dipakai server verifikasi.
+
 Versi 202612.11 (05-12-2026)
 ----------------------------------------
 Fitur Baru:
