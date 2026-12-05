@@ -347,6 +347,7 @@ public final class DlgIGD extends javax.swing.JDialog {
     public DlgIGD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        fungsi.KelengkapanBerkasRME.pasangPanelDaftar(Scroll,new javax.swing.JTable[]{tbPetugas},new int[]{2}); // RSPK: panel kelengkapan berkas RME
         initIGD();
 
         this.setLocation(8,1);

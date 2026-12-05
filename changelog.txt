@@ -16,6 +16,18 @@ Fitur Baru:
   di samping tabel berisi kode, nama, stok depo, stok semua lokasi,
   No.Batch, tanggal ED dan sisa per batch. ED yang sudah lewat ditandai
   merah, ED kurang dari 3 bulan oranye.
+- Menu Kelengkapan RME: daftar pasien Rawat Jalan dan Rawat Inap beserta
+  status kelengkapan berkas rekam medis elektronik (Ada / Belum / -),
+  filter Lengkap / Belum Lengkap, ringkasan persentase, lihat berkas
+  lewat klik kanan, dan cetak. Hak akses mengikuti Status Data RM.
+- Billing Ralan & Ranap: panel kelengkapan berkas RME di bawah informasi
+  pasien, tombol "Ubah Telp P.J. / Wali" dipindah ke atasnya dan panel
+  dilebarkan agar tulisan tidak terpotong.
+- Daftar Rawat Jalan, Rawat Inap dan IGD: panel kelengkapan berkas RME
+  di sisi kanan untuk pasien yang dipilih.
+- Billing Ranap > Ekspor Rincian: sheet Per Kelompok mengikuti nota PAMA
+  (EKG dan USG dikelompokkan sendiri), ditambah informasi diskon obat
+  (diskon dari total, diskon per item nota, dan selisih pembulatannya).
 
 Versi 202612.07 (05-12-2026)
 ----------------------------------------
