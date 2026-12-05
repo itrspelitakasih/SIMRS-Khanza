@@ -99,6 +99,10 @@ final class NotaPAMAExcel {
     // RSPK: info selisih pembulatan diskon obat (ditulis di bawah Grand Total, tidak ikut dijumlah)
     private double persenObat=0,dasarObat=0,diskonPerItem=0,diskonBilling=0;
     private boolean adaDiskonBilling=false;
+    // baris obat yang didiskon: {R, diskon 2 desimal, diskon dibulatkan (nota)}
+    private final List<Object[]> barisDiskon=new ArrayList<>();
+    // total billing tanpa diskon (acuan) dan jumlah semua potongan bernama Diskon (negatif)
+    private double totalAcuanBilling=0,diskonSemua=0;
 
     /**
      * Tulis sheet nota PAMA. totalAcuan = total billing tanpa diskon (sheet Rincian); bila beda, selisihnya ditulis
@@ -108,12 +112,15 @@ final class NotaPAMAExcel {
             String noRawat,TableModel m,String[][] identitas,String judul,double totalAcuan) throws Exception {
         NotaPAMAExcel n=new NotaPAMAExcel(koneksi,noRawat);
         n.susun(m,totalAcuan);
-        return n.tulisSheet(wb,sh,identitas,judul);
+        double grand=n.tulisSheet(wb,sh,identitas,judul);
+        n.tulisSheetDiskon(wb,identitas);
+        return grand;
     }
 
     // ===================== susun data (urutan sama dengan nota PHP) =====================
 
     private void susun(TableModel m,double totalAcuan) throws Exception {
+        totalAcuanBilling=totalAcuan;
         List<R> lab=new ArrayList<>(),ekg=new ArrayList<>(),usg=new ArrayList<>(),radiologi=new ArrayList<>(),obat=new ArrayList<>(),
                 obatok=new ArrayList<>(),alkes=new ArrayList<>(),medis=new ArrayList<>(),perawatan=new ArrayList<>();
 
@@ -325,6 +332,9 @@ final class NotaPAMAExcel {
                     break;
                 case "Potongan":
                     // ekspor tanpa diskon: semua potongan bernama Diskon (otomatis Jenis Bayar maupun ketikan kasir) dilewati
+                    if(nama.toLowerCase().contains("diskon")){
+                        diskonSemua+=total;
+                    }
                     if(!nama.toLowerCase().contains("diskon")){
                         penutup.add(new R("",nama,null,"",total,0));
                     }else if(!DISKON_BUKAN_OBAT.matcher(nama).find()){
@@ -423,6 +433,85 @@ final class NotaPAMAExcel {
      * obat (bukan tindakan/PPN) dan bukan barang Harga Tetap ikut_diskon='Tidak'. Diskon per item dibulatkan per baris
      * (cara nota), dibandingkan dengan diskon dari total obat yang dibulatkan sekali.
      */
+    /**
+     * RSPK: sheet "Diskon Obat": diskon tiap baris obat 2 desimal (dasar diskon billing) dibanding diskon per item yang
+     * dibulatkan di Nota PAMA Setelah Diskon, beserta selisih per obat dan total (billing membulatkan jumlahnya sekali).
+     */
+    private void tulisSheetDiskon(org.apache.poi.ss.usermodel.Workbook wb,String[][] identitas){
+        if((persenObat<=0)||barisDiskon.isEmpty()) return;
+        org.apache.poi.ss.usermodel.Sheet sh=wb.createSheet("Diskon Obat");
+        org.apache.poi.ss.usermodel.Font f=wb.createFont();
+        f.setBold(true);
+        org.apache.poi.ss.usermodel.CellStyle tebal=wb.createCellStyle();
+        tebal.setFont(f);
+        org.apache.poi.ss.usermodel.CellStyle angka=wb.createCellStyle();
+        angka.setDataFormat(wb.createDataFormat().getFormat("#,##0.00"));
+        org.apache.poi.ss.usermodel.CellStyle angkaTebal=wb.createCellStyle();
+        angkaTebal.setDataFormat(wb.createDataFormat().getFormat("#,##0.00"));
+        angkaTebal.setFont(f);
+        String ps=new java.text.DecimalFormat("0.##").format(persenObat);
+        int b=0;
+        sel(sh.createRow(b++),0,"SELISIH DISKON OBAT "+ps+"% PER OBAT (2 DESIMAL)",tebal);
+        for(String[] id:identitas){
+            org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
+            row.createCell(0).setCellValue(id[0]);
+            row.createCell(1).setCellValue(": "+(id[1]==null?"":id[1]));
+        }
+        b++;
+        String[] kolom={"Tanggal","Obat","Harga","Diskon "+ps+"% (2 desimal)","Diskon Nota (dibulatkan)","Selisih (Nota - 2 desimal)","Harga Setelah Diskon Nota"};
+        org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
+        for(int k=0;k<kolom.length;k++){
+            sel(row,k,kolom[k],tebal);
+        }
+        sh.createFreezePane(0,b);
+        int[] lebar={12,50,16,20,20,22,22};
+        for(int k=0;k<lebar.length;k++){
+            sh.setColumnWidth(k,lebar[k]*256);
+        }
+        barisDiskon.sort((x,y)->((R)x[0]).tgl.compareTo(((R)y[0]).tgl)); // stabil: urutan dalam tanggal tetap
+        double[] jml=new double[5];
+        String sebelum=null;
+        for(Object[] d:barisDiskon){
+            R r=(R)d[0];
+            double dua=(Double)d[1],bulat=(Double)d[2];
+            double[] isi={r.nilai,dua,bulat,bulat-dua,r.nilai-bulat};
+            row=sh.createRow(b++);
+            sel(row,0,r.tgl.equals(sebelum)?"":tglNota(r.tgl),null);
+            sebelum=r.tgl;
+            sel(row,1,r.ket,null);
+            for(int k=0;k<isi.length;k++){
+                org.apache.poi.ss.usermodel.Cell c=row.createCell(k+2);
+                c.setCellValue(isi[k]);
+                c.setCellStyle(angka);
+                jml[k]+=isi[k];
+            }
+        }
+        row=sh.createRow(b++);
+        sel(row,1,"TOTAL",tebal);
+        for(int k=0;k<jml.length;k++){
+            org.apache.poi.ss.usermodel.Cell c=row.createCell(k+2);
+            c.setCellValue(Math.round(jml[k]*100)/100.0);
+            c.setCellStyle(angkaTebal);
+        }
+        b++;
+        double diskonBulat=new java.math.BigDecimal(jml[1]).setScale(2,java.math.RoundingMode.HALF_UP).setScale(0,java.math.RoundingMode.HALF_UP).doubleValue();
+        List<Object[]> info=new ArrayList<>();
+        info.add(new Object[]{"Jumlah diskon 2 desimal",Math.round(jml[1]*100)/100.0});
+        info.add(new Object[]{"Diskon billing (jumlah 2 desimal dibulatkan sekali)",diskonBulat});
+        if(adaDiskonBilling){
+            info.add(new Object[]{"Diskon obat tercatat di billing",-diskonBilling});
+        }
+        info.add(new Object[]{"Diskon Nota PAMA Setelah Diskon (jumlah per item)",jml[2]});
+        info.add(new Object[]{"Selisih Nota - billing",jml[2]-(adaDiskonBilling?-diskonBilling:diskonBulat)});
+        for(Object[] o:info){
+            row=sh.createRow(b++);
+            sel(row,1,(String)o[0],tebal);
+            org.apache.poi.ss.usermodel.Cell c=row.createCell(4);
+            c.setCellValue((Double)o[1]);
+            c.setCellStyle(angkaTebal);
+        }
+    }
+
     private void hitungDiskonObat(List<R> obat){
         try {
             String kdpj=satuTeksParam("select kd_pj from reg_periksa where no_rawat=?",rawat.get(0));
@@ -456,8 +545,10 @@ final class NotaPAMAExcel {
             if((r.urut==1)||(r.urut==7)||tidakDiskon.contains(r.ket)) continue;
             dasarObat+=r.nilai;
             // sama dengan PHP round(round(x,2)): 2 desimal lalu rupiah bulat, 0,5 menjauhi nol
-            diskonPerItem+=new java.math.BigDecimal(r.nilai*persenObat/100).setScale(2,java.math.RoundingMode.HALF_UP)
-                    .setScale(0,java.math.RoundingMode.HALF_UP).doubleValue();
+            java.math.BigDecimal dua=new java.math.BigDecimal(r.nilai*persenObat/100).setScale(2,java.math.RoundingMode.HALF_UP);
+            double bulat=dua.setScale(0,java.math.RoundingMode.HALF_UP).doubleValue();
+            diskonPerItem+=bulat;
+            barisDiskon.add(new Object[]{r,dua.doubleValue(),bulat});
         }
     }
 
@@ -701,6 +792,14 @@ final class NotaPAMAExcel {
             info.add(new Object[]{"Obat setelah diskon (dari total)",dasarObat-diskonTotal,false});
             info.add(new Object[]{"Obat setelah diskon (nota per item)",dasarObat-diskonPerItem,false});
             info.add(new Object[]{"Selisih pembulatan (per item - total)",diskonPerItem-diskonTotal,true});
+            if(adaDiskonBilling){
+                // Nota PAMA Setelah Diskon = billing, tetapi diskon obat billing diganti jumlah diskon per item
+                double ttlBilling=totalAcuanBilling+diskonSemua;
+                double ttlNota=ttlBilling-diskonBilling-diskonPerItem;
+                info.add(new Object[]{"Total tagihan billing (setelah diskon)",ttlBilling,false});
+                info.add(new Object[]{"Total Nota PAMA Setelah Diskon",ttlNota,false});
+                info.add(new Object[]{"Selisih billing - Nota PAMA Setelah Diskon",ttlBilling-ttlNota,true});
+            }
             for(Object[] o:info){
                 row=sh.createRow(b++);
                 sel(row,1,(String)o[0],((Boolean)o[2])?tebal:null);

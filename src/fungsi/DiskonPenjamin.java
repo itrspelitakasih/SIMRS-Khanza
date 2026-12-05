@@ -355,11 +355,12 @@ public final class DiskonPenjamin {
                 if (pernah.contains(k) && !ada.contains(k)) continue;
                 double nilai;
                 if (k.equals("Obat") || k.equals("Alkes")) {
-                    // Per obat per tanggal, 2 desimal TANPA dibulatkan ke rupiah (billing); pembulatan hanya di nota PAMA
+                    // Per obat per tanggal 2 desimal, lalu JUMLAHNYA dibulatkan sekali ke rupiah (0,5 ke atas) supaya total
+                    // tagihan billing bulat sejak awal (mis. 230.649,55 -> 230.650 = 5% x total obat dibulatkan)
                     java.math.BigDecimal jml = java.math.BigDecimal.ZERO;
                     double jenis = k.equals("Alkes") ? 1 : 0;
                     for (double[] b : baris) if (b[0] == jenis) jml = jml.add(diskon2(b[1], p));
-                    nilai = jml.doubleValue();
+                    nilai = jml.setScale(0, java.math.RoundingMode.HALF_UP).doubleValue();
                 } else {
                     nilai = Math.round(s * p / 100d);
                 }
