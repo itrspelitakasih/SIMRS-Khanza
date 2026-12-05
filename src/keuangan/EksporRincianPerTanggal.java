@@ -32,6 +32,8 @@ import javax.swing.table.TableModel;
  *    Bila totalnya berbeda dengan rincian billing, selisihnya ditulis supaya mudah dicek.
  * 2. "Pasca Rawat Inap" (hanya billing ralan): format klaim asuransi Perincian Biaya Pasca Rawat Inap.
  * 3. "Rincian": isi tabel billing utuh tanpa diskon (format lama tombol Ekspor Rincian billing ranap).
+ * 4. "Tanpa Potongan": isi tabel billing tanpa SEMUA baris Potongan (diskon maupun potongan lain) dan angka apa adanya
+ *    dengan 2 desimal (tanpa pembulatan tampilan).
  */
 public final class EksporRincianPerTanggal {
     private static final String TANPA_TANGGAL="~";
@@ -129,7 +131,10 @@ public final class EksporRincianPerTanggal {
                 // RSPK: billing ralan juga menghasilkan format klaim asuransi "Perincian Biaya Pasca Rawat Inap"
                 org.apache.poi.ss.usermodel.Sheet shPasca=ekspor.ranapMode?null:wb.createSheet("Pasca Rawat Inap");
                 org.apache.poi.ss.usermodel.Sheet shRincian=wb.createSheet("Rincian");
+                org.apache.poi.ss.usermodel.Sheet shTanpaPotongan=wb.createSheet("Tanpa Potongan");
                 double[] rincian=tulisRincian(shRincian,g,m,identitas,"RINCIAN BIAYA "+judulJenis.toUpperCase()+" (TANPA DISKON)");
+                tulisRincian(shTanpaPotongan,new Gaya(wb,"#,##0.00"),m,identitas,
+                        "RINCIAN BIAYA "+judulJenis.toUpperCase()+" (TANPA POTONGAN, TANPA PEMBULATAN)",true);
                 double totalTanggal=ekspor.tulisPerTanggal(shTanggal,g,m,identitas,
                         "RINCIAN BIAYA "+judulJenis.toUpperCase()+" PER TANGGAL (TANPA DISKON)",rincian[0]);
                 if(shPasca!=null){
@@ -340,14 +345,17 @@ public final class EksporRincianPerTanggal {
     private static final class Gaya {
         final org.apache.poi.ss.usermodel.CellStyle tebal,angka,angkaTebal;
         Gaya(org.apache.poi.ss.usermodel.Workbook wb){
+            this(wb,"#,##0");
+        }
+        Gaya(org.apache.poi.ss.usermodel.Workbook wb,String format){
             org.apache.poi.ss.usermodel.Font f=wb.createFont();
             f.setBold(true);
             tebal=wb.createCellStyle();
             tebal.setFont(f);
             angka=wb.createCellStyle();
-            angka.setDataFormat(wb.createDataFormat().getFormat("#,##0"));
+            angka.setDataFormat(wb.createDataFormat().getFormat(format));
             angkaTebal=wb.createCellStyle();
-            angkaTebal.setDataFormat(wb.createDataFormat().getFormat("#,##0"));
+            angkaTebal.setDataFormat(wb.createDataFormat().getFormat(format));
             angkaTebal.setFont(f);
         }
     }
@@ -645,6 +653,11 @@ public final class EksporRincianPerTanggal {
      * Kembalian: {total tanpa diskon, jumlah diskon yang dilewati (negatif)}.
      */
     private static double[] tulisRincian(org.apache.poi.ss.usermodel.Sheet sh,Gaya g,TableModel m,String[][] identitas,String judul){
+        return tulisRincian(sh,g,m,identitas,judul,false);
+    }
+
+    /** tanpaPotongan: semua baris Potongan dilewati (sheet "Tanpa Potongan"); jumlah ditulis tanpa format angka */
+    private static double[] tulisRincian(org.apache.poi.ss.usermodel.Sheet sh,Gaya g,TableModel m,String[][] identitas,String judul,boolean tanpaPotongan){
         double total=0,diskon=0;
         boolean adaPotonganLain=false;
         for(int r=0;r<m.getRowCount();r++){
@@ -662,6 +675,9 @@ public final class EksporRincianPerTanggal {
                 continue;
             }
             if(st.equals("Potongan")){
+                if(tanpaPotongan){
+                    continue;
+                }
                 if((m.getValueAt(r,7) instanceof Number)&&item.toLowerCase().contains("diskon")){
                     diskon=diskon+((Number)m.getValueAt(r,7)).doubleValue();
                     continue;
@@ -680,6 +696,10 @@ public final class EksporRincianPerTanggal {
             for(int k=4;k<=7;k++){
                 Object v=m.getValueAt(r,k);
                 if(v instanceof Number){
+                    if(tanpaPotongan&&(k==5)){
+                        row.createCell(k-2).setCellValue(((Number)v).doubleValue());
+                        continue;
+                    }
                     nilai(row,k-2,((Number)v).doubleValue(),g.angka);
                 }
             }
@@ -691,7 +711,7 @@ public final class EksporRincianPerTanggal {
         }
         b++;
         org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-        sel(row,1,"TOTAL (TANPA DISKON)",g.tebal);
+        sel(row,1,tanpaPotongan?"TOTAL (TANPA POTONGAN)":"TOTAL (TANPA DISKON)",g.tebal);
         nilai(row,5,total,g.angkaTebal);
         return new double[]{total,diskon};
     }
