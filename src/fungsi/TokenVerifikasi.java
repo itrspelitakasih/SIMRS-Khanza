@@ -54,13 +54,47 @@ public final class TokenVerifikasi {
         if (tanggal.length() < 10) {
             tanggal = new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
         }
-        String isi = (noRawat == null ? "" : noRawat.trim()) + "|" + tanggal.substring(0, 10) + "|" + (petugas == null ? "" : petugas.trim()) + "|"
-                + (nomor == null ? "" : nomor.trim().replace("|", "/"));
+        noRawat = noRawat == null ? "" : noRawat.trim();
+        petugas = petugas == null ? "" : petugas.trim();
+        nomor = nomor == null ? "" : nomor.trim().replace("|", "/");
+        String isi = noRawat + "|" + tanggal.substring(0, 10) + "|" + petugas + "|" + nomor;
+        catatNota(noRawat, tanggal.substring(0, 10), petugas, nomor);
         try {
             return "&qr=" + java.net.URLEncoder.encode(token("kw", isi), "UTF-8");
         } catch (Exception e) {
             System.out.println("TokenVerifikasi: gagal membuat parameter QR nota: " + e);
             return "";
+        }
+    }
+
+    /** RSPK: tabel catatan nota/kwitansi ber-QR, untuk verifikasi manual nomor di verifyPDF (jenis "nota"). */
+    public static final String DDL_NOTA_VERIFIKASI = "CREATE TABLE IF NOT EXISTS nota_verifikasi ("
+            + "no_nota varchar(50) NOT NULL, no_rawat varchar(17) NOT NULL, tanggal date NOT NULL, petugas varchar(20) NOT NULL, "
+            + "waktu datetime NOT NULL, PRIMARY KEY (no_nota), KEY no_rawat (no_rawat)) ENGINE=InnoDB";
+    private static volatile boolean tabelNotaSiap = false;
+
+    /** Catat nota yang dicetak dengan QR (nomor sama ditimpa dengan cetakan terakhir). Gagal mencatat tidak menggagalkan cetak. */
+    private static void catatNota(String noRawat, String tanggal, String petugas, String nomor) {
+        if (nomor.isEmpty() || noRawat.isEmpty()) {
+            return;
+        }
+        try {
+            java.sql.Connection c = koneksiDB.condb();
+            if (!tabelNotaSiap) {
+                try (java.sql.Statement st = c.createStatement()) {
+                    st.execute(DDL_NOTA_VERIFIKASI);
+                }
+                tabelNotaSiap = true;
+            }
+            try (java.sql.PreparedStatement ps = c.prepareStatement("replace into nota_verifikasi (no_nota,no_rawat,tanggal,petugas,waktu) values (?,?,?,?,now())")) {
+                ps.setString(1, nomor.length() > 50 ? nomor.substring(0, 50) : nomor);
+                ps.setString(2, noRawat);
+                ps.setString(3, tanggal);
+                ps.setString(4, petugas.length() > 20 ? petugas.substring(0, 20) : petugas);
+                ps.executeUpdate();
+            }
+        } catch (Exception e) {
+            System.out.println("TokenVerifikasi: gagal mencatat nota_verifikasi: " + e);
         }
     }
 
