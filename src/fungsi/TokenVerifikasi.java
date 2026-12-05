@@ -17,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec;
  * isi JSON {"x":"jenis","t":"nomor"}. GCM membuat token tidak bisa dipalsukan tanpa kunci rahasia,
  * berbeda dengan token lama (EnkripsiAES, kunci bawaan Khanza yang publik).
  *
- * Kunci: properti QRVERIFYKEY di setting/database.xml, berisi 32 byte acak dalam base64
+ * Kunci: properti QRVERIFYKEY di setting/database-extra.xml (cadangan: setting/database.xml), berisi 32 byte acak dalam base64
  * (buat dengan: openssl rand -base64 32), boleh juga dienkripsi EnkripsiAES seperti properti lain.
  * Nilainya harus sama dengan 'qr_key' di verify-config.php pada server web.
  *
@@ -36,6 +36,11 @@ public final class TokenVerifikasi {
         return URL_VERIFIKASI + token(jenis, nomor);
     }
 
+    /** True bila QRVERIFYKEY terisi, jadi token yang dibuat adalah token v2 yang tidak bisa dipalsukan. */
+    public static boolean adaKunci() {
+        return kunci() != null;
+    }
+
     public static String token(String jenis, String nomor) {
         jenis = jenis == null ? "" : jenis.trim();
         nomor = nomor == null ? "" : nomor.trim();
@@ -43,7 +48,7 @@ public final class TokenVerifikasi {
         if (k == null) {
             // Tanpa kunci: tetap cetak token lama agar pencetakan tidak gagal. Token lama hanya diterima
             // server web bila dokumennya bertanggal sebelum batas 'qr_legacy_sampai'.
-            System.out.println("TokenVerifikasi: QRVERIFYKEY belum diisi di setting/database.xml, memakai token lama");
+            System.out.println("TokenVerifikasi: QRVERIFYKEY belum diisi di setting/database-extra.xml, memakai token lama");
             return EnkripsiAES.encrypt("{'x':'" + jenis + "','t':'" + nomor + "'}");
         }
         try {
@@ -76,6 +81,20 @@ public final class TokenVerifikasi {
             nilai = prop.getProperty("QRVERIFYKEY");
         } catch (Exception e) {
             System.out.println("TokenVerifikasi: tidak bisa membaca setting/database.xml: " + e);
+        }
+        // RSPK: setting tambahan (database-extra.xml) menimpa database.xml
+        java.io.File extra = new java.io.File("setting/database-extra.xml");
+        if (extra.exists()) {
+            try (FileInputStream fis = new FileInputStream(extra)) {
+                Properties prop = new Properties();
+                prop.loadFromXML(fis);
+                String v = prop.getProperty("QRVERIFYKEY");
+                if (v != null && !v.trim().isEmpty()) {
+                    nilai = v;
+                }
+            } catch (Exception e) {
+                System.out.println("TokenVerifikasi: tidak bisa membaca setting/database-extra.xml: " + e);
+            }
         }
         k = decodeKunci(nilai);
         if (k == null && nilai != null && !nilai.trim().isEmpty()) {
