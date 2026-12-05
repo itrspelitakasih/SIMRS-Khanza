@@ -1,6 +1,16 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.10 (05-12-2026)
+----------------------------------------
+Fitur Baru:
+- Nota PAMA dan Nota PAMA Setelah Diskon: halaman kwitansi (ringkasan)
+  memuat QR verifikasi tanda tangan petugas. QR bisa difoto dan dicek di
+  https://apps.rspelitakasih.id/verifyPDF (No. Kwitansi, tanggal, nama
+  pasien disamarkan dan nama petugas).
+- Kunci QR verifikasi (QRVERIFYKEY) sekarang dibaca dari
+  setting/database-extra.xml.
+
 Versi 202612.09 (05-12-2026)
 ----------------------------------------
 Fitur Baru:
