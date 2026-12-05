@@ -330,6 +330,7 @@ public final class DlgKasirRalan extends javax.swing.JDialog {
     public DlgKasirRalan(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        fungsi.KelengkapanBerkasRME.pasangPanelDaftar(TabRawat,new javax.swing.JTable[]{tbKasirRalan,tbKasirRalan2},new int[]{11,10}); // RSPK: panel kelengkapan berkas RME
         initKasirRalan();
 
         this.setLocation(8,1);

@@ -104,7 +104,7 @@ public final class KontakKeluarga {
         }
     }
 
-    private static final int FOTO_L = 96, FOTO_T = 120, LEBAR_PANEL = 290;
+    private static final int FOTO_L = 96, FOTO_T = 120, LEBAR_PANEL = 310;
 
     /**
      * Pasang panel informasi pasien di sisi kanan isi tab (Data Tagihan billing): foto pasien (bila ada) di atas,
@@ -138,7 +138,21 @@ public final class KontakKeluarga {
                 javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(215, 215, 215)),
                 javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 8)));
         panel.add(atasFoto, java.awt.BorderLayout.NORTH);
-        javax.swing.JScrollPane gulir = new javax.swing.JScrollPane(label, javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        // isi bergulir: info pasien, tombol ubah telp (tepat di bawah Telp Wali), lalu kelengkapan berkas RME
+        javax.swing.JLabel berkas = new javax.swing.JLabel(" ");
+        berkas.setName("LblKelengkapanBerkas");
+        berkas.setForeground(new java.awt.Color(50, 50, 50));
+        berkas.setFont(new java.awt.Font("Tahoma", java.awt.Font.PLAIN, 11));
+        berkas.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        label.putClientProperty("berkas", berkas);
+        javax.swing.JPanel isi = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        isi.setBackground(putih);
+        java.awt.GridBagConstraints g = new java.awt.GridBagConstraints();
+        g.gridx = 0;
+        g.weightx = 1;
+        g.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        g.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        javax.swing.JScrollPane gulir = new javax.swing.JScrollPane(isi, javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         gulir.setBorder(null);
         gulir.getViewport().setBackground(putih);
         gulir.getVerticalScrollBar().setUnitIncrement(16);
@@ -152,11 +166,20 @@ public final class KontakKeluarga {
         ubah.setEnabled(false);
         ubah.addActionListener(ev -> ubahTelp(label));
         label.putClientProperty("tombol", ubah);
-        javax.swing.JPanel bawah = new javax.swing.JPanel(new java.awt.BorderLayout(0, 0));
-        bawah.setBackground(putih);
-        bawah.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        bawah.add(ubah, java.awt.BorderLayout.CENTER);
-        panel.add(bawah, java.awt.BorderLayout.SOUTH);
+        g.gridy = 0;
+        isi.add(label, g);
+        g.gridy = 1;
+        g.insets = new java.awt.Insets(8, 0, 0, 0);
+        isi.add(ubah, g);
+        g.gridy = 2;
+        g.insets = new java.awt.Insets(12, 0, 0, 0);
+        isi.add(berkas, g);
+        g.gridy = 3;
+        g.weighty = 1;
+        g.fill = java.awt.GridBagConstraints.BOTH;
+        javax.swing.JPanel sisa = new javax.swing.JPanel();
+        sisa.setOpaque(false);
+        isi.add(sisa, g);
         panel.setPreferredSize(new java.awt.Dimension(LEBAR_PANEL, 100));
         int i = tab.indexOfComponent(isiTab);
         javax.swing.JPanel wadah = new javax.swing.JPanel(new java.awt.BorderLayout(0, 0));
@@ -174,6 +197,8 @@ public final class KontakKeluarga {
         String noRm = "", nama = "", alamat = "", pj = "", hubungan = "", jenisBayar = "", perusahaan = "", anakKe = null, gambar = "";
         String[] telp = {"", ""};
         java.awt.image.BufferedImage foto = null;
+        KelengkapanBerkasRME.Hasil berkas = null;
+        boolean berkasDicek = false;
     }
 
     /**
@@ -235,6 +260,8 @@ public final class KontakKeluarga {
         if (d != null) {
             d.telp = ambilPasien(d.noRm);
             d.anakKe = PasienPerusahaan.ambil(d.noRm);
+            d.berkas = KelengkapanBerkasRME.cek(noRawat);
+            d.berkasDicek = true;
         }
         return d;
     }
@@ -386,6 +413,8 @@ public final class KontakKeluarga {
         label.putClientProperty("nama", d == null ? "" : d.nama);
         Object tombol = label.getClientProperty("tombol");
         if (tombol instanceof javax.swing.JComponent) ((javax.swing.JComponent) tombol).setEnabled(d != null);
+        Object lb = label.getClientProperty("berkas");
+        if (lb instanceof javax.swing.JLabel) ((javax.swing.JLabel) lb).setText(d == null ? " " : teksBerkas(d));
         if (d == null) {
             label.setText(" ");
             if (foto != null) { foto.setIcon(null); foto.setVisible(false); }
@@ -394,7 +423,7 @@ public final class KontakKeluarga {
             String pj = h(d.pj) + (d.hubungan.equals("") || d.hubungan.equals("-") ? "" : " (" + h(d.hubungan) + ")");
             String perusahaan = h(d.perusahaan);
             String tanggungan = d.anakKe == null ? "-" : (d.anakKe.equals("") ? "Ya (bukan anak)" : h(d.anakKe));
-            int lebar = LEBAR_PANEL - 30;
+            int lebar = LEBAR_PANEL - 50; // sisakan ruang scrollbar vertikal
             StringBuilder s = new StringBuilder("<html><table width='" + lebar + "' cellpadding='0' cellspacing='0'>");
             s.append("<tr><td width='" + lebar + "' style='font-size:12pt;padding-bottom:4px'>").append(b).append(h(d.nama)).append(e).append("</td></tr>");
             String[][] isi = {
@@ -421,6 +450,11 @@ public final class KontakKeluarga {
             label.getParent().revalidate();
             label.getParent().repaint();
         }
+    }
+
+    /** Kelengkapan berkas RME: ringkasan wajib lengkap + daftar berkas dengan penanda warna. */
+    private static String teksBerkas(DataInfo d) {
+        return KelengkapanBerkasRME.html(d.berkas, d.berkasDicek, LEBAR_PANEL - 50, null); // sisakan ruang scrollbar vertikal
     }
 
     /** Teks info untuk billing, mis. "P.J. : BUDI (ANAK)  |  Telp Keluarga : 0812...  |  Telp Wali : -". */

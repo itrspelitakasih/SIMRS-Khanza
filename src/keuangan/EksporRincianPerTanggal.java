@@ -24,7 +24,8 @@ import javax.swing.table.TableModel;
 
 /**
  * RSPK: ekspor rincian billing (Ralan / Ranap) ke Excel TANPA diskon. Billing ranap diawali sheet "Per Kelompok"
- * (seperti nota PAMA: Laboratorium, Obat-obatan, Alkes & BHP, Tindakan, Lain-lain; di dalamnya per tanggal). Sheet lain:
+ * (susunan nota PAMA lewat NotaPAMAExcel: Laboratorium, EKG, Radiologi, USG, Obat-obatan, Alkes & BHP, Pelayanan Medis,
+ * Lain-lain; di dalamnya per tanggal). Sheet lain:
  * 1. "Per Tanggal": tindakan, lab, radiologi, operasi, obat, retur & resep pulang dikelompokkan per tanggal
  *    (dibaca langsung dari tabel transaksi karena tabel billing tidak menyimpan tanggal), lalu biaya tanpa
  *    tanggal (registrasi, kamar, tambahan, potongan non-diskon, service, obat langsung, PPN obat) dari tabel billing.
@@ -135,7 +136,8 @@ public final class EksporRincianPerTanggal {
                     ekspor.tulisPascaRanap(wb,shPasca,m,identitas);
                 }
                 if(shKelompok!=null){
-                    ekspor.tulisPerKelompok(shKelompok,g,m,identitas,
+                    // susunan & kelompok sama dengan nota PAMA (EKG, USG, Pelayanan Medis, Lain-lain/Biaya Perawatan)
+                    NotaPAMAExcel.tulis(ekspor.koneksi,wb,shKelompok,noRawat,m,identitas,
                         "PERINCIAN BIAYA "+judulJenis.toUpperCase()+" (TANPA DISKON)",rincian[0]);
                 }
                 hasil=new double[]{totalTanggal,rincian[0],rincian[1]};
@@ -421,88 +423,6 @@ public final class EksporRincianPerTanggal {
         }
         org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
         sel(row,1,"TOTAL (TANPA DISKON)",g.tebal);
-        nilai(row,5,total,g.angkaTebal);
-        if(Math.abs(total-totalRincian)>=1){
-            b++;
-            row=sh.createRow(b++);
-            sel(row,1,"Total sheet Rincian (tabel billing)",null);
-            nilai(row,5,totalRincian,g.angka);
-            row=sh.createRow(b++);
-            sel(row,1,"Selisih (data transaksi berubah setelah billing dimuat/disimpan, atau tambahan kasir)",g.tebal);
-            nilai(row,5,total-totalRincian,g.angkaTebal);
-        }
-        return total;
-    }
-
-    /**
-     * Seperti nota PAMA (billing ranap): per kelompok (Laboratorium, Radiologi, Obat-obatan, Alkes & BHP, ..., Tindakan,
-     * Operasi, Lain-lain), di dalam kelompok diurutkan per tanggal dan tanggal hanya ditulis di baris pertama tanggalnya;
-     * Sub Total per kelompok lalu Grand Total. Tanpa diskon.
-     */
-    private double tulisPerKelompok(org.apache.poi.ss.usermodel.Sheet sh,Gaya g,TableModel m,String[][] identitas,String judul,double totalRincian){
-        String[][] urutan={
-            {"Laboratorium","LABORATORIUM"},{"Radiologi","RADIOLOGI"},{"Obat & BHP","OBAT-OBATAN"},{"Alkes & BHP","ALKES & BHP"},
-            {"Obat, Alkes & BHP Operasi","OBAT, ALKES & BHP OPERASI"},{"Retur Obat","RETUR OBAT"},{"Resep Pulang","RESEP PULANG"},
-            {"Tindakan","TINDAKAN / PELAYANAN MEDIS"},{"Operasi","OPERASI"}
-        };
-        int b=tulisKepala(sh,g,judul,identitas,"Tanggal");
-        sh.setColumnWidth(0,14*256);
-        double total=0;
-        for(String[] kel:urutan){
-            List<String> tanggal=new ArrayList<>();
-            List<Baris> baris=new ArrayList<>();
-            for(Map.Entry<String,Map<String,List<Baris>>> tgl:perTanggal.entrySet()){
-                List<Baris> isi=tgl.getValue().get(kel[0]);
-                if(isi!=null){
-                    for(Baris br:isi){
-                        tanggal.add(tgl.getKey());
-                        baris.add(br);
-                    }
-                }
-            }
-            if(baris.isEmpty()){
-                continue;
-            }
-            b++;
-            sel(sh.createRow(b++),0,kel[1],g.tebal);
-            double subtotal=0;
-            String sebelum=null;
-            for(int i=0;i<baris.size();i++){
-                org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-                tulisBaris(row,g,baris.get(i));
-                if(kel[0].equals("Obat & BHP")||kel[0].equals("Alkes & BHP")||kel[0].equals("Obat, Alkes & BHP Operasi")){
-                    // seperti nota PAMA: nama barang saja, tanpa jenis "(Infus)", "(Tablet)", ...
-                    row.getCell(1).setCellValue(baris.get(i).item.replaceAll("\\s*\\([^()]*\\)$","").trim());
-                }
-                String tgl=tanggal.get(i);
-                row.getCell(0).setCellValue(tgl.equals(sebelum)?"":(tgl.equals(TANPA_TANGGAL)?"-":formatTanggal(tgl,"dd/MM/yyyy")));
-                sebelum=tgl;
-                subtotal=subtotal+baris.get(i).total;
-            }
-            org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-            sel(row,4,"Sub Total",g.tebal);
-            nilai(row,5,subtotal,g.angkaTebal);
-            total=total+subtotal;
-        }
-        List<Baris> lain=biayaLain(m);
-        if(!lain.isEmpty()){
-            b++;
-            sel(sh.createRow(b++),0,"LAIN-LAIN",g.tebal);
-            double subtotal=0;
-            for(Baris br:lain){
-                org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-                tulisBaris(row,g,br);
-                row.getCell(0).setCellValue("");
-                subtotal=subtotal+br.total;
-            }
-            org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-            sel(row,4,"Sub Total",g.tebal);
-            nilai(row,5,subtotal,g.angkaTebal);
-            total=total+subtotal;
-        }
-        b++;
-        org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);
-        sel(row,4,"Grand Total",g.tebal);
         nilai(row,5,total,g.angkaTebal);
         if(Math.abs(total-totalRincian)>=1){
             b++;

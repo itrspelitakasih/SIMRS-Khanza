@@ -21802,6 +21802,17 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         this.setCursor(Cursor.getDefaultCursor());
     }
 
+    private void btnKelengkapanRMEActionPerformed(java.awt.event.ActionEvent evt) {
+        isTutup();
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        laporan.DlgKelengkapanRME aplikasi=new laporan.DlgKelengkapanRME(this,false);
+        aplikasi.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        aplikasi.setLocationRelativeTo(PanelUtama);
+        aplikasi.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
     private void btnStatusSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {
         isTutup();
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
@@ -26808,7 +26819,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             btnSkriningTOLAC,btnAdmisiSkoringTOLAC,btnMonitoringTOLAC,btnHasilPersalinanTOLAC,btnLaporanReaksiTranfusi,btnPenilaianGRACEScore,btnPenilaianBISHOPScore,btnProfilRingkasRawatJalan,
             btnHasilUSGTestis,btnHasilUSGKepala,btnHasilUSGMammae,btnHasilPemeriksaanSpirometri,btnSuratPernyataanBersediaDirujuk,btnSuratPernyataanBersediaMenungguDiIGD,btnPenilaianAwalMedisRalanGigi,
             btnLaporanMESO,btnPCRAICRAKelasKewaspadaan,btnPCRAICRAMatriksKelasKewaspadaan,btnPCRAICRAPengkajianRisikoInfeksi,
-            btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat,btnTarikBerkasBPJS;
+            btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat,btnTarikBerkasBPJS,btnKelengkapanRME;
     
     public void isWall(){
         try{            
@@ -29051,6 +29062,10 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             
             if(akses.getstatus_data_rm()==true){  
                 Panelmenu.add(btnStatusDataRM);                 
+                jmlmenu++;
+            }
+            if(akses.getstatus_data_rm()==true){
+                Panelmenu.add(btnKelengkapanRME);
                 jmlmenu++;
             }
             
@@ -35284,6 +35299,10 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         
         if(akses.getstatus_data_rm()==true){  
             Panelmenu.add(btnStatusDataRM);                 
+            jmlmenu++;
+        }
+        if(akses.getstatus_data_rm()==true){
+            Panelmenu.add(btnKelengkapanRME);
             jmlmenu++;
         }
         
@@ -42368,6 +42387,12 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 Panelmenu.add(btnStatusDataRM);                 
                 jmlmenu++;
             }                
+        }
+        if(akses.getstatus_data_rm()==true){
+            if(btnKelengkapanRME.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnKelengkapanRME);
+                jmlmenu++;
+            }
         }
         
         if(akses.getkepatuhan_kelengkapan_keselamatan_bedah()==true){  
@@ -53780,6 +53805,14 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         btnTarikBerkasBPJS.setName("btnTarikBerkasBPJS");
         btnTarikBerkasBPJS.setPreferredSize(new java.awt.Dimension(200, 90));
         btnTarikBerkasBPJS.addActionListener(this::btnTarikBerkasBPJSActionPerformed);
+
+        btnKelengkapanRME = new widget.ButtonBig();
+        btnKelengkapanRME.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/12565805_analysis_audit_checklist_evaluation_list_icon.png")));
+        btnKelengkapanRME.setText("Kelengkapan RME");
+        btnKelengkapanRME.setIconTextGap(0);
+        btnKelengkapanRME.setName("btnKelengkapanRME");
+        btnKelengkapanRME.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnKelengkapanRME.addActionListener(this::btnKelengkapanRMEActionPerformed);
 
         btnKirimANCSatuSehat = new widget.ButtonBig();
         btnKirimANCSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/satusehat.png")));

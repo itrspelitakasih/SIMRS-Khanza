@@ -264,6 +264,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
     public DlgKamarInap(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        fungsi.KelengkapanBerkasRME.pasangPanelDaftar(Scroll,new javax.swing.JTable[]{tbKamIn},new int[]{0}); // RSPK: panel kelengkapan berkas RME
         initKamarInap();
         tabMode=new DefaultTableModel(null,new Object[]{
             "No.Rawat","Nomer RM","Nama Pasien","Alamat Pasien","Penanggung Jawab","Hubungan P.J.","Jenis Bayar","Kamar","Tarif Kamar",
