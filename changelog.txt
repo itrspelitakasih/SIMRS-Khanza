@@ -1,6 +1,30 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.15 (06-12-2026)
+----------------------------------------
+Fitur Baru (update SIMRS Khanza pusat):
+- PCRA/ICRA: monitoring & evaluasi risiko infeksi selama proyek
+  konstruksi/renovasi, item monitoring, dan rekap status proyek.
+  Hak akses baru diatur di menu Setup Pengguna.
+- Tombol Cetak di banyak menu kini punya pilihan laporan HTML, WPS,
+  Excel dan CSV.
+- Form pengkajian/penilaian menyimpan kolom ID SATUSEHAT.
+  Database server WAJIB diperbarui dulu (file 202612.15 - struktur
+  database.sql) sebelum klien memakai versi ini.
+
+Fitur Baru:
+- Registrasi: saat Simpan, muncul peringatan bila NIK pasien belum
+  16 digit atau No.Telp/HP belum lengkap. Pilih "Tetap Simpan" untuk
+  lanjut atau "Batal" untuk melengkapi dulu di Data Pasien.
+- Data Pemeriksaan Radiologi: saat pemeriksaan diklik, muncul
+  peringatan bila foto/gambar radiologi belum ada atau hasil bacaan
+  belum diisi.
+- Data Pemeriksaan Lab: saat pemeriksaan diklik, muncul peringatan
+  pemeriksaan yang hasilnya belum ada atau belum lengkap.
+  Peringatan radiologi dan lab muncul sekali per pemeriksaan selama
+  menu terbuka.
+
 Versi 202612.14 (05-12-2026)
 ----------------------------------------
 Perubahan:

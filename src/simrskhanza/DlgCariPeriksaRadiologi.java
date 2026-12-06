@@ -2260,6 +2260,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
                 tampilOrthanc();
             } catch (java.lang.NullPointerException e) {
             }
+            peringatanHasilRadiologi();
         }
     }// GEN-LAST:event_tbDokterMouseClicked
 
@@ -4124,6 +4125,75 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
         } catch (Exception e) {
             System.out.println("Notif : " + e);
         }
+    }
+
+    // RSPK: peringatan bila foto / hasil bacaan radiologi belum ada (sekali per pemeriksaan per buka form)
+    private final java.util.Set<String> sudahDiperingatkan = new java.util.HashSet<>();
+
+    private void peringatanHasilRadiologi() {
+        int r = tbDokter.getSelectedRow();
+        if (r < 0) {
+            return;
+        }
+        // baris rincian (kolom 0 kosong) ikut pemeriksaan di atasnya
+        while (r > 0 && tbDokter.getValueAt(r, 0).toString().equals("")) {
+            r--;
+        }
+        String norawat = tbDokter.getValueAt(r, 0).toString();
+        String tgl = tbDokter.getValueAt(r, 3).toString();
+        String jam = tbDokter.getValueAt(r, 4).toString();
+        if (norawat.equals("") || norawat.equals(">>") || !tgl.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return;
+        }
+        String kunci = norawat + "|" + tgl + "|" + jam;
+        if (!sudahDiperingatkan.add(kunci)) {
+            return;
+        }
+        int foto = 0, hasil = 0;
+        try (PreparedStatement pscek = koneksi.prepareStatement(
+                "select (select count(*) from gambar_radiologi where no_rawat=? and tgl_periksa=? and jam=?),"
+                + "(select count(*) from hasil_radiologi where no_rawat=? and tgl_periksa=? and jam=? and trim(hasil)<>'')")) {
+            for (int k = 0; k < 2; k++) {
+                pscek.setString(k * 3 + 1, norawat);
+                pscek.setString(k * 3 + 2, tgl);
+                pscek.setString(k * 3 + 3, jam);
+            }
+            try (ResultSet rscek = pscek.executeQuery()) {
+                if (rscek.next()) {
+                    foto = rscek.getInt(1);
+                    hasil = rscek.getInt(2);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notif cek hasil radiologi : " + e);
+            return;
+        }
+        if (foto > 0 && hasil > 0) {
+            return;
+        }
+        // nama pemeriksaan (tanpa kode) dari baris rincian, berhenti di daftar BHP / pemeriksaan berikutnya
+        StringBuilder namaPeriksa = new StringBuilder();
+        for (int b = r + 1; b < tbDokter.getRowCount(); b++) {
+            String k0 = tbDokter.getValueAt(b, 0).toString();
+            String k2 = tbDokter.getValueAt(b, 2).toString();
+            if (!k0.equals("") || k2.equals("Kode BHP")) {
+                break;
+            }
+            String k3 = tbDokter.getValueAt(b, 3).toString().trim();
+            if (!k2.equals("Kode Periksa") && !k3.equals("")) {
+                namaPeriksa.append(namaPeriksa.length() > 0 ? ", " : "").append(k3);
+            }
+        }
+        StringBuilder pesan = new StringBuilder("Pasien : " + tbDokter.getValueAt(r, 1).toString() + "\n"
+                + "No.Rawat : " + norawat + ", tanggal " + tgl + " " + jam + "\n"
+                + (namaPeriksa.length() > 0 ? "Pemeriksaan : " + namaPeriksa + "\n" : "") + "\n");
+        if (foto == 0) {
+            pesan.append("- Foto/gambar radiologi belum ada\n");
+        }
+        if (hasil == 0) {
+            pesan.append("- Hasil bacaan radiologi belum diisi\n");
+        }
+        JOptionPane.showMessageDialog(null, pesan.toString(), "Hasil Radiologi Belum Lengkap", JOptionPane.WARNING_MESSAGE);
     }
 
     private void isPhoto() {

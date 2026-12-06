@@ -1462,6 +1462,7 @@ private void tbDokterMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:ev
                 getData();
             } catch (java.lang.NullPointerException e) {
             }
+            peringatanHasilLab();
         }
 }//GEN-LAST:event_tbDokterMouseClicked
 
@@ -7965,6 +7966,65 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         Sequel.cariIsi("select reg_periksa.tgl_registrasi from reg_periksa where reg_periksa.no_rawat='"+norw+"'", Tgl1);
     }
     
+    // RSPK: peringatan bila hasil lab belum diisi; dibaca dari tabel yang sudah tampil (tanpa query)
+    private final java.util.Set<String> sudahDiperingatkan=new java.util.HashSet<>();
+
+    private boolean barisUtamaLab(int r){
+        String k0=tbDokter.getValueAt(r,0).toString();
+        return !k0.equals("")&&!k0.equals(">>")&&!k0.startsWith("Cara Bayar")&&tbDokter.getValueAt(r,3).toString().matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
+    private void peringatanHasilLab(){
+        int r=tbDokter.getSelectedRow();
+        if(r<0){
+            return;
+        }
+        while(r>0&&!barisUtamaLab(r)){
+            r--;
+        }
+        if(!barisUtamaLab(r)){
+            return;
+        }
+        String kunci=tbDokter.getValueAt(r,0)+"|"+tbDokter.getValueAt(r,3)+"|"+tbDokter.getValueAt(r,4);
+        if(!sudahDiperingatkan.add(kunci)){
+            return;
+        }
+        StringBuilder kurang=new StringBuilder();
+        String jenis="";
+        int item=0,kosong=0;
+        for(int b=r+1;b<=tbDokter.getRowCount();b++){
+            boolean akhir=b==tbDokter.getRowCount()||barisUtamaLab(b)||tbDokter.getValueAt(b,0).toString().equals(">>");
+            String k1=akhir?"":tbDokter.getValueAt(b,1).toString();
+            boolean barisItem=!akhir&&tbDokter.getValueAt(b,0).toString().equals("")&&k1.startsWith("  ");
+            boolean barisJenis=!akhir&&tbDokter.getValueAt(b,0).toString().equals("")&&!k1.startsWith("  ")&&!k1.equals("");
+            if((akhir||barisJenis)&&!jenis.equals("")){
+                if(item==0){
+                    kurang.append("- ").append(jenis).append(" : hasil belum ada\n");
+                }else if(kosong>0){
+                    kurang.append("- ").append(jenis).append(" : ").append(kosong).append(" dari ").append(item).append(" item belum diisi\n");
+                }
+                jenis="";
+            }
+            if(akhir){
+                break;
+            }
+            if(barisJenis){
+                jenis=k1.replaceAll(" [0-9.,]+$","").trim().replaceFirst("^\\S+\\s+","");
+                item=0;kosong=0;
+            }else if(barisItem){
+                item++;
+                Object nilai=tbDokter.getValueAt(b,2);
+                if(nilai==null||nilai.toString().trim().equals("")||nilai.toString().trim().equals("-")){
+                    kosong++;
+                }
+            }
+        }
+        if(kurang.length()>0){
+            JOptionPane.showMessageDialog(null,"Pasien : "+tbDokter.getValueAt(r,1)+"\nNo.Rawat : "+tbDokter.getValueAt(r,0)+", tanggal "+
+                tbDokter.getValueAt(r,3)+" "+tbDokter.getValueAt(r,4)+"\n\nPemeriksaan yang hasilnya belum lengkap :\n"+kurang,"Hasil Lab Belum Lengkap",JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
     private void getData() {
         Kd2.setText("");
         if(tbDokter.getSelectedRow()!= -1){

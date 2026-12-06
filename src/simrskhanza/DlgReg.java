@@ -7016,6 +7016,8 @@ public final class DlgReg extends javax.swing.JDialog {
                 "inner join kamar_inap on reg_periksa.no_rawat=kamar_inap.no_rawat where kamar_inap.stts_pulang='-' and pasien.no_rkm_medis=?",TNoRM.getText())>0){
             JOptionPane.showMessageDialog(null,"Pasien sedang dalam masa perawatan di kamar inap..!!");
             TNoRM.requestFocus();
+        }else if(!identitasPasienLengkapAtauLanjut()){
+            TNoRM.requestFocus();
         }else{
             if(akses.getkode().equals("Admin Utama")){
                 isRegistrasi();
@@ -18433,6 +18435,8 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     }
     
     public void emptTeks() {
+        nikPasien="";
+        nikPasienRM="";
         TNoReg.setText("");
         TNoRw.setText("");
         Kd2.setText("");
@@ -18533,6 +18537,34 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         timerJam.start();
     }
 
+    // RSPK: data identitas yang dipakai SATUSEHAT/BPJS/WA; NIK diambil di isCekPasien (tanpa query tambahan)
+    private String nikPasien="",nikPasienRM="";
+
+    private boolean identitasPasienLengkapAtauLanjut(){
+        if(!nikPasienRM.equals(TNoRM.getText())){
+            // pasien diisi dari jalur lain tanpa isCekPasien: ambil NIK sekali saja
+            nikPasien=Sequel.cariIsi("select pasien.no_ktp from pasien where pasien.no_rkm_medis=?",TNoRM.getText());
+            nikPasienRM=TNoRM.getText();
+        }
+        String nik=nikPasien.replaceAll("[^0-9]","");
+        String telp=NoTelp.getText().replaceAll("[^0-9]","");
+        StringBuilder kurang=new StringBuilder();
+        if(nik.length()!=16||nik.matches("0+")){
+            kurang.append("- NIK belum lengkap (harus 16 digit), tercatat : ").append(nikPasien.trim().equals("")?"(kosong)":nikPasien.trim()).append("\n");
+        }
+        if(telp.length()<10||telp.length()>14||telp.matches("0+")){
+            kurang.append("- No.Telp/HP belum lengkap (10-14 digit), tercatat : ").append(NoTelp.getText().trim().equals("")?"(kosong)":NoTelp.getText().trim()).append("\n");
+        }
+        if(kurang.length()==0){
+            return true;
+        }
+        Object[] pilihan={"Tetap Simpan","Batal"};
+        return JOptionPane.showOptionDialog(null,
+            "Data pasien "+TPasien.getText()+" ("+TNoRM.getText()+") belum lengkap :\n"+kurang+
+            "\nSilahkan lengkapi di menu Data Pasien.\nTetap simpan registrasi..?",
+            "Identitas Pasien Belum Lengkap",JOptionPane.YES_NO_OPTION,JOptionPane.WARNING_MESSAGE,null,pilihan,pilihan[0])==0;
+    }
+
     private void isPas(){
         if(closingkasir.getWajibClosingKasir().equals("Yes")){
             if(Sequel.cariInteger("select count(reg_periksa.no_rkm_medis) from reg_periksa where reg_periksa.no_rkm_medis=? and reg_periksa.status_bayar='Belum Bayar' and reg_periksa.stts<>'Batal'",TNoRM.getText())>0){
@@ -18571,7 +18603,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         try {
             ps3=koneksi.prepareStatement("select pasien.nm_pasien,concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) asal,"+
                         "pasien.namakeluarga,pasien.keluarga,pasien.kd_pj,penjab.png_jawab,if(pasien.tgl_daftar=?,'Baru','Lama') as daftar, "+
-                        "TIMESTAMPDIFF(YEAR, pasien.tgl_lahir, CURDATE()) as tahun,pasien.no_peserta,pasien.jk,pasien.no_tlp, "+
+                        "TIMESTAMPDIFF(YEAR, pasien.tgl_lahir, CURDATE()) as tahun,pasien.no_peserta,pasien.jk,pasien.no_tlp,pasien.no_ktp, "+
                         "(TIMESTAMPDIFF(MONTH, pasien.tgl_lahir, CURDATE()) - ((TIMESTAMPDIFF(MONTH, pasien.tgl_lahir, CURDATE()) div 12) * 12)) as bulan, "+
                         "TIMESTAMPDIFF(DAY, DATE_ADD(DATE_ADD(pasien.tgl_lahir,INTERVAL TIMESTAMPDIFF(YEAR, pasien.tgl_lahir, CURDATE()) YEAR), INTERVAL TIMESTAMPDIFF(MONTH, pasien.tgl_lahir, CURDATE()) - ((TIMESTAMPDIFF(MONTH, pasien.tgl_lahir, CURDATE()) div 12) * 12) MONTH), CURDATE()) as hari "+
                         "from pasien inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
@@ -18593,6 +18625,8 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
                     NoKa.setText(rs.getString("no_peserta"));
                     JK.setText(rs.getString("jk"));
                     NoTelp.setText(rs.getString("no_tlp"));
+                    nikPasien=rs.getString("no_ktp")==null?"":rs.getString("no_ktp");
+                    nikPasienRM=TNoRM.getText();
                     umur="0";
                     sttsumur="Th";
                     if(rs.getInt("tahun")>0){
