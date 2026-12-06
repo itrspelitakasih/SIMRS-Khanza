@@ -11,6 +11,11 @@ import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
 import fungsi.kodebpjs;
+import java.awt.Desktop;
+import java.io.BufferedWriter;
+import javax.swing.text.Document;
+import javax.swing.text.html.HTMLEditorKit;
+import javax.swing.text.html.StyleSheet;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
@@ -75,6 +80,23 @@ public final class KeuanganPiutangBelumLunas extends javax.swing.JDialog {
     public KeuanganPiutangBelumLunas(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        HTMLEditorKit kit = new HTMLEditorKit();
+        LoadHTML.setEditable(true);
+        LoadHTML.setEditorKit(kit);
+        StyleSheet styleSheet = kit.getStyleSheet();
+        styleSheet.addRule(
+                ".isi td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                ".isi2 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#323232;}"+
+                ".isi3 td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                ".isi4 td{font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                ".isi5 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#AA0000;}"+
+                ".isi6 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#FF0000;}"+
+                ".isi7 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#C8C800;}"+
+                ".isi8 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#00AA00;}"+
+                ".isi9 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#969696;}"
+        );
+        Document doc = kit.createDefaultDocument();
+        LoadHTML.setDocument(doc);
         this.setLocation(8,1);
         
         WindowHitungPaket.setSize(320,230);
@@ -102,6 +124,7 @@ public final class KeuanganPiutangBelumLunas extends javax.swing.JDialog {
              }
         };
         tbBangsal.setModel(tabMode);
+        tbBangsal.putClientProperty("terminateEditOnFocusLost",Boolean.TRUE);
         //tbBangsal.setDefaultRenderer(Object.class, new WarnaTable(jPanel2.getBackground(),tbBangsal.getBackground()));
         tbBangsal.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbBangsal.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -156,6 +179,9 @@ public final class KeuanganPiutangBelumLunas extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        LoadHTML = new widget.editorpane();
+        LoadHTML.setBorder(null);
+        LoadHTML.setName("LoadHTML"); // NOI18N
         TKd = new widget.TextBox();
         jPopupMenu1 = new widget.PopupMenu();
         MnDetailPiutang = new widget.MenuItem();
@@ -709,36 +735,271 @@ public final class KeuanganPiutangBelumLunas extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             //TCari.requestFocus();
         }else if(tabMode.getRowCount()!=0){
-            
-            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
-            int row=tabMode.getRowCount();
-            for(i=0;i<row;i++){  
-                    Sequel.menyimpan("temporary","'"+i+"','"+
-                                tabMode.getValueAt(i,1).toString()+"','"+
-                                tabMode.getValueAt(i,2).toString()+"','"+
-                                tabMode.getValueAt(i,3).toString()+"','"+
-                                tabMode.getValueAt(i,4).toString()+"','"+
-                                Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,5).toString()))+"','"+
-                                Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,6).toString()))+"','"+
-                                Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,7).toString()))+"','"+
-                                Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,8).toString()))+"','"+
-                                tabMode.getValueAt(i,9).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Piutang Pasien"); 
+            try{
+                File g = new File("file2.css");
+                BufferedWriter bg = new BufferedWriter(new FileWriter(g));
+                bg.write(
+                    ".isi td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                    ".isi2 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#323232;}"+
+                    ".isi3 td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                    ".isi4 td{font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                    ".isi5 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#AA0000;}"+
+                    ".isi6 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#FF0000;}"+
+                    ".isi7 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#C8C800;}"+
+                    ".isi8 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#00AA00;}"+
+                    ".isi9 td{font: 8.5px tahoma;border:none;height:12px;background: #ffffff;color:#969696;}"
+                );
+                bg.close();
+
+                BufferedWriter bw;
+                StringBuilder htmlContent;
+
+                String pilihan =(String) JOptionPane.showInputDialog(null,"Silahkan pilih laporan..!","Pilihan Cetak",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Laporan 1 (HTML)","Laporan 2 (WPS)","Laporan 3 (Excel)","Laporan 4 (CSV)","Laporan 5 (Jasper)"},"Laporan 1 (HTML)");
+                if(pilihan==null){
+                    pilihan="";
+                }
+                switch (pilihan) {
+                    case "Laporan 1 (HTML)":
+                        htmlContent = new StringBuilder();
+                        htmlContent.append(
+                            "<tr class='isi2'>"+
+                                "<td valign='top' colspan='13' align='center'>"+
+                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                    "<font size='2' face='Tahoma'>REKAP PIUTANG BELUM LUNAS<br><br></font>"+
+                                "</td>"+
+                            "</tr>"+
+                            "<tr class='isi'>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat/No.Tagihan</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Status</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Total Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Uang Muka</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Cicilan+Disk+T.Terbayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sisa Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jatuh Tempo</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Cara Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Diskon Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tidak Terbayar</b></td>"+
+                            "</tr>"
+                        );
+                        for(i=0;i<tabMode.getRowCount();i++){
+                            htmlContent.append(
+                                "<tr class='isi'>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,1).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,2).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,3).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,4).toString()+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,5).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,6).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,7).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,8).toString()))+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,9).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,10).toString()+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,11).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,12).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,13).toString()))+"</td>"+
+                                "</tr>");
+                        }
+                        LoadHTML.setText(
+                            "<html>"+
+                              "<table width='1540px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
+                               htmlContent.toString()+
+                              "</table>"+
+                            "</html>"
+                        );
+                        htmlContent=null;
+
+                        file = new File("RekapPiutangBelumLunas.html");
+                        bw = new BufferedWriter(new FileWriter(file));
+                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
+                        );
+                        bw.close();
+                        LoadHTML.setText("");
+                        Desktop.getDesktop().browse(file.toURI());
+                        break;
+                    case "Laporan 2 (WPS)":
+                        htmlContent = new StringBuilder();
+                        htmlContent.append(
+                            "<tr class='isi2'>"+
+                                "<td valign='top' colspan='13' align='center'>"+
+                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                    "<font size='2' face='Tahoma'>REKAP PIUTANG BELUM LUNAS<br><br></font>"+
+                                "</td>"+
+                            "</tr>"+
+                            "<tr class='isi'>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat/No.Tagihan</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Status</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Total Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Uang Muka</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Cicilan+Disk+T.Terbayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sisa Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jatuh Tempo</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Cara Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Diskon Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tidak Terbayar</b></td>"+
+                            "</tr>"
+                        );
+                        for(i=0;i<tabMode.getRowCount();i++){
+                            htmlContent.append(
+                                "<tr class='isi'>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,1).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,2).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,3).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,4).toString()+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,5).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,6).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,7).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,8).toString()))+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,9).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,10).toString()+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,11).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,12).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,13).toString()))+"</td>"+
+                                "</tr>");
+                        }
+                        LoadHTML.setText(
+                            "<html>"+
+                              "<table width='1540px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
+                               htmlContent.toString()+
+                              "</table>"+
+                            "</html>"
+                        );
+                        htmlContent=null;
+
+                        file = new File("RekapPiutangBelumLunas.wps");
+                        bw = new BufferedWriter(new FileWriter(file));
+                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
+                        );
+                        bw.close();
+                        LoadHTML.setText("");
+                        Valid.panggilUrl2(file.toString());
+                        break;
+                    case "Laporan 3 (Excel)":
+                        htmlContent = new StringBuilder();
+                        htmlContent.append(
+                            "<tr class='isi2'>"+
+                                "<td valign='top' colspan='13' align='center'>"+
+                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                    "<font size='2' face='Tahoma'>REKAP PIUTANG BELUM LUNAS<br><br></font>"+
+                                "</td>"+
+                            "</tr>"+
+                            "<tr class='isi'>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat/No.Tagihan</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tgl.Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Pasien</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Status</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Total Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Uang Muka</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Cicilan+Disk+T.Terbayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Sisa Piutang</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jatuh Tempo</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Cara Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Diskon Bayar</b></td>"+
+                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tidak Terbayar</b></td>"+
+                            "</tr>"
+                        );
+                        for(i=0;i<tabMode.getRowCount();i++){
+                            htmlContent.append(
+                                "<tr class='isi'>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,1).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,2).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,3).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,4).toString()+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,5).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,6).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,7).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,8).toString()))+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,9).toString()+"</td>"+
+                                    "<td valign='top'>"+tbBangsal.getValueAt(i,10).toString()+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,11).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,12).toString()))+"</td>"+
+                                    "<td valign='top'>"+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,13).toString()))+"</td>"+
+                                "</tr>");
+                        }
+                        LoadHTML.setText(
+                            "<html>"+
+                              "<table width='1540px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
+                               htmlContent.toString()+
+                              "</table>"+
+                            "</html>"
+                        );
+                        htmlContent=null;
+
+                        file = new File("RekapPiutangBelumLunas.xls");
+                        bw = new BufferedWriter(new FileWriter(file));
+                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
+                        );
+                        bw.close();
+                        LoadHTML.setText("");
+                        Valid.panggilUrl2(file.toString());
+                        break;
+                    case "Laporan 4 (CSV)":
+                        htmlContent = new StringBuilder();
+                        htmlContent.append(
+                            "\"No.Rawat/No.Tagihan\";\"Tgl.Piutang\";\"Pasien\";\"Status\";\"Total Piutang\";\"Uang Muka\";\"Cicilan+Disk+T.Terbayar\";\"Sisa Piutang\";\"Jatuh Tempo\";\"Cara Bayar\";\"Bayar\";\"Diskon Bayar\";\"Tidak Terbayar\"\n"
+                        );
+                        for(i=0;i<tabMode.getRowCount();i++){
+                            htmlContent.append(
+                                "\""+tbBangsal.getValueAt(i,1).toString()+"\";\""+tbBangsal.getValueAt(i,2).toString()+"\";\""+tbBangsal.getValueAt(i,3).toString()+"\";\""+tbBangsal.getValueAt(i,4).toString()+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,5).toString()))+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,6).toString()))+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,7).toString()))+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,8).toString()))+"\";\""+tbBangsal.getValueAt(i,9).toString()+"\";\""+tbBangsal.getValueAt(i,10).toString()+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,11).toString()))+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,12).toString()))+"\";\""+Valid.SetAngka(Valid.SetAngka(tbBangsal.getValueAt(i,13).toString()))+"\"\n"
+                            );
+                        }
+                        file = new File("RekapPiutangBelumLunas.csv");
+                        bw = new BufferedWriter(new FileWriter(file));
+                        bw.write(htmlContent.toString());
+                        bw.close();
+                        htmlContent=null;
+                        Valid.panggilUrl2(file.toString());
+                        break;
+                    case "Laporan 5 (Jasper)":
+
+                        Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
+                        row=tabMode.getRowCount();
+                        for(i=0;i<row;i++){
+                                Sequel.menyimpan("temporary","'"+i+"','"+
+                                            tabMode.getValueAt(i,1).toString()+"','"+
+                                            tabMode.getValueAt(i,2).toString()+"','"+
+                                            tabMode.getValueAt(i,3).toString()+"','"+
+                                            tabMode.getValueAt(i,4).toString()+"','"+
+                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,5).toString()))+"','"+
+                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,6).toString()))+"','"+
+                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,7).toString()))+"','"+
+                                            Valid.SetAngka(Double.parseDouble(tabMode.getValueAt(i,8).toString()))+"','"+
+                                            tabMode.getValueAt(i,9).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Piutang Pasien");
+                        }
+                        i++;
+                        Sequel.menyimpan("temporary","'"+i+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Harian Tindakan Dokter");
+                        i++;
+                        Sequel.menyimpan("temporary","'"+i+"','TOTAL PIUTANG :','','','','','','','"+LCount.getText()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Harian Tindakan Dokter");
+
+                        Map<String, Object> param = new HashMap<>();
+                        param.put("namars",akses.getnamars());
+                        param.put("alamatrs",akses.getalamatrs());
+                        param.put("kotars",akses.getkabupatenrs());
+                        param.put("propinsirs",akses.getpropinsirs());
+                        param.put("kontakrs",akses.getkontakrs());
+                        param.put("emailrs",akses.getemailrs());
+                        param.put("logo",Sequel.cariGambar("select setting.logo from setting"));
+                        Valid.MyReportqry("rptRPiutangMasuk.jasper","report","::[ Rekap Piutang Masuk ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
+                        break;
+                }
+            }catch(Exception e){
+                System.out.println("Notifikasi : "+e);
             }
-            i++;
-            Sequel.menyimpan("temporary","'"+i+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Harian Tindakan Dokter"); 
-            i++;
-            Sequel.menyimpan("temporary","'"+i+"','TOTAL PIUTANG :','','','','','','','"+LCount.getText()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Rekap Harian Tindakan Dokter"); 
-            
-            
-            Map<String, Object> param = new HashMap<>();                 
-            param.put("namars",akses.getnamars());
-            param.put("alamatrs",akses.getalamatrs());
-            param.put("kotars",akses.getkabupatenrs());
-            param.put("propinsirs",akses.getpropinsirs());
-            param.put("kontakrs",akses.getkontakrs());
-            param.put("emailrs",akses.getemailrs());   
-            param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-            Valid.MyReportqry("rptRPiutangMasuk.jasper","report","::[ Rekap Piutang Masuk ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
         }
         this.setCursor(Cursor.getDefaultCursor());
 }//GEN-LAST:event_BtnPrintActionPerformed
@@ -1615,6 +1876,7 @@ private void MnDetailPiutangActionPerformed(java.awt.event.ActionEvent evt) {//G
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private widget.editorpane LoadHTML;
     private widget.ComboBox AkunBayar;
     private widget.Button BtnAll;
     private widget.Button BtnAll1;
@@ -1939,7 +2201,7 @@ private void MnDetailPiutangActionPerformed(java.awt.event.ActionEvent evt) {//G
                  AkunBayar.removeAllItems();
                  while(rs.next()){    
                      AkunBayar.addItem(rs.getString(1).replaceAll("\"",""));
-                     iyembuilder.append("{\"NamaAkun\":\"").append(rs.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(rs.getString(2)).append("\",\"PPN\":\"").append(rs.getDouble(3)).append("\"},");
+                     iyembuilder.append("{\"NamaAkun\":\"").append(rs.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(String.valueOf(rs.getString(2)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"PPN\":\"").append(rs.getDouble(3)).append("\"},");
                  }
              }catch (Exception e) {
                  System.out.println("Notifikasi : "+e);

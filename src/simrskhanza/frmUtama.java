@@ -883,10 +883,19 @@ import pcraicra.PCRAICRAIdentifikasiRisikoKebakaran;
 import pcraicra.PCRAICRAIdentifikasiRisikoKeselamatan;
 import pcraicra.PCRAICRAIdentifikasiRisikoUtilitas;
 import pcraicra.PCRAICRAJenisAktivitasProyek;
+import pcraicra.PCRAICRAItemMonitoringInfeksi;
 import pcraicra.PCRAICRAKelasKewaspadaan;
 import pcraicra.PCRAICRAKelasRisikoPencegahan;
 import pcraicra.PCRAICRALokasiKelompokRisikoArea;
 import pcraicra.PCRAICRAMatriksKelasKewaspadaan;
+import pcraicra.PCRAICRAMonitoringRisikoInfeksi;
+import pcraicra.PCRAICRAItemEvaluasiInfeksi;
+import pcraicra.PCRAICRAEvaluasiAkhirRisikoInfeksi;
+import pcraicra.PCRAICRAItemMonitoringKonstruksi;
+import pcraicra.PCRAICRAMonitoringKonstruksi;
+import pcraicra.PCRAICRAEvaluasiAkhirKonstruksi;
+import pcraicra.PCRAICRAItemEvaluasiKonstruksi;
+import pcraicra.PCRAICRARekapStatusProyek;
 import pcraicra.PCRAICRAPengkajianRisikoInfeksi;
 import pcraicra.PCRAICRAPengkajianRisikoPraKonstruksi;
 import pcraicra.PCRAICRAPersyaratanHarusDipenuhi;
@@ -25380,6 +25389,116 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         this.setCursor(Cursor.getDefaultCursor());
     }
     
+    private void btnPCRAICRAItemMonitoringActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
+        isTutup();
+        PCRAICRAItemMonitoringInfeksi form=new PCRAICRAItemMonitoringInfeksi(this,false);
+        form.emptTeks();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAMonitoringActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
+        isTutup();
+        PCRAICRAMonitoringRisikoInfeksi form=new PCRAICRAMonitoringRisikoInfeksi(this,false);
+        form.setTampil();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAItemEvaluasiActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
+        isTutup();
+        PCRAICRAItemEvaluasiInfeksi form=new PCRAICRAItemEvaluasiInfeksi(this,false);
+        form.emptTeks();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAEvaluasiAkhirActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
+        isTutup();
+        PCRAICRAEvaluasiAkhirRisikoInfeksi form=new PCRAICRAEvaluasiAkhirRisikoInfeksi(this,false);
+        form.setTampil();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAItemMonitoringKonstruksiActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        isTutup();
+        PCRAICRAItemMonitoringKonstruksi form=new PCRAICRAItemMonitoringKonstruksi(this,false);
+        form.emptTeks();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAMonitoringKonstruksiActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        isTutup();
+        PCRAICRAMonitoringKonstruksi form=new PCRAICRAMonitoringKonstruksi(this,false);
+        form.isCek();
+        form.setTampil();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAItemEvaluasiKonstruksiActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        isTutup();
+        PCRAICRAItemEvaluasiKonstruksi form=new PCRAICRAItemEvaluasiKonstruksi(this,false);
+        form.emptTeks();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRARekapStatusProyekActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        isTutup();
+        PCRAICRARekapStatusProyek form=new PCRAICRARekapStatusProyek(this,false);
+        form.tampil();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnPCRAICRAEvaluasiKonstruksiActionPerformed(java.awt.event.ActionEvent evt) {
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        isTutup();
+        PCRAICRAEvaluasiAkhirKonstruksi form=new PCRAICRAEvaluasiAkhirKonstruksi(this,false);
+        form.isCek();
+        form.setTampil();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
     private void btnPCRAICRATindakanPengendalianActionPerformed(java.awt.event.ActionEvent evt) {                                                
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
         isTutup();
@@ -26818,7 +26937,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             btnChecklistKriteriaKeluarIsolasi,btnBridgingTTESatuSehat,btnBridgingCompositionRMESatuSehat,btnRingkasanHutangVendorAsetInventaris,btnRingkasanBebanHutangLain,btnSetResepPerCaraBayar,
             btnSkriningTOLAC,btnAdmisiSkoringTOLAC,btnMonitoringTOLAC,btnHasilPersalinanTOLAC,btnLaporanReaksiTranfusi,btnPenilaianGRACEScore,btnPenilaianBISHOPScore,btnProfilRingkasRawatJalan,
             btnHasilUSGTestis,btnHasilUSGKepala,btnHasilUSGMammae,btnHasilPemeriksaanSpirometri,btnSuratPernyataanBersediaDirujuk,btnSuratPernyataanBersediaMenungguDiIGD,btnPenilaianAwalMedisRalanGigi,
-            btnLaporanMESO,btnPCRAICRAKelasKewaspadaan,btnPCRAICRAMatriksKelasKewaspadaan,btnPCRAICRAPengkajianRisikoInfeksi,
+            btnLaporanMESO,btnPCRAICRAKelasKewaspadaan,btnPCRAICRAMatriksKelasKewaspadaan,btnPCRAICRAPengkajianRisikoInfeksi,btnPCRAICRAItemMonitoring,btnPCRAICRAMonitoring,btnPCRAICRAItemEvaluasi,btnPCRAICRAEvaluasiAkhir,btnPCRAICRAItemMonitoringKonstruksi,btnPCRAICRAMonitoringKonstruksi,btnPCRAICRAItemEvaluasiKonstruksi,btnPCRAICRAEvaluasiKonstruksi,btnPCRAICRARekapStatusProyek,
             btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat,btnTarikBerkasBPJS,btnKelengkapanRME;
     
     public void isWall(){
@@ -32817,6 +32936,51 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             
             if(akses.getpcra_icra_pengkajian_risiko_infeksi()==true){
                 Panelmenu.add(btnPCRAICRAPengkajianRisikoInfeksi);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_item_monitoring_infeksi()==true){
+                Panelmenu.add(btnPCRAICRAItemMonitoring);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_monitoring_infeksi()==true){
+                Panelmenu.add(btnPCRAICRAMonitoring);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_item_evaluasi()==true){
+                Panelmenu.add(btnPCRAICRAItemEvaluasi);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_evaluasi_akhir()==true){
+                Panelmenu.add(btnPCRAICRAEvaluasiAkhir);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_item_monitoring_konstruksi()==true){
+                Panelmenu.add(btnPCRAICRAItemMonitoringKonstruksi);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_monitoring_konstruksi()==true){
+                Panelmenu.add(btnPCRAICRAMonitoringKonstruksi);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_item_evaluasi_konstruksi()==true){
+                Panelmenu.add(btnPCRAICRAItemEvaluasiKonstruksi);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_evaluasi_konstruksi()==true){
+                Panelmenu.add(btnPCRAICRAEvaluasiKonstruksi);
+                jmlmenu++;
+            }
+
+            if(akses.getpcra_icra_rekap_status_proyek()==true){
+                Panelmenu.add(btnPCRAICRARekapStatusProyek);
                 jmlmenu++;
             }
         }else if(cmbMenu.getSelectedIndex()==18){  
@@ -39035,6 +39199,51 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         
         if(akses.getpcra_icra_pengkajian_risiko_infeksi()==true){
             Panelmenu.add(btnPCRAICRAPengkajianRisikoInfeksi);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_item_monitoring_infeksi()==true){
+            Panelmenu.add(btnPCRAICRAItemMonitoring);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_monitoring_infeksi()==true){
+            Panelmenu.add(btnPCRAICRAMonitoring);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_item_evaluasi()==true){
+            Panelmenu.add(btnPCRAICRAItemEvaluasi);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_evaluasi_akhir()==true){
+            Panelmenu.add(btnPCRAICRAEvaluasiAkhir);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_item_monitoring_konstruksi()==true){
+            Panelmenu.add(btnPCRAICRAItemMonitoringKonstruksi);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_monitoring_konstruksi()==true){
+            Panelmenu.add(btnPCRAICRAMonitoringKonstruksi);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_item_evaluasi_konstruksi()==true){
+            Panelmenu.add(btnPCRAICRAItemEvaluasiKonstruksi);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_evaluasi_konstruksi()==true){
+            Panelmenu.add(btnPCRAICRAEvaluasiKonstruksi);
+            jmlmenu++;
+        }
+
+        if(akses.getpcra_icra_rekap_status_proyek()==true){
+            Panelmenu.add(btnPCRAICRARekapStatusProyek);
             jmlmenu++;
         }
 
@@ -47601,6 +47810,69 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 jmlmenu++;
             }
         }
+
+        if(akses.getpcra_icra_item_monitoring_infeksi()==true){
+            if(btnPCRAICRAItemMonitoring.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAItemMonitoring);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_monitoring_infeksi()==true){
+            if(btnPCRAICRAMonitoring.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAMonitoring);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_item_evaluasi()==true){
+            if(btnPCRAICRAItemEvaluasi.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAItemEvaluasi);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_evaluasi_akhir()==true){
+            if(btnPCRAICRAEvaluasiAkhir.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAEvaluasiAkhir);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_item_monitoring_konstruksi()==true){
+            if(btnPCRAICRAItemMonitoringKonstruksi.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAItemMonitoringKonstruksi);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_monitoring_konstruksi()==true){
+            if(btnPCRAICRAMonitoringKonstruksi.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAMonitoringKonstruksi);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_item_evaluasi_konstruksi()==true){
+            if(btnPCRAICRAItemEvaluasiKonstruksi.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAItemEvaluasiKonstruksi);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_evaluasi_konstruksi()==true){
+            if(btnPCRAICRAEvaluasiKonstruksi.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRAEvaluasiKonstruksi);
+                jmlmenu++;
+            }
+        }
+
+        if(akses.getpcra_icra_rekap_status_proyek()==true){
+            if(btnPCRAICRARekapStatusProyek.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnPCRAICRARekapStatusProyek);
+                jmlmenu++;
+            }
+        }
         
         if(btnPenelitianPerpustakaan.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
             Panelmenu.add(btnPenelitianPerpustakaan);
@@ -54221,7 +54493,23 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         btnPCRAICRAPengkajianRisikoInfeksi.setName("btnPCRAICRAPengkajianRisikoInfeksi"); 
         btnPCRAICRAPengkajianRisikoInfeksi.setPreferredSize(new java.awt.Dimension(200, 90));
         btnPCRAICRAPengkajianRisikoInfeksi.addActionListener(this::btnPCRAICRAPengkajianRisikoInfeksiActionPerformed);
-        
+
+        btnPCRAICRAItemMonitoring = new widget.ButtonBig();
+        btnPCRAICRAItemMonitoring.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/item_monitoring_icra.png")));
+        btnPCRAICRAItemMonitoring.setText("Item Monitoring ICRA");
+        btnPCRAICRAItemMonitoring.setIconTextGap(0);
+        btnPCRAICRAItemMonitoring.setName("btnPCRAICRAItemMonitoring"); 
+        btnPCRAICRAItemMonitoring.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAItemMonitoring.addActionListener(this::btnPCRAICRAItemMonitoringActionPerformed);
+
+        btnPCRAICRAMonitoring = new widget.ButtonBig();
+        btnPCRAICRAMonitoring.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/85379_monitoring_icon.png")));
+        btnPCRAICRAMonitoring.setText("Monitoring Pengendalian Infeksi/ICRA");
+        btnPCRAICRAMonitoring.setIconTextGap(0);
+        btnPCRAICRAMonitoring.setName("btnPCRAICRAMonitoring"); 
+        btnPCRAICRAMonitoring.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAMonitoring.addActionListener(this::btnPCRAICRAMonitoringActionPerformed);
+
         btnKirimQRTelaahFarmasiSatuSehat = new widget.ButtonBig();
         btnKirimQRTelaahFarmasiSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/satusehat.png")));
         btnKirimQRTelaahFarmasiSatuSehat.setText("Kirim Q.R. Telaah Farmasi Satu Sehat");
@@ -54541,5 +54829,61 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         btnPCRAICRAMatriksKelasKewaspadaan.setName("btnPCRAICRAMatriksKelasKewaspadaan"); 
         btnPCRAICRAMatriksKelasKewaspadaan.setPreferredSize(new java.awt.Dimension(200, 90));
         btnPCRAICRAMatriksKelasKewaspadaan.addActionListener(this::btnPCRAICRAMatriksKelasKewaspadaanActionPerformed);
+        
+        btnPCRAICRAItemEvaluasi = new widget.ButtonBig();
+        btnPCRAICRAItemEvaluasi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/item_evaluasi_icra.png")));
+        btnPCRAICRAItemEvaluasi.setText("Item Evaluasi Akhir ICRA");
+        btnPCRAICRAItemEvaluasi.setIconTextGap(0);
+        btnPCRAICRAItemEvaluasi.setName("btnPCRAICRAItemEvaluasi"); 
+        btnPCRAICRAItemEvaluasi.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAItemEvaluasi.addActionListener(this::btnPCRAICRAItemEvaluasiActionPerformed);
+
+        btnPCRAICRAEvaluasiAkhir = new widget.ButtonBig();
+        btnPCRAICRAEvaluasiAkhir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/evaluasi_akhir_icra.png")));
+        btnPCRAICRAEvaluasiAkhir.setText("Evaluasi Akhir Pengendalian Infeksi/ICRA");
+        btnPCRAICRAEvaluasiAkhir.setIconTextGap(0);
+        btnPCRAICRAEvaluasiAkhir.setName("btnPCRAICRAEvaluasiAkhir"); 
+        btnPCRAICRAEvaluasiAkhir.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAEvaluasiAkhir.addActionListener(this::btnPCRAICRAEvaluasiAkhirActionPerformed);
+
+        btnPCRAICRAItemMonitoringKonstruksi = new widget.ButtonBig();
+        btnPCRAICRAItemMonitoringKonstruksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/item_monitoring_konstruksi.png")));
+        btnPCRAICRAItemMonitoringKonstruksi.setText("Item Monitoring PCRA");
+        btnPCRAICRAItemMonitoringKonstruksi.setIconTextGap(0);
+        btnPCRAICRAItemMonitoringKonstruksi.setName("btnPCRAICRAItemMonitoringKonstruksi");
+        btnPCRAICRAItemMonitoringKonstruksi.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAItemMonitoringKonstruksi.addActionListener(this::btnPCRAICRAItemMonitoringKonstruksiActionPerformed);
+
+        btnPCRAICRAMonitoringKonstruksi = new widget.ButtonBig();
+        btnPCRAICRAMonitoringKonstruksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/monitoring_konstruksi.png")));
+        btnPCRAICRAMonitoringKonstruksi.setText("Monitoring Risiko Pra Konstruksi/PCRA");
+        btnPCRAICRAMonitoringKonstruksi.setIconTextGap(0);
+        btnPCRAICRAMonitoringKonstruksi.setName("btnPCRAICRAMonitoringKonstruksi");
+        btnPCRAICRAMonitoringKonstruksi.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAMonitoringKonstruksi.addActionListener(this::btnPCRAICRAMonitoringKonstruksiActionPerformed);
+
+        btnPCRAICRAItemEvaluasiKonstruksi = new widget.ButtonBig();
+        btnPCRAICRAItemEvaluasiKonstruksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/item_evaluasi_konstruksi.png")));
+        btnPCRAICRAItemEvaluasiKonstruksi.setText("Item Evaluasi Akhir PCRA");
+        btnPCRAICRAItemEvaluasiKonstruksi.setIconTextGap(0);
+        btnPCRAICRAItemEvaluasiKonstruksi.setName("btnPCRAICRAItemEvaluasiKonstruksi");
+        btnPCRAICRAItemEvaluasiKonstruksi.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAItemEvaluasiKonstruksi.addActionListener(this::btnPCRAICRAItemEvaluasiKonstruksiActionPerformed);
+
+        btnPCRAICRARekapStatusProyek = new widget.ButtonBig();
+        btnPCRAICRARekapStatusProyek.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/rekap_status_proyek.png")));
+        btnPCRAICRARekapStatusProyek.setText("Rekap Status Proyek PCRA/ICRA");
+        btnPCRAICRARekapStatusProyek.setIconTextGap(0);
+        btnPCRAICRARekapStatusProyek.setName("btnPCRAICRARekapStatusProyek");
+        btnPCRAICRARekapStatusProyek.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRARekapStatusProyek.addActionListener(this::btnPCRAICRARekapStatusProyekActionPerformed);
+
+        btnPCRAICRAEvaluasiKonstruksi = new widget.ButtonBig();
+        btnPCRAICRAEvaluasiKonstruksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/evaluasi_konstruksi.png")));
+        btnPCRAICRAEvaluasiKonstruksi.setText("Evaluasi Akhir Risiko Pra Konstruksi/PCRA");
+        btnPCRAICRAEvaluasiKonstruksi.setIconTextGap(0);
+        btnPCRAICRAEvaluasiKonstruksi.setName("btnPCRAICRAEvaluasiKonstruksi");
+        btnPCRAICRAEvaluasiKonstruksi.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnPCRAICRAEvaluasiKonstruksi.addActionListener(this::btnPCRAICRAEvaluasiKonstruksiActionPerformed);
     }
 }
