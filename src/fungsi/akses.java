@@ -268,7 +268,9 @@ public final class akses {
             ringkasan_hutang_vendor_inventaris=false,ringkasan_beban_hutang_lain=false,set_resep_per_cara_bayar=false,skrining_tolac=false,admisi_skoring_tolac=false,
             monitoring_tolac=false,hasil_persalinan_tolac=false,laporan_reaksi_transfusi=false,penilaian_grace_scor=false,penilaian_bishop_scor=false,profil_ringkas_rawat_jalan=false,
             hasil_usg_testis=false,hasil_usg_kepala=false,hasil_usg_mammae=false,hasil_spirometri=false,surat_pernyataan_bersedia_dirujuk=false,surat_kesediaan_menunggu_igd=false,
-            penilaian_awal_medis_gigi_mulut=false,laporan_meso=false,pcra_icra_kelas_kewaspadaan=false,pcra_icra_matriks_kelas_kewaspadaan=false,pcra_icra_pengkajian_risiko_infeksi=false,odontogram=false;
+            penilaian_awal_medis_gigi_mulut=false,laporan_meso=false,pcra_icra_kelas_kewaspadaan=false,pcra_icra_matriks_kelas_kewaspadaan=false,pcra_icra_pengkajian_risiko_infeksi=false,
+            pcra_icra_item_monitoring_infeksi=false,pcra_icra_monitoring_infeksi=false,pcra_icra_item_evaluasi=false,pcra_icra_evaluasi_akhir=false,
+            pcra_icra_item_monitoring_konstruksi=false,pcra_icra_monitoring_konstruksi=false,pcra_icra_item_evaluasi_konstruksi=false,pcra_icra_evaluasi_konstruksi=false,pcra_icra_rekap_status_proyek=false,odontogram=false;
     
     public static void setData(String user, String pass) {
         try {        
@@ -1529,6 +1531,15 @@ public final class akses {
                         akses.pcra_icra_kelas_kewaspadaan=true;
                         akses.pcra_icra_matriks_kelas_kewaspadaan=true;
                         akses.pcra_icra_pengkajian_risiko_infeksi=true;
+                        akses.pcra_icra_item_monitoring_infeksi=true;
+                        akses.pcra_icra_monitoring_infeksi=true;
+                        akses.pcra_icra_item_evaluasi=true;
+                        akses.pcra_icra_evaluasi_akhir=true;
+                        akses.pcra_icra_item_monitoring_konstruksi=true;
+                        akses.pcra_icra_monitoring_konstruksi=true;
+                        akses.pcra_icra_item_evaluasi_konstruksi=true;
+                        akses.pcra_icra_evaluasi_konstruksi=true;
+                        akses.pcra_icra_rekap_status_proyek=true;
                     }else if(rs2.getRow()>=1){   
                         rs2.beforeFirst();
                         rs2.next();
@@ -2778,6 +2789,15 @@ public final class akses {
                         akses.pcra_icra_kelas_kewaspadaan=rs2.getBoolean("pcra_icra_kelas_kewaspadaan");
                         akses.pcra_icra_matriks_kelas_kewaspadaan=rs2.getBoolean("pcra_icra_matriks_kelas_kewaspadaan");
                         akses.pcra_icra_pengkajian_risiko_infeksi=rs2.getBoolean("pcra_icra_pengkajian_risiko_infeksi");
+                        akses.pcra_icra_item_monitoring_infeksi=rs2.getBoolean("pcra_icra_item_monitoring_infeksi");
+                        akses.pcra_icra_monitoring_infeksi=rs2.getBoolean("pcra_icra_monitoring_infeksi");
+                        akses.pcra_icra_item_evaluasi=rs2.getBoolean("pcra_icra_item_evaluasi");
+                        akses.pcra_icra_evaluasi_akhir=rs2.getBoolean("pcra_icra_evaluasi_akhir");
+                        akses.pcra_icra_item_monitoring_konstruksi=rs2.getBoolean("pcra_icra_item_monitoring_konstruksi");
+                        akses.pcra_icra_monitoring_konstruksi=rs2.getBoolean("pcra_icra_monitoring_konstruksi");
+                        akses.pcra_icra_item_evaluasi_konstruksi=rs2.getBoolean("pcra_icra_item_evaluasi_konstruksi");
+                        akses.pcra_icra_evaluasi_konstruksi=rs2.getBoolean("pcra_icra_evaluasi_konstruksi");
+                        akses.pcra_icra_rekap_status_proyek=rs2.getBoolean("pcra_icra_rekap_status_proyek");
                     }else if((rs.getRow()==0)&&(rs2.getRow()==0)){
                         setLogOut();
                     }
@@ -4044,6 +4064,15 @@ public final class akses {
         akses.pcra_icra_kelas_kewaspadaan=false;
         akses.pcra_icra_matriks_kelas_kewaspadaan=false;
         akses.pcra_icra_pengkajian_risiko_infeksi=false;
+        akses.pcra_icra_item_monitoring_infeksi=false;
+        akses.pcra_icra_monitoring_infeksi=false;
+        akses.pcra_icra_item_evaluasi=false;
+        akses.pcra_icra_evaluasi_akhir=false;
+        akses.pcra_icra_item_monitoring_konstruksi=false;
+        akses.pcra_icra_monitoring_konstruksi=false;
+        akses.pcra_icra_item_evaluasi_konstruksi=false;
+        akses.pcra_icra_evaluasi_konstruksi=false;
+        akses.pcra_icra_rekap_status_proyek=false;
     }
     
     public static int getjml1() {return akses.jml1;}    
@@ -5327,4 +5356,14 @@ public final class akses {
     public static boolean getpcra_icra_kelas_kewaspadaan(){return akses.pcra_icra_kelas_kewaspadaan;}
     public static boolean getpcra_icra_matriks_kelas_kewaspadaan(){return akses.pcra_icra_matriks_kelas_kewaspadaan;}
     public static boolean getpcra_icra_pengkajian_risiko_infeksi(){return akses.pcra_icra_pengkajian_risiko_infeksi;}
+    public static boolean getpcra_icra_item_monitoring_infeksi(){return akses.pcra_icra_item_monitoring_infeksi;}
+    public static boolean getpcra_icra_monitoring_infeksi(){return akses.pcra_icra_monitoring_infeksi;}
+    public static boolean getpcra_icra_item_evaluasi(){return akses.pcra_icra_item_evaluasi;}
+    public static boolean getpcra_icra_evaluasi_akhir(){return akses.pcra_icra_evaluasi_akhir;}
+    public static boolean getpcra_icra_item_monitoring_konstruksi(){return akses.pcra_icra_item_monitoring_konstruksi;}
+    public static boolean getpcra_icra_monitoring_konstruksi(){return akses.pcra_icra_monitoring_konstruksi;}
+    public static boolean getpcra_icra_item_evaluasi_konstruksi(){return akses.pcra_icra_item_evaluasi_konstruksi;}
+    public static boolean getpcra_icra_evaluasi_konstruksi(){return akses.pcra_icra_evaluasi_konstruksi;}
+
+    public static boolean getpcra_icra_rekap_status_proyek(){return akses.pcra_icra_rekap_status_proyek;}
 }   
