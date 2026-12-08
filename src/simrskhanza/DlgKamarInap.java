@@ -263,7 +263,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
     private int i,row=0;
     private boolean ceksukses=false;
     private double hargakamar=0;
-    private String gabungkan="",norawatgabung="",kamaryangdigabung="",dokterranap="",bangsal="",namakamar="",umur="0",sttsumur="Th",order="order by bangsal.nm_bangsal,kamar_inap.tgl_masuk,kamar_inap.jam_masuk";
+    private String gabungkan="",norawatgabung="",kamaryangdigabung="",dokterranap="",bangsal="",namakamar="",umur="0",sttsumur="Th",order="order by kamar_inap.no_rawat asc,kamar_inap.tgl_masuk,kamar_inap.jam_masuk"; // RSPK: urutan bawaan daftar = No.Rawat
 
     /** Creates new form DlgKamarInap
      * @param parent
@@ -5403,6 +5403,20 @@ public class DlgKamarInap extends javax.swing.JDialog {
         cmbStatusBayar.setPreferredSize(new java.awt.Dimension(120, 23));
         panelGlass9.add(cmbStatusBayar);
 
+        // RSPK: filter kelas kamar
+        LblKelas.setText("Kelas :");
+        LblKelas.setName("LblKelas"); // NOI18N
+        LblKelas.setPreferredSize(new java.awt.Dimension(55, 23));
+        panelGlass9.add(LblKelas);
+
+        cmbKelas.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Kelas 1", "Kelas 2", "Kelas 3", "Kelas Utama", "Kelas VIP", "Kelas VVIP" }));
+        cmbKelas.setName("cmbKelas"); // NOI18N
+        cmbKelas.setPreferredSize(new java.awt.Dimension(120, 23));
+        cmbKelas.addItemListener(evt -> {
+            if(evt.getStateChange()==java.awt.event.ItemEvent.SELECTED&&!aturKelas&&isShowing()) tampil();
+        });
+        panelGlass9.add(cmbKelas);
+
         internalFrame1.add(panelGlass9, java.awt.BorderLayout.PAGE_START);
 
         getContentPane().add(internalFrame1, java.awt.BorderLayout.CENTER);
@@ -6000,6 +6014,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
                                 }
                             }
 
+                            kmr=kmr+filterKelas(); // RSPK: filter kelas kamar
                             key=kmr+" "+terbitsep;
                             if(!TCari.getText().equals("")){
                                 key= kmr+"and (kamar_inap.no_rawat like '%"+TCari.getText().trim()+"%' or reg_periksa.no_rkm_medis like '%"+TCari.getText().trim()+"%' or pasien.nm_pasien like '%"+TCari.getText().trim()+"%' or "+
@@ -6125,7 +6140,12 @@ public class DlgKamarInap extends javax.swing.JDialog {
         }
         
         cmbStatusBayar.setSelectedItem("Semua");
-        order="order by bangsal.nm_bangsal,kamar_inap.tgl_masuk,kamar_inap.jam_masuk";
+        if(!cmbKelas.getSelectedItem().equals("Semua")){
+            aturKelas=true; // BtnAll menampilkan sendiri, item listener tidak perlu memuat ulang
+            cmbKelas.setSelectedItem("Semua");
+            aturKelas=false;
+        }
+        order="order by kamar_inap.no_rawat asc,kamar_inap.tgl_masuk,kamar_inap.jam_masuk"; // RSPK: urutan bawaan daftar = No.Rawat
         terbitsep="";
         namadokter="";
         if((!akses.getkode().equals("Admin Utama"))){
@@ -20485,6 +20505,9 @@ public class DlgKamarInap extends javax.swing.JDialog {
     private widget.ComboBox cmbMntpindah;
     private widget.ComboBox cmbStatus;
     private widget.ComboBox cmbStatusBayar;
+    private final widget.Label LblKelas = new widget.Label(); // RSPK: filter kelas kamar
+    private final widget.ComboBox cmbKelas = new widget.ComboBox();
+    private boolean aturKelas=false;
     private widget.TextBox diagnosaakhir;
     private widget.TextBox diagnosaawal;
     private widget.InternalFrame internalFrame1;
@@ -20582,6 +20605,12 @@ public class DlgKamarInap extends javax.swing.JDialog {
                                   MnHasilPemeriksaanUSGTestis,MnHasilPemeriksaanUSGKepala,MnHasilPemeriksaanUSGMammae,MnHasilPemeriksaanSpirometri,MnLaporanMESO;
     private widget.Menu MnHasilUSG,MnHasilEndoskopi,MnCatatanObservasi,MnEdukasi,MnSuratPersetujuan,MnHasilPemeriksaanAlat;
     
+    /** RSPK: syarat kelas kamar untuk query daftar/cetak, kosong bila "Semua". */
+    private String filterKelas(){
+        Object k=cmbKelas.getSelectedItem();
+        return (k==null||k.toString().equals("Semua"))?"":" and kamar.kelas='"+k.toString()+"' ";
+    }
+
     private void tampil() {
         if(ceksukses==false){
             ceksukses=true;
@@ -20602,7 +20631,8 @@ public class DlgKamarInap extends javax.swing.JDialog {
                 }
             }
 
-            key=kmr+" "+terbitsep;
+            kmr=kmr+filterKelas(); // RSPK: filter kelas kamar
+                            key=kmr+" "+terbitsep;
             if(!TCari.getText().equals("")){
                 key= kmr+"and (kamar_inap.no_rawat like '%"+TCari.getText().trim()+"%' or reg_periksa.no_rkm_medis like '%"+TCari.getText().trim()+"%' or pasien.nm_pasien like '%"+TCari.getText().trim()+"%' or "+
                    "concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) like '%"+TCari.getText().trim()+"%' or kamar_inap.kd_kamar like '%"+TCari.getText().trim()+"%' or "+

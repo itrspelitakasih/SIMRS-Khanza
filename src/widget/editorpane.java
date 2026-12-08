@@ -26,6 +26,60 @@ public class editorpane extends JEditorPane {
         super.setBorder(FontUI.ubahBorder(b));
     }
 
+    /*
+     * RSPK: isi HTML (riwayat, MCU, surat, dst.) memakai font yang ditulis di HTML/CSS bawaan Khanza (mis.
+     * "font: 8.5px Arial", face='Arial'). Font itu diganti ke font UI (widget.FontUI) saat ditampilkan:
+     * HTMLEditorKit biasa ditukar dengan KitFontUI yang dokumennya memakai GayaFontUI. Teks/HTML yang
+     * diambil lewat getText() (untuk cetak/ekspor) tidak berubah, hanya tampilan di layar.
+     * Font yang bukan daftar FontUI (mis. Consolas/monospace, Serif) tidak disentuh.
+     */
+    @Override
+    public void setEditorKit(javax.swing.text.EditorKit kit) {
+        if (kit != null && kit.getClass() == javax.swing.text.html.HTMLEditorKit.class) {
+            kit = new KitFontUI();
+        }
+        super.setEditorKit(kit);
+    }
+
+    @Override
+    public void setDocument(javax.swing.text.Document doc) {
+        // Pola Khanza: doc = kit.createDefaultDocument() dari HTMLEditorKit biasa lalu setDocument(doc):
+        // dokumen HTML kosong itu ditukar dengan dokumen KitFontUI (tidak ada yang menulis langsung ke doc lama).
+        if (doc instanceof javax.swing.text.html.HTMLDocument
+                && !(((javax.swing.text.html.HTMLDocument) doc).getStyleSheet() instanceof GayaFontUI)
+                && doc.getLength() == 0
+                && getEditorKit() instanceof KitFontUI) {
+            doc = getEditorKit().createDefaultDocument();
+        }
+        super.setDocument(doc);
+    }
+
+    /** StyleSheet dokumen: font hasil CSS dilewatkan ke FontUI (Arial, Verdana, SansSerif, ... -> Tahoma). */
+    static final class GayaFontUI extends javax.swing.text.html.StyleSheet {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Font getFont(javax.swing.text.AttributeSet a) {
+            return FontUI.ubah(super.getFont(a));
+        }
+    }
+
+    /** HTMLEditorKit yang membuat dokumen dengan GayaFontUI (sama dengan HTMLEditorKit.createDefaultDocument). */
+    static final class KitFontUI extends javax.swing.text.html.HTMLEditorKit {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public javax.swing.text.Document createDefaultDocument() {
+            GayaFontUI ss = new GayaFontUI();
+            ss.addStyleSheet(getStyleSheet());
+            javax.swing.text.html.HTMLDocument doc = new javax.swing.text.html.HTMLDocument(ss);
+            doc.setParser(getParser());
+            doc.setAsynchronousLoadPriority(4);
+            doc.setTokenThreshold(100);
+            return doc;
+        }
+    }
+
     private static final long serialVersionUID = 2L;
 
     static final Color AKSEN   = new Color(30, 120, 210);

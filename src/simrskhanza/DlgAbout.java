@@ -192,7 +192,7 @@ public class DlgAbout extends javax.swing.JDialog {
         jLabel17.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel17.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel17.setForeground(new java.awt.Color(50, 50, 50));
-        jLabel17.setText("Update 2026-12-08");
+        jLabel17.setText("Update 2026-12-09");
         jLabel17.setName("jLabel17"); // NOI18N
         panelGlass1.add(jLabel17);
         jLabel17.setBounds(107, 8, 120, 14);

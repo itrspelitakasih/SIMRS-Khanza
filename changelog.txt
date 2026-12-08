@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.16 (08-12-2026)
+Versi 202612.16 (09-12-2026)
 ----------------------------------------
 Perbaikan Tampilan:
 - Huruf aplikasi diseragamkan memakai Tahoma di semua form. Klien
@@ -12,6 +12,8 @@ Perbaikan Tampilan:
   (mis. tombol Simpan, Baru, Hapus di bagian bawah form).
 - Menu yang tulisannya panjang kini otomatis melebar.
 - Komponen form lama diseragamkan memakai gaya tampilan SIMRS.
+- Isi tampilan riwayat/hasil (Riwayat Perawatan, MCU, hasil USG,
+  surat, dll.) kini juga memakai huruf Tahoma.
 
 Fitur Baru:
 - Panel Kelengkapan Berkas RME (Registrasi, Rawat Jalan, Rawat Inap,
@@ -21,6 +23,13 @@ Fitur Baru:
 - Ekspor Rincian billing ranap (sheet Per Kelompok): materai
   dikeluarkan dari Obat/Alkes dan ditampilkan di bawah Administrasi,
   tidak ikut kena diskon obat.
+- Cetak nota/kwitansi Billing Ralan, Ranap dan Parsial kini jauh
+  lebih cepat (tidak lagi menunggu lama sebelum pilihan nota muncul).
+- Nota & kwitansi rawat jalan kini memakai QR verifikasi seperti
+  nota rawat inap: bila di-scan tampil nomor nota, pasien dan nama
+  petugas.
+- Daftar Pasien Rawat Inap: urutan bawaan berdasarkan No.Rawat dan
+  ada filter Kelas kamar di samping Stts.Bayar.
 
 Versi 202612.15 (06-12-2026)
 ----------------------------------------
