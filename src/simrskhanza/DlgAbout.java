@@ -36,43 +36,43 @@ public class DlgAbout extends javax.swing.JDialog {
     private void initComponents() {
 
         internalFrame1 = new widget.InternalFrame();
-        jLabel6 = new javax.swing.JLabel();
+        jLabel6 = new widget.Label();
         panelGlass1 = new usu.widget.glass.PanelGlass();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
-        jLabel17 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jLabel18 = new javax.swing.JLabel();
-        jLabel29 = new javax.swing.JLabel();
-        jLabel30 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
+        jLabel4 = new widget.Label();
+        jLabel7 = new widget.Label();
+        jLabel8 = new widget.Label();
+        jLabel9 = new widget.Label();
+        jLabel10 = new widget.Label();
+        jLabel11 = new widget.Label();
+        jLabel12 = new widget.Label();
+        jLabel13 = new widget.Label();
+        jLabel14 = new widget.Label();
+        jLabel15 = new widget.Label();
+        jLabel17 = new widget.Label();
+        jLabel5 = new widget.Label();
+        jLabel18 = new widget.Label();
+        jLabel29 = new widget.Label();
+        jLabel30 = new widget.Label();
+        jLabel16 = new widget.Label();
         panelGlass4 = new usu.widget.glass.PanelGlass();
-        jLabel19 = new javax.swing.JLabel();
-        jLabel24 = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
-        jLabel21 = new javax.swing.JLabel();
-        jLabel22 = new javax.swing.JLabel();
-        jLabel23 = new javax.swing.JLabel();
-        jLabel25 = new javax.swing.JLabel();
-        jLabel26 = new javax.swing.JLabel();
+        jLabel19 = new widget.Label();
+        jLabel24 = new widget.Label();
+        jLabel20 = new widget.Label();
+        jLabel21 = new widget.Label();
+        jLabel22 = new widget.Label();
+        jLabel23 = new widget.Label();
+        jLabel25 = new widget.Label();
+        jLabel26 = new widget.Label();
         panelGlass5 = new usu.widget.glass.PanelGlass();
         BtnKeluar = new widget.Button();
-        jLabel27 = new javax.swing.JLabel();
-        jLabel28 = new javax.swing.JLabel();
-        jLabel31 = new javax.swing.JLabel();
-        jLabel32 = new javax.swing.JLabel();
-        jLabel33 = new javax.swing.JLabel();
-        jLabel34 = new javax.swing.JLabel();
-        jLabel35 = new javax.swing.JLabel();
-        jLabel36 = new javax.swing.JLabel();
+        jLabel27 = new widget.Label();
+        jLabel28 = new widget.Label();
+        jLabel31 = new widget.Label();
+        jLabel32 = new widget.Label();
+        jLabel33 = new widget.Label();
+        jLabel34 = new widget.Label();
+        jLabel35 = new widget.Label();
+        jLabel36 = new widget.Label();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("::[ About Program ]::");
@@ -83,6 +83,8 @@ public class DlgAbout extends javax.swing.JDialog {
         internalFrame1.setName("internalFrame1"); // NOI18N
         internalFrame1.setLayout(null);
 
+        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel6.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel6.setFont(new java.awt.Font("Tahoma", 2, 11)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(50, 50, 50));
         jLabel6.setText(".: Aplikasi ");
@@ -96,6 +98,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.setRound(false);
         panelGlass1.setLayout(null);
 
+        jLabel4.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel4.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(50, 50, 50));
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -104,6 +107,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel4);
         jLabel4.setBounds(0, 22, 104, 14);
 
+        jLabel7.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel7.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(50, 50, 50));
         jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -112,6 +116,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel7);
         jLabel7.setBounds(0, 8, 104, 14);
 
+        jLabel8.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel8.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(50, 50, 50));
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -120,6 +125,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel8);
         jLabel8.setBounds(0, 36, 104, 14);
 
+        jLabel9.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel9.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel9.setForeground(new java.awt.Color(50, 50, 50));
         jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -128,6 +134,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel9);
         jLabel9.setBounds(0, 50, 104, 14);
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -136,6 +143,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel10);
         jLabel10.setBounds(0, 64, 104, 14);
 
+        jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel11.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(50, 50, 50));
         jLabel11.setText("Untuk mensetting aplikasi menjadi Client");
@@ -143,6 +152,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel11);
         jLabel11.setBounds(230, 8, 210, 14);
 
+        jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel12.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(50, 50, 50));
         jLabel12.setText("Server, ganti HOST Localhost dengan");
@@ -150,6 +161,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel12);
         jLabel12.setBounds(230, 22, 200, 14);
 
+        jLabel13.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel13.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel13.setForeground(new java.awt.Color(50, 50, 50));
         jLabel13.setText("alamat/IP Address dari server yang di");
@@ -157,6 +170,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel13);
         jLabel13.setBounds(230, 36, 200, 14);
 
+        jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel14.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel14.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel14.setForeground(new java.awt.Color(50, 50, 50));
         jLabel14.setText("gunakan. Jagan lupa untuk mengatur hak");
@@ -164,6 +179,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel14);
         jLabel14.setBounds(230, 50, 220, 14);
 
+        jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel15.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel15.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel15.setForeground(new java.awt.Color(50, 50, 50));
         jLabel15.setText("akses di MySQL server agar terkoneksi");
@@ -171,13 +188,17 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel15);
         jLabel15.setBounds(230, 64, 210, 14);
 
+        jLabel17.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel17.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel17.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel17.setForeground(new java.awt.Color(50, 50, 50));
-        jLabel17.setText("Update 2026-12-06");
+        jLabel17.setText("Update 2026-12-08");
         jLabel17.setName("jLabel17"); // NOI18N
         panelGlass1.add(jLabel17);
         jLabel17.setBounds(107, 8, 120, 14);
 
+        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel5.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel5.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(50, 50, 50));
         jLabel5.setText("MySQL Server");
@@ -185,6 +206,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel5);
         jLabel5.setBounds(107, 22, 120, 14);
 
+        jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel18.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel18.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel18.setForeground(new java.awt.Color(50, 50, 50));
         jLabel18.setText("sik");
@@ -192,6 +215,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel18);
         jLabel18.setBounds(107, 36, 120, 14);
 
+        jLabel29.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel29.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel29.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel29.setForeground(new java.awt.Color(50, 50, 50));
         jLabel29.setText("database.xml");
@@ -199,6 +224,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass1.add(jLabel29);
         jLabel29.setBounds(107, 50, 120, 14);
 
+        jLabel30.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel30.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel30.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel30.setForeground(new java.awt.Color(50, 50, 50));
         jLabel30.setText("3306");
@@ -209,6 +236,8 @@ public class DlgAbout extends javax.swing.JDialog {
         internalFrame1.add(panelGlass1);
         panelGlass1.setBounds(7, 38, 454, 90);
 
+        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel16.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel16.setFont(new java.awt.Font("Tahoma", 2, 11)); // NOI18N
         jLabel16.setForeground(new java.awt.Color(50, 50, 50));
         jLabel16.setText(".: Developer");
@@ -222,6 +251,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.setRound(false);
         panelGlass4.setLayout(null);
 
+        jLabel19.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel19.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel19.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel19.setForeground(new java.awt.Color(50, 50, 50));
         jLabel19.setText("RS Permata Medika Kebumen, RS Handayani Lampung Utara, ");
@@ -229,6 +260,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel19);
         jLabel19.setBounds(126, 160, 320, 14);
 
+        jLabel24.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel24.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel24.setForeground(new java.awt.Color(50, 50, 50));
         jLabel24.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -237,6 +269,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel24);
         jLabel24.setBounds(0, 30, 55, 14);
 
+        jLabel20.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel20.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel20.setForeground(new java.awt.Color(50, 50, 50));
         jLabel20.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -245,6 +278,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel20);
         jLabel20.setBounds(0, 10, 55, 14);
 
+        jLabel21.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel21.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel21.setForeground(new java.awt.Color(50, 50, 50));
         jLabel21.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -253,6 +287,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel21);
         jLabel21.setBounds(0, 50, 55, 14);
 
+        jLabel22.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel22.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(50, 50, 50));
         jLabel22.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -261,6 +296,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel22);
         jLabel22.setBounds(0, 70, 55, 14);
 
+        jLabel23.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel23.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel23.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel23.setForeground(new java.awt.Color(50, 50, 50));
         jLabel23.setText("Kontributor & Donatur : RS Jeumpa Pontianak Kalimantan Barat, RS Sadewa Yogyakarta,");
@@ -268,6 +305,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel23);
         jLabel23.setBounds(10, 100, 440, 14);
 
+        jLabel25.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel25.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel25.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel25.setForeground(new java.awt.Color(50, 50, 50));
         jLabel25.setText("RS Permata Hati Bungo, RS Pelita Insani Martapura,");
@@ -275,6 +314,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel25);
         jLabel25.setBounds(126, 120, 320, 14);
 
+        jLabel26.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel26.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel26.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel26.setForeground(new java.awt.Color(50, 50, 50));
         jLabel26.setText("RS Assyifa Manna, RS Arvita Bunda Sleman Yogyakarta,");
@@ -310,6 +351,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(BtnKeluar);
         BtnKeluar.setBounds(340, 310, 100, 30);
 
+        jLabel27.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel27.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel27.setForeground(new java.awt.Color(50, 50, 50));
         jLabel27.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -318,6 +360,7 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel27);
         jLabel27.setBounds(16, 240, 420, 14);
 
+        jLabel28.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel28.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel28.setForeground(new java.awt.Color(50, 50, 50));
         jLabel28.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -326,6 +369,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel28);
         jLabel28.setBounds(16, 260, 420, 14);
 
+        jLabel31.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel31.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel31.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel31.setForeground(new java.awt.Color(50, 50, 50));
         jLabel31.setText("08562675039     Pengembang : Windiarto Nugroho, Dewi Ekawati, YASKI dll");
@@ -333,6 +378,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel31);
         jLabel31.setBounds(58, 10, 420, 14);
 
+        jLabel32.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel32.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel32.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel32.setForeground(new java.awt.Color(50, 50, 50));
         jLabel32.setText("elkhanza.wordpress.com, simrskhanza.weebly.com, yaski.or.id");
@@ -340,6 +387,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel32);
         jLabel32.setBounds(58, 30, 430, 14);
 
+        jLabel33.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel33.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel33.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel33.setForeground(new java.awt.Color(50, 50, 50));
         jLabel33.setText("khanza_media@yahoo.com, khanzasoftmedia@gmail.com");
@@ -347,6 +396,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel33);
         jLabel33.setBounds(58, 50, 420, 14);
 
+        jLabel34.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel34.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel34.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel34.setForeground(new java.awt.Color(50, 50, 50));
         jLabel34.setText("github.com/mas-elkhanza     Instagram : simrskhanza");
@@ -354,6 +405,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel34);
         jLabel34.setBounds(58, 70, 420, 14);
 
+        jLabel35.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel35.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel35.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel35.setForeground(new java.awt.Color(50, 50, 50));
         jLabel35.setText("RS Haji Kamino Way Kanan, RS PKU Jatinom Klaten, RS Khalisah,");
@@ -361,6 +414,8 @@ public class DlgAbout extends javax.swing.JDialog {
         panelGlass4.add(jLabel35);
         jLabel35.setBounds(126, 180, 320, 14);
 
+        jLabel36.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel36.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel36.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel36.setForeground(new java.awt.Color(50, 50, 50));
         jLabel36.setText("RS Alam Medica Bumiayu, dll");
@@ -403,39 +458,39 @@ public class DlgAbout extends javax.swing.JDialog {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private widget.Button BtnKeluar;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel19;
-    private javax.swing.JLabel jLabel20;
-    private javax.swing.JLabel jLabel21;
-    private javax.swing.JLabel jLabel22;
-    private javax.swing.JLabel jLabel23;
-    private javax.swing.JLabel jLabel24;
-    private javax.swing.JLabel jLabel25;
-    private javax.swing.JLabel jLabel26;
-    private javax.swing.JLabel jLabel27;
-    private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel29;
-    private javax.swing.JLabel jLabel30;
-    private javax.swing.JLabel jLabel31;
-    private javax.swing.JLabel jLabel32;
-    private javax.swing.JLabel jLabel33;
-    private javax.swing.JLabel jLabel34;
-    private javax.swing.JLabel jLabel35;
-    private javax.swing.JLabel jLabel36;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
+    private widget.Label jLabel10;
+    private widget.Label jLabel11;
+    private widget.Label jLabel12;
+    private widget.Label jLabel13;
+    private widget.Label jLabel14;
+    private widget.Label jLabel15;
+    private widget.Label jLabel16;
+    private widget.Label jLabel17;
+    private widget.Label jLabel18;
+    private widget.Label jLabel19;
+    private widget.Label jLabel20;
+    private widget.Label jLabel21;
+    private widget.Label jLabel22;
+    private widget.Label jLabel23;
+    private widget.Label jLabel24;
+    private widget.Label jLabel25;
+    private widget.Label jLabel26;
+    private widget.Label jLabel27;
+    private widget.Label jLabel28;
+    private widget.Label jLabel29;
+    private widget.Label jLabel30;
+    private widget.Label jLabel31;
+    private widget.Label jLabel32;
+    private widget.Label jLabel33;
+    private widget.Label jLabel34;
+    private widget.Label jLabel35;
+    private widget.Label jLabel36;
+    private widget.Label jLabel4;
+    private widget.Label jLabel5;
+    private widget.Label jLabel6;
+    private widget.Label jLabel7;
+    private widget.Label jLabel8;
+    private widget.Label jLabel9;
     private usu.widget.glass.PanelGlass panelGlass1;
     private usu.widget.glass.PanelGlass panelGlass4;
     private usu.widget.glass.PanelGlass panelGlass5;

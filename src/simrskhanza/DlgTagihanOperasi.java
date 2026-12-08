@@ -225,7 +225,7 @@ public class DlgTagihanOperasi extends javax.swing.JDialog {
         ppBersihkan = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         jPanel1 = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
+        jPanel3 = new widget.InternalFrame();
         panelisi5 = new widget.panelisi();
         label10 = new widget.Label();
         TCariPaket = new widget.TextBox();
@@ -234,7 +234,7 @@ public class DlgTagihanOperasi extends javax.swing.JDialog {
         BtnTambahOperasi = new widget.Button();
         Scroll1 = new widget.ScrollPane();
         tbtindakan = new widget.Table();
-        jPanel2 = new javax.swing.JPanel();
+        jPanel2 = new widget.InternalFrame();
         panelisi4 = new widget.panelisi();
         label9 = new widget.Label();
         TCari = new widget.TextBox();
@@ -3480,8 +3480,8 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
     private widget.Label jLabel8;
     private widget.Label jLabel9;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
+    private widget.InternalFrame jPanel2;
+    private widget.InternalFrame jPanel3;
     private widget.TextBox jenis;
     private widget.TextBox kdInstrumen;
     private widget.TextBox kdanestesi;

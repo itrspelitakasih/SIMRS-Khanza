@@ -15,6 +15,18 @@ import java.awt.Dimension;
  */
 public class Table extends JTable {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
+
     /*
      * Serial version UID
      */
@@ -32,11 +44,11 @@ public class Table extends JTable {
         setRowHeight(24);//tinggi tabel
         setSelectionBackground(new Color(255,255,255));
         setSelectionForeground(new Color(0,0,0));//warna saat dipilih
-        //getTableHeader().setFont(new java.awt.Font("Tahoma", 1, 11)); //font judul
+        //getTableHeader().setFont(FontUI.ubah(new java.awt.Font("Tahoma", 1, 11))); //font judul
         getTableHeader().setForeground(new Color(255, 255, 255));//warna judul
         getTableHeader().setBackground(new Color(50,50,50));//bg judul
         //getTableHeader().setBorder(javax.swing.BorderFactory.createLineBorder(new Color(255,250,250)));
-        getTableHeader().setFont(new java.awt.Font("Tahoma", 1, 11)); //font judul
+        getTableHeader().setFont(FontUI.ubah(new java.awt.Font("Tahoma", 1, 11))); //font judul
         
         // Tambahkan renderer untuk bold baris yang dipilih
         setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
@@ -56,7 +68,7 @@ public class Table extends JTable {
         JTableHeader header = getTableHeader();
         header.setForeground(Color.WHITE);
         header.setBackground(new Color(0,0,0)); // Hitam
-        header.setFont(new java.awt.Font("Tahoma", Font.BOLD, 11));
+        header.setFont(FontUI.ubah(new java.awt.Font("Tahoma", Font.BOLD, 11)));
         header.setBorder(BorderFactory.createLineBorder(new Color(0, 80, 40)));
         header.setPreferredSize(new Dimension(header.getPreferredSize().width, 35));
         setIntercellSpacing(new Dimension(1, 1));

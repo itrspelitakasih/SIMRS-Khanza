@@ -621,39 +621,39 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         jLabel21 = new widget.Label();
         DTPCari2 = new widget.Tanggal();
         BtnCari = new widget.Button();
-        jLabel16 = new javax.swing.JLabel();
-        LCountTotal = new javax.swing.JLabel();
+        jLabel16 = new widget.Label();
+        LCountTotal = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
         panelGlass9 = new widget.panelisi();
-        jLabel10 = new javax.swing.JLabel();
-        LCountPesanObat = new javax.swing.JLabel();
-        LCountBayarNonMedis = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
-        LCountBayarAset = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
-        LCountBayarDapur = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
-        LCountBayarJM = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
-        LCountPengeluaranHarian = new javax.swing.JLabel();
-        jLabel17 = new javax.swing.JLabel();
-        LCountBayarBebanHutang = new javax.swing.JLabel();
-        jLabel18 = new javax.swing.JLabel();
-        LCountPengadaanObat = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
-        LCountPengadaanNonMedis = new javax.swing.JLabel();
-        jLabel22 = new javax.swing.JLabel();
-        LCountPengadaanInventaris = new javax.swing.JLabel();
-        jLabel23 = new javax.swing.JLabel();
-        LCountPengadaanDapur = new javax.swing.JLabel();
-        jLabel24 = new javax.swing.JLabel();
-        LCountBayarPesanToko = new javax.swing.JLabel();
-        jLabel25 = new javax.swing.JLabel();
-        LCountPengadaanToko = new javax.swing.JLabel();
-        jLabel26 = new javax.swing.JLabel();
-        LCountPengembalianDeposit = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCountPesanObat = new widget.Label();
+        LCountBayarNonMedis = new widget.Label();
+        jLabel11 = new widget.Label();
+        jLabel12 = new widget.Label();
+        LCountBayarAset = new widget.Label();
+        jLabel13 = new widget.Label();
+        LCountBayarDapur = new widget.Label();
+        jLabel14 = new widget.Label();
+        LCountBayarJM = new widget.Label();
+        jLabel15 = new widget.Label();
+        LCountPengeluaranHarian = new widget.Label();
+        jLabel17 = new widget.Label();
+        LCountBayarBebanHutang = new widget.Label();
+        jLabel18 = new widget.Label();
+        LCountPengadaanObat = new widget.Label();
+        jLabel20 = new widget.Label();
+        LCountPengadaanNonMedis = new widget.Label();
+        jLabel22 = new widget.Label();
+        LCountPengadaanInventaris = new widget.Label();
+        jLabel23 = new widget.Label();
+        LCountPengadaanDapur = new widget.Label();
+        jLabel24 = new widget.Label();
+        LCountBayarPesanToko = new widget.Label();
+        jLabel25 = new widget.Label();
+        LCountPengadaanToko = new widget.Label();
+        jLabel26 = new widget.Label();
+        LCountPengembalianDeposit = new widget.Label();
         TabRawat = new widget.TabPane();
         Scroll = new widget.ScrollPane();
         tbBayarPesanObat = new widget.Table();
@@ -745,6 +745,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         });
         panelGlass8.add(BtnCari);
 
+        jLabel16.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel16.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel16.setForeground(new java.awt.Color(50, 50, 50));
         jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -753,6 +754,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         jLabel16.setPreferredSize(new java.awt.Dimension(110, 23));
         panelGlass8.add(jLabel16);
 
+        LCountTotal.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountTotal.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountTotal.setForeground(new java.awt.Color(50, 50, 50));
         LCountTotal.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -803,6 +805,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.setPreferredSize(new java.awt.Dimension(44, 134));
         panelGlass9.setLayout(null);
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -812,6 +815,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel10);
         jLabel10.setBounds(0, 10, 125, 23);
 
+        LCountPesanObat.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPesanObat.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPesanObat.setForeground(new java.awt.Color(50, 50, 50));
         LCountPesanObat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -821,6 +825,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPesanObat);
         LCountPesanObat.setBounds(129, 10, 110, 23);
 
+        LCountBayarNonMedis.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBayarNonMedis.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBayarNonMedis.setForeground(new java.awt.Color(50, 50, 50));
         LCountBayarNonMedis.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -830,6 +835,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountBayarNonMedis);
         LCountBayarNonMedis.setBounds(341, 10, 110, 23);
 
+        jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel11.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(50, 50, 50));
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -839,6 +845,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel11);
         jLabel11.setBounds(237, 10, 100, 23);
 
+        jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel12.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(50, 50, 50));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -848,6 +855,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel12);
         jLabel12.setBounds(455, 10, 115, 23);
 
+        LCountBayarAset.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBayarAset.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBayarAset.setForeground(new java.awt.Color(50, 50, 50));
         LCountBayarAset.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -857,6 +865,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountBayarAset);
         LCountBayarAset.setBounds(574, 10, 110, 23);
 
+        jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel13.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel13.setForeground(new java.awt.Color(50, 50, 50));
         jLabel13.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -866,6 +875,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel13);
         jLabel13.setBounds(0, 40, 125, 23);
 
+        LCountBayarDapur.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBayarDapur.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBayarDapur.setForeground(new java.awt.Color(50, 50, 50));
         LCountBayarDapur.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -875,6 +885,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountBayarDapur);
         LCountBayarDapur.setBounds(129, 40, 110, 23);
 
+        jLabel14.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel14.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel14.setForeground(new java.awt.Color(50, 50, 50));
         jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -884,6 +895,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel14);
         jLabel14.setBounds(237, 40, 100, 23);
 
+        LCountBayarJM.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBayarJM.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBayarJM.setForeground(new java.awt.Color(50, 50, 50));
         LCountBayarJM.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -893,6 +905,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountBayarJM);
         LCountBayarJM.setBounds(341, 40, 110, 23);
 
+        jLabel15.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel15.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel15.setForeground(new java.awt.Color(50, 50, 50));
         jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -902,6 +915,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel15);
         jLabel15.setBounds(455, 40, 115, 23);
 
+        LCountPengeluaranHarian.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengeluaranHarian.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengeluaranHarian.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengeluaranHarian.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -911,6 +925,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPengeluaranHarian);
         LCountPengeluaranHarian.setBounds(574, 40, 110, 23);
 
+        jLabel17.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel17.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel17.setForeground(new java.awt.Color(50, 50, 50));
         jLabel17.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -920,6 +935,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel17);
         jLabel17.setBounds(678, 10, 100, 23);
 
+        LCountBayarBebanHutang.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBayarBebanHutang.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBayarBebanHutang.setForeground(new java.awt.Color(50, 50, 50));
         LCountBayarBebanHutang.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -929,6 +945,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountBayarBebanHutang);
         LCountBayarBebanHutang.setBounds(782, 10, 110, 23);
 
+        jLabel18.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel18.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel18.setForeground(new java.awt.Color(50, 50, 50));
         jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -938,6 +955,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel18);
         jLabel18.setBounds(668, 40, 110, 23);
 
+        LCountPengadaanObat.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengadaanObat.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengadaanObat.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengadaanObat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -947,6 +965,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPengadaanObat);
         LCountPengadaanObat.setBounds(782, 40, 110, 23);
 
+        jLabel20.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel20.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel20.setForeground(new java.awt.Color(50, 50, 50));
         jLabel20.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -956,6 +975,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel20);
         jLabel20.setBounds(0, 70, 125, 23);
 
+        LCountPengadaanNonMedis.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengadaanNonMedis.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengadaanNonMedis.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengadaanNonMedis.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -965,6 +985,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPengadaanNonMedis);
         LCountPengadaanNonMedis.setBounds(129, 70, 110, 23);
 
+        jLabel22.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel22.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(50, 50, 50));
         jLabel22.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -974,6 +995,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel22);
         jLabel22.setBounds(227, 70, 110, 23);
 
+        LCountPengadaanInventaris.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengadaanInventaris.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengadaanInventaris.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengadaanInventaris.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -983,6 +1005,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPengadaanInventaris);
         LCountPengadaanInventaris.setBounds(341, 70, 110, 23);
 
+        jLabel23.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel23.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel23.setForeground(new java.awt.Color(50, 50, 50));
         jLabel23.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -992,6 +1015,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel23);
         jLabel23.setBounds(455, 70, 115, 23);
 
+        LCountPengadaanDapur.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengadaanDapur.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengadaanDapur.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengadaanDapur.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -1001,6 +1025,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPengadaanDapur);
         LCountPengadaanDapur.setBounds(574, 70, 110, 23);
 
+        jLabel24.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel24.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel24.setForeground(new java.awt.Color(50, 50, 50));
         jLabel24.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -1010,6 +1035,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel24);
         jLabel24.setBounds(668, 70, 110, 23);
 
+        LCountBayarPesanToko.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBayarPesanToko.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBayarPesanToko.setForeground(new java.awt.Color(50, 50, 50));
         LCountBayarPesanToko.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -1019,6 +1045,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountBayarPesanToko);
         LCountBayarPesanToko.setBounds(782, 70, 110, 23);
 
+        jLabel25.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel25.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel25.setForeground(new java.awt.Color(50, 50, 50));
         jLabel25.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -1028,6 +1055,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel25);
         jLabel25.setBounds(0, 100, 125, 23);
 
+        LCountPengadaanToko.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengadaanToko.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengadaanToko.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengadaanToko.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -1037,6 +1065,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(LCountPengadaanToko);
         LCountPengadaanToko.setBounds(129, 100, 110, 23);
 
+        jLabel26.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel26.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel26.setForeground(new java.awt.Color(50, 50, 50));
         jLabel26.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -1046,6 +1075,7 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
         panelGlass9.add(jLabel26);
         jLabel26.setBounds(227, 100, 110, 23);
 
+        LCountPengembalianDeposit.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountPengembalianDeposit.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountPengembalianDeposit.setForeground(new java.awt.Color(50, 50, 50));
         LCountPengembalianDeposit.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -2950,21 +2980,21 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
     private widget.Button BtnPrint;
     private widget.Tanggal DTPCari1;
     private widget.Tanggal DTPCari2;
-    private javax.swing.JLabel LCountBayarAset;
-    private javax.swing.JLabel LCountBayarBebanHutang;
-    private javax.swing.JLabel LCountBayarDapur;
-    private javax.swing.JLabel LCountBayarJM;
-    private javax.swing.JLabel LCountBayarNonMedis;
-    private javax.swing.JLabel LCountBayarPesanToko;
-    private javax.swing.JLabel LCountPengadaanDapur;
-    private javax.swing.JLabel LCountPengadaanInventaris;
-    private javax.swing.JLabel LCountPengadaanNonMedis;
-    private javax.swing.JLabel LCountPengadaanObat;
-    private javax.swing.JLabel LCountPengadaanToko;
-    private javax.swing.JLabel LCountPengeluaranHarian;
-    private javax.swing.JLabel LCountPengembalianDeposit;
-    private javax.swing.JLabel LCountPesanObat;
-    private javax.swing.JLabel LCountTotal;
+    private widget.Label LCountBayarAset;
+    private widget.Label LCountBayarBebanHutang;
+    private widget.Label LCountBayarDapur;
+    private widget.Label LCountBayarJM;
+    private widget.Label LCountBayarNonMedis;
+    private widget.Label LCountBayarPesanToko;
+    private widget.Label LCountPengadaanDapur;
+    private widget.Label LCountPengadaanInventaris;
+    private widget.Label LCountPengadaanNonMedis;
+    private widget.Label LCountPengadaanObat;
+    private widget.Label LCountPengadaanToko;
+    private widget.Label LCountPengeluaranHarian;
+    private widget.Label LCountPengembalianDeposit;
+    private widget.Label LCountPesanObat;
+    private widget.Label LCountTotal;
     private widget.ScrollPane Scroll;
     private widget.ScrollPane Scroll10;
     private widget.ScrollPane Scroll11;
@@ -2981,23 +3011,23 @@ public final class DlgPengeluaranPengeluaran extends javax.swing.JDialog {
     private widget.ScrollPane Scroll9;
     private widget.TabPane TabRawat;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
+    private widget.Label jLabel10;
+    private widget.Label jLabel11;
+    private widget.Label jLabel12;
+    private widget.Label jLabel13;
+    private widget.Label jLabel14;
+    private widget.Label jLabel15;
+    private widget.Label jLabel16;
+    private widget.Label jLabel17;
+    private widget.Label jLabel18;
     private widget.Label jLabel19;
-    private javax.swing.JLabel jLabel20;
+    private widget.Label jLabel20;
     private widget.Label jLabel21;
-    private javax.swing.JLabel jLabel22;
-    private javax.swing.JLabel jLabel23;
-    private javax.swing.JLabel jLabel24;
-    private javax.swing.JLabel jLabel25;
-    private javax.swing.JLabel jLabel26;
+    private widget.Label jLabel22;
+    private widget.Label jLabel23;
+    private widget.Label jLabel24;
+    private widget.Label jLabel25;
+    private widget.Label jLabel26;
     private javax.swing.JPanel jPanel3;
     private widget.panelisi panelGlass8;
     private widget.panelisi panelGlass9;

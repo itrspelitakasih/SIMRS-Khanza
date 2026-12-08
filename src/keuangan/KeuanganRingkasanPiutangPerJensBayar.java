@@ -126,8 +126,8 @@ public final class KeuanganRingkasanPiutangPerJensBayar extends javax.swing.JDia
         Scroll = new widget.ScrollPane();
         tbBangsal = new widget.Table();
         panelisi1 = new widget.panelisi();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
         label17 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -161,6 +161,7 @@ public final class KeuanganRingkasanPiutangPerJensBayar extends javax.swing.JDia
         panelisi1.setPreferredSize(new java.awt.Dimension(100, 56));
         panelisi1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 9));
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -169,6 +170,7 @@ public final class KeuanganRingkasanPiutangPerJensBayar extends javax.swing.JDia
         jLabel10.setPreferredSize(new java.awt.Dimension(80, 23));
         panelisi1.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -578,11 +580,11 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Button BtnCari;
     private widget.Button BtnKeluar;
     private widget.Button BtnPrint;
-    private javax.swing.JLabel LCount;
+    private widget.Label LCount;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.Label label17;
     private widget.panelisi panelisi1;
     private widget.Table tbBangsal;

@@ -93,12 +93,12 @@ public final class DlgPiutangPerAKunPiutang extends javax.swing.JDialog {
         Tgl1 = new widget.Tanggal();
         label18 = new widget.Label();
         Tgl2 = new widget.Tanggal();
-        jLabel12 = new javax.swing.JLabel();
+        jLabel12 = new widget.Label();
         label17 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
         BtnAll = new widget.Button();
-        jLabel11 = new javax.swing.JLabel();
+        jLabel11 = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
         Scroll = new widget.ScrollPane();
@@ -142,6 +142,7 @@ public final class DlgPiutangPerAKunPiutang extends javax.swing.JDialog {
         Tgl2.setPreferredSize(new java.awt.Dimension(90, 23));
         panelGlass5.add(Tgl2);
 
+        jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel12.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(50,50,50));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -197,6 +198,7 @@ public final class DlgPiutangPerAKunPiutang extends javax.swing.JDialog {
         });
         panelGlass5.add(BtnAll);
 
+        jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel11.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(50,50,50));
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -455,8 +457,8 @@ public final class DlgPiutangPerAKunPiutang extends javax.swing.JDialog {
     private widget.Tanggal Tgl1;
     private widget.Tanggal Tgl2;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
+    private widget.Label jLabel11;
+    private widget.Label jLabel12;
     private widget.Label label11;
     private widget.Label label17;
     private widget.Label label18;

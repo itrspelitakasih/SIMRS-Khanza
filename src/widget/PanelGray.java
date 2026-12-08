@@ -19,6 +19,18 @@ import javax.swing.JPanel;
  * @author dosen
  */
 public class PanelGray extends JPanel {
+
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
     private static final long serialVersionUID = -1;
     private BufferedImage gradientImage;
     //private Color black = new Color(0,91,142);

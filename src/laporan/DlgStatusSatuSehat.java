@@ -360,7 +360,7 @@ public final class DlgStatusSatuSehat extends javax.swing.JDialog {
         kdpoli = new widget.TextBox();
         kdpenjab = new widget.TextBox();
         jPopupMenu1 = new javax.swing.JPopupMenu();
-        MnDetailID = new javax.swing.JMenuItem();
+        MnDetailID = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
         tbBangsal = new widget.Table();
@@ -1122,7 +1122,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Button BtnSeek3;
     private widget.CekBox ChkInput;
     private widget.panelisi FormInput;
-    private javax.swing.JMenuItem MnDetailID;
+    private widget.MenuItem MnDetailID;
     private javax.swing.JPanel PanelInput;
     private widget.ComboBox Resource;
     private widget.ScrollPane Scroll;

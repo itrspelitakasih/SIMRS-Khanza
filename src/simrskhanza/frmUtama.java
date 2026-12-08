@@ -1409,8 +1409,8 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame2 = new widget.InternalFrame();
         internalFrame3 = new widget.InternalFrame();
         panelGlass1 = new usu.widget.glass.PanelGlass();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        jLabel4 = new widget.Label();
+        jLabel5 = new widget.Label();
         edAdmin = new widget.PasswordBox();
         edPwd = new widget.PasswordBox();
         LblJudulCaptcha = new widget.Label();
@@ -1924,21 +1924,21 @@ public class frmUtama extends javax.swing.JFrame {
         panelToolKanan = new widget.Panel();
         BtnNotif = new widget.ButtonBig();
         internalFrame4 = new widget.InternalFrame();
-        lblStts = new javax.swing.JLabel();
+        lblStts = new widget.Label();
         jSeparator1 = new javax.swing.JSeparator();
-        lblUser = new javax.swing.JLabel();
+        lblUser = new widget.Label();
         jSeparator2 = new javax.swing.JSeparator();
-        lblTgl = new javax.swing.JLabel();
+        lblTgl = new widget.Label();
         jSeparator3 = new javax.swing.JSeparator();
-        LblIP = new javax.swing.JLabel();
+        LblIP = new widget.Label();
         jSeparator6 = new javax.swing.JSeparator();
-        jLabel7 = new javax.swing.JLabel();
+        jLabel7 = new widget.Label();
         PanelUtama = new javax.swing.JPanel();
         scrollPane1 = new widget.ScrollPane();
         PanelWall = new usu.widget.glass.PanelGlass();
         panelJudul = new usu.widget.glass.PanelGlass();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
+        jLabel11 = new widget.Label();
+        jLabel8 = new widget.Label();
         FlayMenu = new usu.widget.glass.PanelGlass();
         MenuBar = new widget.MenuBar();
         jMenu1 = new widget.Menu();
@@ -1999,17 +1999,17 @@ public class frmUtama extends javax.swing.JFrame {
         jSeparator13 = new widget.PopupMenu.Separator();
         MnRekapHadir6 = new widget.MenuItem();
         jMenu4 = new widget.Menu();
-        MnAsistenAI = new javax.swing.JMenu();
-        jMenuUpdate = new javax.swing.JMenu();
-        MnUpdate = new javax.swing.JMenuItem();
+        MnAsistenAI = new widget.Menu();
+        jMenuUpdate = new widget.Menu();
+        MnUpdate = new widget.MenuItem();
         jSeparator16 = new javax.swing.JPopupMenu.Separator();
-        MnAntrianPoli = new javax.swing.JMenuItem();
-        MnAPM = new javax.swing.JMenuItem();
-        MnLaporanRL = new javax.swing.JMenuItem();
-        MnKadaluarsa = new javax.swing.JMenuItem();
-        PenyerahanResep = new javax.swing.JMenuItem();
-        LaporIT = new javax.swing.JMenuItem();
-        eksekutif = new javax.swing.JMenuItem();
+        MnAntrianPoli = new widget.MenuItem();
+        MnAPM = new widget.MenuItem();
+        MnLaporanRL = new widget.MenuItem();
+        MnKadaluarsa = new widget.MenuItem();
+        PenyerahanResep = new widget.MenuItem();
+        LaporIT = new widget.MenuItem();
+        eksekutif = new widget.MenuItem();
 
         DlgLogin.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         DlgLogin.setName("DlgLogin"); // NOI18N
@@ -2036,6 +2036,7 @@ public class frmUtama extends javax.swing.JFrame {
         panelGlass1.setWarna(new java.awt.Color(255, 255, 210));
         panelGlass1.setLayout(null);
 
+        jLabel4.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel4.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(50, 50, 50));
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -2044,6 +2045,7 @@ public class frmUtama extends javax.swing.JFrame {
         panelGlass1.add(jLabel4);
         jLabel4.setBounds(2, 12, 75, 23);
 
+        jLabel5.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel5.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(50, 50, 50));
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -15890,7 +15892,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
 
     /** Tambah item "Info Update" di menu Ekstra (tepat di bawah Update) agar bisa dibuka kapan saja. */
     private void tambahMenuInfoUpdate() {
-        javax.swing.JMenuItem MnInfoUpdate = new javax.swing.JMenuItem();
+        widget.MenuItem MnInfoUpdate = new widget.MenuItem();
         MnInfoUpdate.setBackground(new java.awt.Color(255, 255, 254));
         MnInfoUpdate.setFont(new java.awt.Font("Tahoma", 0, 11));
         MnInfoUpdate.setForeground(new java.awt.Color(50, 90, 40));
@@ -16377,7 +16379,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
 
     /** Menu bar "Panduan": membuka panduan/index.html (folder panduan ikut hasil build di dist/panduan). */
     private void tambahMenuPanduan(){
-        javax.swing.JMenu MnPanduan=new javax.swing.JMenu();
+        widget.Menu MnPanduan=new widget.Menu();
         MnPanduan.setBackground(new java.awt.Color(20, 0, 20));
         MnPanduan.setBorder(null);
         MnPanduan.setForeground(new java.awt.Color(255, 255, 255));
@@ -26212,9 +26214,9 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private javax.swing.JDialog DlgHome;
     private javax.swing.JDialog DlgLogin;
     private usu.widget.glass.PanelGlass FlayMenu;
-    private javax.swing.JMenuItem LaporIT;
+    private widget.MenuItem LaporIT;
     private widget.Label LblCaptcha;
-    private javax.swing.JLabel LblIP;
+    private widget.Label LblIP;
     private widget.Label LblJudulCaptcha;
     private widget.Label LblJudulNotif;
     private widget.Label LblKodeCaptcha;
@@ -26223,9 +26225,9 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private widget.MenuItem MnAnjungan;
     private widget.Menu MnAntrianFarmasi;
     private widget.Menu MnAntrianLaborat;
-    private javax.swing.JMenuItem MnAntrianPoli;
-    private javax.swing.JMenuItem MnAPM;
-    private javax.swing.JMenu MnAsistenAI;
+    private widget.MenuItem MnAntrianPoli;
+    private widget.MenuItem MnAPM;
+    private widget.Menu MnAsistenAI;
     private widget.MenuItem MnBelumDatang;
     private widget.MenuItem MnBelumDatang1;
     private widget.MenuItem MnCariEbook;
@@ -26242,9 +26244,9 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private widget.MenuItem MnInfoLaborat2;
     private widget.MenuItem MnInfoLaborat3;
     private widget.MenuItem MnInfoMobileJKN;
-    private javax.swing.JMenuItem MnKadaluarsa;
+    private widget.MenuItem MnKadaluarsa;
     private widget.MenuItem MnKoleksiPenelitian;
-    private javax.swing.JMenuItem MnLaporanRL;
+    private widget.MenuItem MnLaporanRL;
     private widget.MenuItem MnLogin;
     private widget.MenuItem MnPengajuanCutiPegawai;
     private widget.MenuItem MnRekapBulanan;
@@ -26272,12 +26274,12 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private widget.MenuItem MnSudahPulang6;
     private widget.Menu MnTarif;
     private widget.Menu MnTarif1;
-    private javax.swing.JMenuItem MnUpdate;
+    private widget.MenuItem MnUpdate;
     private widget.panelisi PanelDaftarNotif;
     private javax.swing.JPanel PanelUtama;
     private usu.widget.glass.PanelGlass PanelWall;
     private widget.panelGlass Panelmenu;
-    private javax.swing.JMenuItem PenyerahanResep;
+    private widget.MenuItem PenyerahanResep;
     private javax.swing.JPopupMenu PopupNotif;
     private widget.ScrollPane ScrollNotif;
     private widget.TextBox TCaptcha;
@@ -26749,24 +26751,24 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private widget.ComboBox cmbMenu;
     private widget.PasswordBox edAdmin;
     private widget.PasswordBox edPwd;
-    private javax.swing.JMenuItem eksekutif;
+    private widget.MenuItem eksekutif;
     private widget.InternalFrame internalFrame1;
     private widget.InternalFrame internalFrame2;
     private widget.InternalFrame internalFrame3;
     private widget.InternalFrame internalFrame4;
     private widget.InternalFrame internalFrameNotif;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
+    private widget.Label jLabel11;
+    private widget.Label jLabel4;
+    private widget.Label jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
+    private widget.Label jLabel7;
+    private widget.Label jLabel8;
     private widget.Menu jMenu1;
     private widget.Menu jMenu4;
     private widget.Menu jMenu5;
     private widget.Menu jMenu6;
     private widget.Menu jMenu7;
-    private javax.swing.JMenu jMenuUpdate;
+    private widget.Menu jMenuUpdate;
     private javax.swing.JSeparator jSeparator1;
     private widget.PopupMenu.Separator jSeparator10;
     private widget.PopupMenu.Separator jSeparator12;
@@ -26782,9 +26784,9 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private javax.swing.JSeparator jSeparator7;
     private javax.swing.JSeparator jSeparator9;
     private widget.Label label35;
-    private javax.swing.JLabel lblStts;
-    private javax.swing.JLabel lblTgl;
-    private javax.swing.JLabel lblUser;
+    private widget.Label lblStts;
+    private widget.Label lblTgl;
+    private widget.Label lblUser;
     private widget.panelisi panelBawahNotif;
     private usu.widget.glass.PanelGlass panelGlass1;
     private usu.widget.glass.PanelGlass panelJudul;
@@ -26947,7 +26949,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.15"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.16"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));

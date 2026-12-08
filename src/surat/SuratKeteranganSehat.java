@@ -190,7 +190,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
         jPopupMenu1 = new widget.PopupMenu();
         MnCetakSuratSehat = new widget.MenuItem();
         MnCetakSuratSehat1 = new widget.MenuItem();
-        MnCetakSuratLayakTerbang = new javax.swing.JMenuItem();
+        MnCetakSuratLayakTerbang = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
         tbObat = new widget.Table();
@@ -203,7 +203,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
         BtnPrint = new widget.Button();
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
-        CbPassword = new javax.swing.JComboBox<>();
+        CbPassword = new widget.ComboBox();
         BtnKirimGOWa = new widget.Button();
         panelGlass9 = new widget.panelisi();
         jLabel19 = new widget.Label();
@@ -1755,7 +1755,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
     private widget.Button BtnPrint;
     private widget.Button BtnRiwayatSurat;
     private widget.Button BtnSimpan;
-    private javax.swing.JComboBox<String> CbPassword;
+    private widget.ComboBox CbPassword;
     private widget.CekBox ChkInput;
     private widget.ComboBox CmbButaWarna;
     private widget.ComboBox CmbKesimpulan;
@@ -1764,7 +1764,7 @@ public final class SuratKeteranganSehat extends javax.swing.JDialog {
     private widget.PanelBiasa FormInput;
     private widget.TextBox Keperluan;
     private widget.Label LCount;
-    private javax.swing.JMenuItem MnCetakSuratLayakTerbang;
+    private widget.MenuItem MnCetakSuratLayakTerbang;
     private widget.MenuItem MnCetakSuratSehat;
     private widget.MenuItem MnCetakSuratSehat1;
     private widget.TextBox Nadi;

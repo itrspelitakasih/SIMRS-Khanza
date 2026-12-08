@@ -255,7 +255,7 @@ public final class DlgPeriksaRadiologi extends javax.swing.JDialog {
         btnPetugas = new widget.Button();
         btnDokterPj = new widget.Button();
         jPanel1 = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
+        jPanel3 = new widget.InternalFrame();
         panelisi5 = new widget.panelisi();
         label10 = new widget.Label();
         TCariPeriksa = new widget.TextBox();
@@ -264,7 +264,7 @@ public final class DlgPeriksaRadiologi extends javax.swing.JDialog {
         BtnTambahPeriksa = new widget.Button();
         Scroll2 = new widget.ScrollPane();
         tbPemeriksaan = new widget.Table();
-        jPanel2 = new javax.swing.JPanel();
+        jPanel2 = new widget.InternalFrame();
         panelisi4 = new widget.panelisi();
         label9 = new widget.Label();
         TCariBhp = new widget.TextBox();
@@ -273,7 +273,7 @@ public final class DlgPeriksaRadiologi extends javax.swing.JDialog {
         BtnTambahBhp = new widget.Button();
         Scroll = new widget.ScrollPane();
         tbObat = new widget.Table();
-        jPanel4 = new javax.swing.JPanel();
+        jPanel4 = new widget.InternalFrame();
         Scroll1 = new widget.ScrollPane();
         HasilPeriksa = new widget.TextArea();
         panelisi7 = new widget.panelisi();
@@ -1580,9 +1580,9 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
     private widget.Label jLabel7;
     private widget.Label jLabel9;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
+    private widget.InternalFrame jPanel2;
+    private widget.InternalFrame jPanel3;
+    private widget.InternalFrame jPanel4;
     private widget.Label label10;
     private widget.Label label9;
     private widget.panelisi panelGlass8;

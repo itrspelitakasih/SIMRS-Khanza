@@ -443,9 +443,9 @@ public final class ApotekBPJSInputResepObat extends javax.swing.JDialog {
         NmDPJP = new widget.TextBox();
         jLabel14 = new widget.Label();
         NoResep = new widget.TextBox();
-        Iterasi = new javax.swing.JComboBox<>();
+        Iterasi = new widget.ComboBox();
         jLabel16 = new widget.Label();
-        JnsObat = new javax.swing.JComboBox<>();
+        JnsObat = new widget.ComboBox();
         jLabel17 = new widget.Label();
         jLabel4 = new widget.Label();
         NoKartu = new widget.TextBox();
@@ -1651,8 +1651,8 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     private widget.CekBox ChkJln;
     private widget.Tanggal DTPTgl;
     private widget.PanelBiasa FormInput;
-    private javax.swing.JComboBox<String> Iterasi;
-    private javax.swing.JComboBox<String> JnsObat;
+    private widget.ComboBox Iterasi;
+    private widget.ComboBox JnsObat;
     private widget.TextBox KdDPJP;
     private widget.TextBox KdPj;
     private widget.TextBox KdPoli;

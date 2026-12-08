@@ -530,8 +530,8 @@ public final class RMMCURSPK extends javax.swing.JDialog {
 
         LoadHTML = new widget.editorpane();
         jPopupMenu1 = new javax.swing.JPopupMenu();
-        MnPenilaianMCU = new javax.swing.JMenuItem();
-        MnCopyPengkajian = new javax.swing.JMenuItem();
+        MnPenilaianMCU = new widget.MenuItem();
+        MnCopyPengkajian = new widget.MenuItem();
         TanggalRegistrasi = new widget.TextBox();
         WindowGabungMCU = new javax.swing.JDialog();
         internalFrame8 = new widget.InternalFrame();
@@ -552,7 +552,7 @@ public final class RMMCURSPK extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
         BtnRiwayatMCU = new widget.Button();
-        TabRawat = new javax.swing.JTabbedPane();
+        TabRawat = new widget.TabPane();
         internalFrame2 = new widget.InternalFrame();
         scrollInput = new widget.ScrollPane();
         FormInput = new widget.PanelBiasa();
@@ -6891,8 +6891,8 @@ public final class RMMCURSPK extends javax.swing.JDialog {
     private widget.Label LCount;
     private widget.editorpane LoadHTML;
     private widget.ComboBox McuGroup;
-    private javax.swing.JMenuItem MnCopyPengkajian;
-    private javax.swing.JMenuItem MnPenilaianMCU;
+    private widget.MenuItem MnCopyPengkajian;
+    private widget.MenuItem MnPenilaianMCU;
     private widget.TextBox NIP;
     private widget.TextBox Nadi;
     private widget.TextBox NmDokter;
@@ -6949,7 +6949,7 @@ public final class RMMCURSPK extends javax.swing.JDialog {
     private widget.TextBox TNoRM;
     private widget.TextBox TNoRw;
     private widget.TextBox TPasien;
-    private javax.swing.JTabbedPane TabRawat;
+    private widget.TabPane TabRawat;
     private widget.TextBox TanggalRegistrasi;
     private widget.Tanggal TglAsuhan;
     private widget.Tanggal TglLahir;

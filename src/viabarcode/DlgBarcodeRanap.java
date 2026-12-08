@@ -236,14 +236,14 @@ public final class DlgBarcodeRanap extends javax.swing.JDialog {
         BtnCari = new widget.Button();
         BtnKeluar = new widget.Button();
         jPanel1 = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
+        jPanel3 = new widget.InternalFrame();
         panelisi5 = new widget.panelisi();
         label11 = new widget.Label();
         TCariTindakan = new widget.TextBox();
         BtnAllPeriksa = new widget.Button();
         Scroll2 = new widget.ScrollPane();
         tbTindakan = new widget.Table();
-        jPanel2 = new javax.swing.JPanel();
+        jPanel2 = new widget.InternalFrame();
         panelisi6 = new widget.panelisi();
         label12 = new widget.Label();
         TCariObat = new widget.TextBox();
@@ -1028,8 +1028,8 @@ public final class DlgBarcodeRanap extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel1;
     private widget.Label jLabel5;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
+    private widget.InternalFrame jPanel2;
+    private widget.InternalFrame jPanel3;
     private widget.Label label11;
     private widget.Label label12;
     private widget.panelisi panelisi4;

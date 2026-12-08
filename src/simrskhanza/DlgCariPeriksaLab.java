@@ -270,7 +270,7 @@ public class DlgCariPeriksaLab extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
-        CbPassword = new javax.swing.JComboBox<>();
+        CbPassword = new widget.ComboBox();
         BtnKirimGOWa = new widget.Button();
         TabRawat = new widget.TabPane();
         scrollPane1 = new widget.ScrollPane();
@@ -7294,7 +7294,7 @@ private void tbDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.Button BtnKirimGOWa;
     private widget.Button BtnPrint;
     private widget.Button BtnSimpan;
-    private javax.swing.JComboBox<String> CbPassword;
+    private widget.ComboBox CbPassword;
     private widget.Button BtnSimpan4;
     private widget.panelisi FormInput;
     private widget.TextBox Kd2;

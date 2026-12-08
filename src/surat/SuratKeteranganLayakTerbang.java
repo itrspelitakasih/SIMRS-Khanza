@@ -150,7 +150,7 @@ public final class SuratKeteranganLayakTerbang extends javax.swing.JDialog {
         LoadHTML.setName("LoadHTML"); // NOI18N
         jPopupMenu1 = new widget.PopupMenu();
         MnCetakSuratKeterangan = new widget.MenuItem();
-        MnCetakSuratKehamilan = new javax.swing.JMenuItem();
+        MnCetakSuratKehamilan = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
         tbObat = new widget.Table();
@@ -1273,7 +1273,7 @@ public final class SuratKeteranganLayakTerbang extends javax.swing.JDialog {
     private widget.PanelBiasa FormInput;
     private widget.TextBox Kehamilan;
     private widget.Label LCount;
-    private javax.swing.JMenuItem MnCetakSuratKehamilan;
+    private widget.MenuItem MnCetakSuratKehamilan;
     private widget.MenuItem MnCetakSuratKeterangan;
     private widget.TextBox NoSurat;
     private javax.swing.JPanel PanelInput;

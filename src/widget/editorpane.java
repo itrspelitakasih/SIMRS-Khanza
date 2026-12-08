@@ -14,6 +14,18 @@ import javax.swing.border.LineBorder;
 import javax.swing.text.Caret;
 
 public class editorpane extends JEditorPane {
+
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
     private static final long serialVersionUID = 2L;
 
     static final Color AKSEN   = new Color(30, 120, 210);

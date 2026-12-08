@@ -157,7 +157,7 @@ public final class DlgPaymentPoint extends javax.swing.JDialog {
         User = new widget.TextBox();
         BtnCari = new widget.Button();
         BtnAll = new widget.Button();
-        jLabel11 = new javax.swing.JLabel();
+        jLabel11 = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
         panelGlass6 = new widget.panelisi();
@@ -320,6 +320,7 @@ public final class DlgPaymentPoint extends javax.swing.JDialog {
         });
         panelGlass5.add(BtnAll);
 
+        jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel11.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(50, 50, 50));
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -835,7 +836,7 @@ public final class DlgPaymentPoint extends javax.swing.JDialog {
     private javax.swing.JDialog WindowModalAwal;
     private widget.InternalFrame internalFrame1;
     private widget.InternalFrame internalFrame2;
-    private javax.swing.JLabel jLabel11;
+    private widget.Label jLabel11;
     private widget.Label jLabel8;
     private widget.Label jLabel9;
     private widget.Label label11;

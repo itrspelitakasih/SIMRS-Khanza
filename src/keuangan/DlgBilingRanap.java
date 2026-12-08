@@ -239,7 +239,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
     /** Creates new form DlgBiling
      * @param parent
      * @param modal */
-    private final javax.swing.JLabel LblDiskonJenisBayar=new javax.swing.JLabel(); // RSPK
+    private final widget.Label LblDiskonJenisBayar=new widget.Label(); // RSPK
     private javax.swing.JLabel LblKontakKeluarga; // RSPK
 
     public DlgBilingRanap(java.awt.Frame parent, boolean modal) {
@@ -249,6 +249,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         LblDiskonJenisBayar.setForeground(new java.awt.Color(0,100,160));
         LblDiskonJenisBayar.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
         LblDiskonJenisBayar.setName("LblDiskonJenisBayar");
+        LblDiskonJenisBayar.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         LblDiskonJenisBayar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0,4,0,16));
         panelGlass1.add(LblDiskonJenisBayar);
         // RSPK: panel informasi pasien di sisi kanan tab Data Tagihan

@@ -256,7 +256,7 @@ public class UTDPemisahanDarah extends javax.swing.JDialog {
         DlgInput = new javax.swing.JDialog();
         internalFrame2 = new widget.InternalFrame();
         panelisi5 = new widget.panelisi();
-        jPanel3 = new javax.swing.JPanel();
+        jPanel3 = new widget.InternalFrame();
         panelisi6 = new widget.panelisi();
         label11 = new widget.Label();
         TCariMedis = new widget.TextBox();
@@ -264,7 +264,7 @@ public class UTDPemisahanDarah extends javax.swing.JDialog {
         BtnAll1 = new widget.Button();
         Scroll1 = new widget.ScrollPane();
         tbMedis = new widget.Table();
-        jPanel4 = new javax.swing.JPanel();
+        jPanel4 = new widget.InternalFrame();
         panelisi7 = new widget.panelisi();
         label12 = new widget.Label();
         TCariNonMedis = new widget.TextBox();
@@ -2027,8 +2027,8 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     private widget.Label jLabel21;
     private widget.Label jLabel8;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
+    private widget.InternalFrame jPanel3;
+    private widget.InternalFrame jPanel4;
     private widget.PopupMenu jPopupMenu1;
     private widget.Label label10;
     private widget.Label label11;

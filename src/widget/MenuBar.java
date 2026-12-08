@@ -20,6 +20,18 @@ import javax.swing.event.ChangeListener;
 
 public class MenuBar extends JMenuBar {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
+
     private static final long serialVersionUID = 2L;
     public enum Tema {
         EXCEL(new Color(69, 122, 85), new Color(59, 114, 75), new Color(47, 95, 62), Color.WHITE, 10),

@@ -128,8 +128,8 @@ public final class KeuanganRingkasanHutangVendorFarmasi extends javax.swing.JDia
         tbBangsal = new widget.Table();
         jPanel1 = new javax.swing.JPanel();
         panelisi1 = new widget.panelisi();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
         label17 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -179,6 +179,7 @@ public final class KeuanganRingkasanHutangVendorFarmasi extends javax.swing.JDia
         panelisi1.setPreferredSize(new java.awt.Dimension(55, 55));
         panelisi1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 9));
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -187,6 +188,7 @@ public final class KeuanganRingkasanHutangVendorFarmasi extends javax.swing.JDia
         jLabel10.setPreferredSize(new java.awt.Dimension(76, 23));
         panelisi1.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -675,7 +677,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Button BtnPrint;
     private widget.CekBox ChkTanggalDatang;
     private widget.CekBox ChkTanggalTempo;
-    private javax.swing.JLabel LCount;
+    private widget.Label LCount;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
     private widget.Tanggal TglDatang1;
@@ -683,7 +685,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Tanggal TglTempo1;
     private widget.Tanggal TglTempo2;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private javax.swing.JPanel jPanel1;
     private widget.Label label17;
     private widget.Label label18;

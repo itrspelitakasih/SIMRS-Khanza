@@ -103,6 +103,12 @@
         <copy todir="${dist.dir}/suara">
             <fileset dir="suara/" includes="**/*.mp3" />
         </copy>
+        <!-- RSPK: font UI Tahoma untuk klien tanpa Tahoma (Ubuntu); folder font/ tidak di git (lisensi), lihat widget.FontUI -->
+        <mkdir dir="font" />
+        <mkdir dir="${dist.dir}/font" />
+        <copy todir="${dist.dir}/font">
+            <fileset dir="font/" includes="*.ttf" />
+        </copy>
         <mkdir dir="${dist.dir}/panduan" />
         <copy todir="${dist.dir}/panduan">
             <fileset dir="panduan/" includes="**/*" />

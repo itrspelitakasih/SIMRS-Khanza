@@ -49,13 +49,15 @@ public class PanelStatus extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel1 = new javax.swing.JLabel();
+        jLabel1 = new widget.Label();
 
         setBackground(new java.awt.Color(245, 250, 240));
         setBorder(new javax.swing.border.LineBorder(new java.awt.Color(237, 242, 232), 1, true));
         setOpaque(false);
         setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel1.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(50,50,50));
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/smsimage/mobile_phone.png"))); // NOI18N
@@ -66,7 +68,7 @@ public class PanelStatus extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
+    private widget.Label jLabel1;
     // End of variables declaration//GEN-END:variables
 
 }

@@ -530,7 +530,7 @@ public final class RMMCU extends javax.swing.JDialog {
         LoadHTML = new widget.editorpane();
         jPopupMenu1 = new widget.PopupMenu();
         MnPenilaianMCU = new widget.MenuItem();
-        MnCopyPengkajian = new javax.swing.JMenuItem();
+        MnCopyPengkajian = new widget.MenuItem();
         TanggalRegistrasi = new widget.TextBox();
         WindowGabungMCU = new javax.swing.JDialog();
         internalFrame8 = new widget.InternalFrame();
@@ -6724,7 +6724,7 @@ public final class RMMCU extends javax.swing.JDialog {
     private widget.Label LCount;
     private widget.editorpane LoadHTML;
     private widget.ComboBox McuGroup;
-    private javax.swing.JMenuItem MnCopyPengkajian;
+    private widget.MenuItem MnCopyPengkajian;
     private widget.MenuItem MnPenilaianMCU;
     private widget.TextBox NIP;
     private widget.TextBox Nadi;

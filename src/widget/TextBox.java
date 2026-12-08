@@ -19,6 +19,18 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.basic.BasicTextFieldUI;
 
 public class TextBox extends JTextField {
+
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
     private static final long serialVersionUID = 2L;
     static final Color AKSEN_DEFAULT = new Color(0x1E78D2);
     private Color warnaAksen;

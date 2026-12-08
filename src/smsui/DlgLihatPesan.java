@@ -80,14 +80,14 @@ public final class DlgLihatPesan extends javax.swing.JDialog {
     private void initComponents() {
 
         panel1 = new widget.Panel();
-        jLabel5 = new javax.swing.JLabel();
+        jLabel5 = new widget.Label();
         button1 = new widget.Button();
         jSeparator2 = new javax.swing.JSeparator();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
         tbPesan = new widget.Table();
         panelJudul1 = new widget.PanelJudul();
-        jLabel1 = new javax.swing.JLabel();
+        jLabel1 = new widget.Label();
         jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -98,6 +98,7 @@ public final class DlgLihatPesan extends javax.swing.JDialog {
         panel1.setPreferredSize(new java.awt.Dimension(440, 27));
         panel1.setLayout(new java.awt.BorderLayout());
 
+        jLabel5.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel5.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(180, 180, 180));
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -148,6 +149,7 @@ public final class DlgLihatPesan extends javax.swing.JDialog {
         panelJudul1.setPreferredSize(new java.awt.Dimension(440, 40));
         panelJudul1.setLayout(new java.awt.BorderLayout());
 
+        jLabel1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel1.setBackground(java.awt.Color.darkGray);
         jLabel1.setFont(new java.awt.Font("Tahoma", 3, 14)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(180, 180, 180));
@@ -191,9 +193,9 @@ public final class DlgLihatPesan extends javax.swing.JDialog {
     private widget.ScrollPane Scroll;
     private widget.Button button1;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel1;
+    private widget.Label jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel5;
+    private widget.Label jLabel5;
     private javax.swing.JSeparator jSeparator2;
     private widget.Panel panel1;
     private widget.PanelJudul panelJudul1;

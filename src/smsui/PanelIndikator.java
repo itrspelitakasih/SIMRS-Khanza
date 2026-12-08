@@ -43,16 +43,16 @@ public class PanelIndikator extends javax.swing.JPanel {
     private void initComponents() {
 
         jPanel2 = new javax.swing.JPanel();
-        manufacture = new javax.swing.JLabel();
-        model = new javax.swing.JLabel();
-        serialNo = new javax.swing.JLabel();
-        imsi = new javax.swing.JLabel();
+        manufacture = new widget.Label();
+        model = new widget.Label();
+        serialNo = new widget.Label();
+        imsi = new widget.Label();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        signal = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        signal = new widget.Label();
+        jLabel3 = new widget.Label();
         jLabel4 = new javax.swing.JLabel();
-        baterai = new javax.swing.JLabel();
+        baterai = new widget.Label();
 
         setBackground(new java.awt.Color(245, 180, 245));
         setBorder(javax.swing.BorderFactory.createTitledBorder(new javax.swing.border.LineBorder(new java.awt.Color(237, 242, 232), 1, true), "Keterangan Modem/HP", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 2, 11), new java.awt.Color(50,50,50))); // NOI18N
@@ -63,24 +63,32 @@ public class PanelIndikator extends javax.swing.JPanel {
         jPanel2.setOpaque(false);
         jPanel2.setLayout(new javax.swing.BoxLayout(jPanel2, javax.swing.BoxLayout.PAGE_AXIS));
 
+        manufacture.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        manufacture.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         manufacture.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         manufacture.setForeground(new java.awt.Color(50,50,50));
         manufacture.setText("Modem Manufacture :");
         manufacture.setName("manufacture"); // NOI18N
         jPanel2.add(manufacture);
 
+        model.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        model.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         model.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         model.setForeground(new java.awt.Color(50,50,50));
         model.setText("Modem Model :");
         model.setName("model"); // NOI18N
         jPanel2.add(model);
 
+        serialNo.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        serialNo.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         serialNo.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         serialNo.setForeground(new java.awt.Color(50,50,50));
         serialNo.setText("Serial No :");
         serialNo.setName("serialNo"); // NOI18N
         jPanel2.add(serialNo);
 
+        imsi.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        imsi.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         imsi.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         imsi.setForeground(new java.awt.Color(50,50,50));
         imsi.setText("SIM IMSI");
@@ -100,6 +108,8 @@ public class PanelIndikator extends javax.swing.JPanel {
         jLabel1.setName("jLabel1"); // NOI18N
         jPanel1.add(jLabel1);
 
+        signal.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        signal.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         signal.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         signal.setForeground(new java.awt.Color(50,50,50));
         signal.setText("0%");
@@ -107,6 +117,8 @@ public class PanelIndikator extends javax.swing.JPanel {
         signal.setPreferredSize(new java.awt.Dimension(35, 15));
         jPanel1.add(signal);
 
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel3.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel3.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(50,50,50));
         jLabel3.setText("||");
@@ -119,6 +131,8 @@ public class PanelIndikator extends javax.swing.JPanel {
         jLabel4.setName("jLabel4"); // NOI18N
         jPanel1.add(jLabel4);
 
+        baterai.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        baterai.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         baterai.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         baterai.setForeground(new java.awt.Color(50,50,50));
         baterai.setText("0%");
@@ -131,17 +145,17 @@ public class PanelIndikator extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel baterai;
-    private javax.swing.JLabel imsi;
+    private widget.Label baterai;
+    private widget.Label imsi;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
+    private widget.Label jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JLabel manufacture;
-    private javax.swing.JLabel model;
-    private javax.swing.JLabel serialNo;
-    private javax.swing.JLabel signal;
+    private widget.Label manufacture;
+    private widget.Label model;
+    private widget.Label serialNo;
+    private widget.Label signal;
     // End of variables declaration//GEN-END:variables
 
 }

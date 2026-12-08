@@ -144,8 +144,8 @@ public final class DlgPembayaranRanapPerhari extends javax.swing.JDialog {
         Tgl2 = new widget.Tanggal();
         BtnCari1 = new widget.Button();
         BtnAll = new widget.Button();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
         PanelInput = new javax.swing.JPanel();
@@ -259,6 +259,7 @@ public final class DlgPembayaranRanapPerhari extends javax.swing.JDialog {
         });
         panelGlass5.add(BtnAll);
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -267,6 +268,7 @@ public final class DlgPembayaranRanapPerhari extends javax.swing.JDialog {
         jLabel10.setPreferredSize(new java.awt.Dimension(60, 23));
         panelGlass5.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -889,7 +891,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.CekBox ChkInput;
     private widget.panelisi FormInput;
     private widget.TextBox KdCaraBayar;
-    private javax.swing.JLabel LCount;
+    private widget.Label LCount;
     private widget.TextBox NmCaraBayar;
     private javax.swing.JPanel PanelInput;
     private widget.ScrollPane Scroll;
@@ -897,7 +899,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.Tanggal Tgl1;
     private widget.Tanggal Tgl2;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.TextBox kdbangsal;
     private widget.Label label11;
     private widget.Label label17;

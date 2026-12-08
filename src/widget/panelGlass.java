@@ -14,6 +14,18 @@ import javax.swing.JPanel;
  */
 public class panelGlass extends JPanel {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
+
     public panelGlass() {
         super();
         setBackground(new Color(255,255,255));

@@ -243,7 +243,7 @@ public class SuratKontrol extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
         BtnKirimGOWa = new widget.Button();
-        CbPassword = new javax.swing.JComboBox<>();
+        CbPassword = new widget.ComboBox();
         panelGlass10 = new widget.panelisi();
         jLabel6 = new widget.Label();
         TCari = new widget.TextBox();
@@ -2399,7 +2399,7 @@ public class SuratKontrol extends javax.swing.JDialog {
     private widget.Button BtnPoli;
     private widget.Button BtnPrint;
     private widget.Button BtnSimpan;
-    private javax.swing.JComboBox<String> CbPassword;
+    private widget.ComboBox CbPassword;
     private widget.CekBox ChkInput;
     private widget.Tanggal DTPCari1;
     private widget.Tanggal DTPCari2;

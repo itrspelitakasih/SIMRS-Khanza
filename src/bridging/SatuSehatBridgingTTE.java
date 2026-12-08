@@ -271,7 +271,7 @@ public class SatuSehatBridgingTTE extends JDialog {
         spKanan = new widget.ScrollPane();
         tabelDok = new widget.Table();
         spLog = new widget.ScrollPane();
-        taLog = new javax.swing.JTextArea();
+        taLog = new widget.TextArea();
         jPanel3 = new javax.swing.JPanel();
         panelFilter = new widget.panelisi();
         jLabel4 = new widget.Label();
@@ -3200,7 +3200,7 @@ public class SatuSehatBridgingTTE extends JDialog {
     private widget.ScrollPane spLog;
     private javax.swing.JSplitPane splitTabel;
     private javax.swing.JSplitPane splitUtama;
-    private javax.swing.JTextArea taLog;
+    private widget.TextArea taLog;
     private widget.Table tabelDok;
     private widget.Table tabelPasien;
     private widget.Tanggal tglDari;

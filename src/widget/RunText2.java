@@ -8,6 +8,18 @@ import java.awt.Font;
 import javax.swing.*;
  
 public class RunText2 extends JPanel {
+
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
     String s="Which Way? ";
     Timer t;
     private final int DELAY=200;
