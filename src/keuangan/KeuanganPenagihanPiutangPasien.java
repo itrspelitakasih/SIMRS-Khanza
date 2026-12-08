@@ -239,10 +239,10 @@ public final class KeuanganPenagihanPiutangPasien extends javax.swing.JDialog {
         BtnKeluar = new widget.Button();
         BtnSimpan = new widget.Button();
         BtnPrint = new widget.Button();
-        jLabel10 = new javax.swing.JLabel();
-        LCountDipilih2 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
-        LCountBelumDibayar2 = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCountDipilih2 = new widget.Label();
+        jLabel12 = new widget.Label();
+        LCountBelumDibayar2 = new widget.Label();
         jLabel11 = new widget.Label();
         LCountBelumDibayar1 = new widget.Label();
         LCountDipilih1 = new widget.Label();
@@ -722,6 +722,7 @@ public final class KeuanganPenagihanPiutangPasien extends javax.swing.JDialog {
         panelisi1.add(BtnPrint);
         BtnPrint.setBounds(110, 42, 100, 30);
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -731,6 +732,7 @@ public final class KeuanganPenagihanPiutangPasien extends javax.swing.JDialog {
         panelisi1.add(jLabel10);
         jLabel10.setBounds(108, 10, 87, 23);
 
+        LCountDipilih2.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountDipilih2.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountDipilih2.setForeground(new java.awt.Color(50, 50, 50));
         LCountDipilih2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -740,6 +742,7 @@ public final class KeuanganPenagihanPiutangPasien extends javax.swing.JDialog {
         panelisi1.add(LCountDipilih2);
         LCountDipilih2.setBounds(602, 10, 170, 23);
 
+        jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel12.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(50, 50, 50));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -749,6 +752,7 @@ public final class KeuanganPenagihanPiutangPasien extends javax.swing.JDialog {
         panelisi1.add(jLabel12);
         jLabel12.setBounds(507, 10, 90, 23);
 
+        LCountBelumDibayar2.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCountBelumDibayar2.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCountBelumDibayar2.setForeground(new java.awt.Color(50, 50, 50));
         LCountBelumDibayar2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -1617,9 +1621,9 @@ private void MnDetailPiutangActionPerformed(java.awt.event.ActionEvent evt) {//G
     private widget.TextBox Ditujukan;
     private widget.TextBox KdAkun;
     private widget.Label LCountBelumDibayar1;
-    private javax.swing.JLabel LCountBelumDibayar2;
+    private widget.Label LCountBelumDibayar2;
     private widget.Label LCountDipilih1;
-    private javax.swing.JLabel LCountDipilih2;
+    private widget.Label LCountDipilih2;
     private widget.MenuItem MnDetailPiutang;
     private widget.TextBox NamaBank;
     private widget.TextBox NoPenagihan;
@@ -1638,9 +1642,9 @@ private void MnDetailPiutangActionPerformed(java.awt.event.ActionEvent evt) {//G
     private widget.Button btnPetugas;
     private widget.ComboBox cmbStatus;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.Label jLabel11;
-    private javax.swing.JLabel jLabel12;
+    private widget.Label jLabel12;
     private widget.Label jLabel13;
     private widget.Label jLabel14;
     private widget.PopupMenu jPopupMenu1;

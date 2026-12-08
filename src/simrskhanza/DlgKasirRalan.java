@@ -17245,7 +17245,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
     private widget.Table tbKasirRalan;
     private widget.Table tbKasirRalan2;
     // End of variables declaration//GEN-END:variables
-    private javax.swing.JMenuItem MnHasilUSGAbdomen, MnHasilUSGAppendix, MnHasilUSGHepar, MnHasilUSGMamma, MnHasilUSGScrotum, MnHasilUSGThyroid;
+    private widget.MenuItem MnHasilUSGAbdomen, MnHasilUSGAppendix, MnHasilUSGHepar, MnHasilUSGMamma, MnHasilUSGScrotum, MnHasilUSGThyroid;
     private widget.MenuItem MnPenilaianPreInduksi,MnHasilPemeriksaanUSG,MnHasilPemeriksaanUSGUrologi,MnHasilPemeriksaanUSGGynecologi,MnHasilPemeriksaanEKG,MnSudahTerbitSEP,MnPenatalaksanaanTerapiOkupasi,MnHasilPemeriksaanUSGNeonatus,
                                   MnHasilEndoskopiFaringLaring,MnHasilEndoskopiHidung,MnHasilEndoskopiTelinga,MnPenilaianPasienImunitasRendah,MnCatatanKeseimbanganCairan,MnCatatanObservasiCHBP,MnCatatanObservasiInduksiPersalinan,
                                   MnPermintaanKonsultasiMedik,MnDataOperasi,MnDataKonsultasiMedik,MnSkriningMerokokUsiaSekolahRemaja,MnSkriningKekerasanPadaWanita,MnSkriningObesitas,MnSkriningRisikoKankerPayudara,MnSkriningRisikoKankerParu,
@@ -18461,7 +18461,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnHasilPemeriksaanUSG.setPreferredSize(new java.awt.Dimension(200, 26));
         MnHasilPemeriksaanUSG.addActionListener(this::MnHasilPemeriksaanUSGActionPerformed);
         
-        MnHasilUSGAbdomen = new javax.swing.JMenuItem();
+        MnHasilUSGAbdomen = new widget.MenuItem();
         MnHasilUSGAbdomen.setBackground(new java.awt.Color(255, 255, 254));
         MnHasilUSGAbdomen.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnHasilUSGAbdomen.setForeground(new java.awt.Color(50, 50, 50));
@@ -18473,7 +18473,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnHasilUSGAbdomen.setPreferredSize(new java.awt.Dimension(200, 26));
         MnHasilUSGAbdomen.addActionListener(this::MnHasilUSGAbdomenActionPerformed);
 
-        MnHasilUSGAppendix = new javax.swing.JMenuItem();
+        MnHasilUSGAppendix = new widget.MenuItem();
         MnHasilUSGAppendix.setBackground(new java.awt.Color(255, 255, 254));
         MnHasilUSGAppendix.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnHasilUSGAppendix.setForeground(new java.awt.Color(50, 50, 50));
@@ -18485,7 +18485,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnHasilUSGAppendix.setPreferredSize(new java.awt.Dimension(200, 26));
         MnHasilUSGAppendix.addActionListener(this::MnHasilUSGAppendixActionPerformed);
 
-        MnHasilUSGHepar = new javax.swing.JMenuItem();
+        MnHasilUSGHepar = new widget.MenuItem();
         MnHasilUSGHepar.setBackground(new java.awt.Color(255, 255, 254));
         MnHasilUSGHepar.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnHasilUSGHepar.setForeground(new java.awt.Color(50, 50, 50));
@@ -18497,7 +18497,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnHasilUSGHepar.setPreferredSize(new java.awt.Dimension(200, 26));
         MnHasilUSGHepar.addActionListener(this::MnHasilUSGHeparActionPerformed);
 
-        MnHasilUSGMamma = new javax.swing.JMenuItem();
+        MnHasilUSGMamma = new widget.MenuItem();
         MnHasilUSGMamma.setBackground(new java.awt.Color(255, 255, 254));
         MnHasilUSGMamma.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnHasilUSGMamma.setForeground(new java.awt.Color(50, 50, 50));
@@ -18509,7 +18509,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnHasilUSGMamma.setPreferredSize(new java.awt.Dimension(200, 26));
         MnHasilUSGMamma.addActionListener(this::MnHasilUSGMammaActionPerformed);
 
-        MnHasilUSGScrotum = new javax.swing.JMenuItem();
+        MnHasilUSGScrotum = new widget.MenuItem();
         MnHasilUSGScrotum.setBackground(new java.awt.Color(255, 255, 254));
         MnHasilUSGScrotum.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnHasilUSGScrotum.setForeground(new java.awt.Color(50, 50, 50));
@@ -18521,7 +18521,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnHasilUSGScrotum.setPreferredSize(new java.awt.Dimension(200, 26));
         MnHasilUSGScrotum.addActionListener(this::MnHasilUSGScrotumActionPerformed);
 
-        MnHasilUSGThyroid = new javax.swing.JMenuItem();
+        MnHasilUSGThyroid = new widget.MenuItem();
         MnHasilUSGThyroid.setBackground(new java.awt.Color(255, 255, 254));
         MnHasilUSGThyroid.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         MnHasilUSGThyroid.setForeground(new java.awt.Color(50, 50, 50));

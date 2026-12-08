@@ -264,20 +264,20 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         btnPetugas = new widget.Button();
         jPanel1 = new javax.swing.JPanel();
         panelisi3 = new widget.panelisi();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
-        LCount1 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
-        LCount2 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
-        LCount3 = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
+        jLabel12 = new widget.Label();
+        LCount1 = new widget.Label();
+        jLabel13 = new widget.Label();
+        LCount2 = new widget.Label();
+        jLabel14 = new widget.Label();
+        LCount3 = new widget.Label();
         panelisi1 = new widget.panelisi();
         label17 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
         BtnAll = new widget.Button();
-        jLabel15 = new javax.swing.JLabel();
+        jLabel15 = new widget.Label();
         BtnBayar = new widget.Button();
         BtnPrint = new widget.Button();
         BtnCari1 = new widget.Button();
@@ -508,6 +508,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         panelisi3.setPreferredSize(new java.awt.Dimension(99, 44));
         panelisi3.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 9));
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -516,6 +517,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         jLabel10.setPreferredSize(new java.awt.Dimension(87, 23));
         panelisi3.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -524,6 +526,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         LCount.setPreferredSize(new java.awt.Dimension(142, 23));
         panelisi3.add(LCount);
 
+        jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel12.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(50, 50, 50));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -532,6 +535,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         jLabel12.setPreferredSize(new java.awt.Dimension(45, 23));
         panelisi3.add(jLabel12);
 
+        LCount1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount1.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount1.setForeground(new java.awt.Color(50, 50, 50));
         LCount1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -540,6 +544,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         LCount1.setPreferredSize(new java.awt.Dimension(142, 23));
         panelisi3.add(LCount1);
 
+        jLabel13.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel13.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel13.setForeground(new java.awt.Color(50, 50, 50));
         jLabel13.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -548,6 +553,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         jLabel13.setPreferredSize(new java.awt.Dimension(60, 23));
         panelisi3.add(jLabel13);
 
+        LCount2.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount2.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount2.setForeground(new java.awt.Color(50, 50, 50));
         LCount2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -556,6 +562,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         LCount2.setPreferredSize(new java.awt.Dimension(102, 23));
         panelisi3.add(LCount2);
 
+        jLabel14.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel14.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel14.setForeground(new java.awt.Color(50, 50, 50));
         jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -564,6 +571,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         jLabel14.setPreferredSize(new java.awt.Dimension(70, 23));
         panelisi3.add(jLabel14);
 
+        LCount3.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount3.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount3.setForeground(new java.awt.Color(50, 50, 50));
         LCount3.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -626,6 +634,7 @@ public final class KeuanganRVPBPJS extends javax.swing.JDialog {
         });
         panelisi1.add(BtnAll);
 
+        jLabel15.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel15.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel15.setForeground(new java.awt.Color(50, 50, 50));
         jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -3685,10 +3694,10 @@ private void MnDetailPiutangActionPerformed(java.awt.event.ActionEvent evt) {//G
     private widget.Button BtnKeluar;
     private widget.Button BtnPrint;
     private widget.TextBox KdPetugas;
-    private javax.swing.JLabel LCount;
-    private javax.swing.JLabel LCount1;
-    private javax.swing.JLabel LCount2;
-    private javax.swing.JLabel LCount3;
+    private widget.Label LCount;
+    private widget.Label LCount1;
+    private widget.Label LCount2;
+    private widget.Label LCount3;
     private widget.MenuItem MnDetailPiutang;
     private widget.TextBox NmPetugas;
     private widget.ScrollPane Scroll;
@@ -3697,12 +3706,12 @@ private void MnDetailPiutangActionPerformed(java.awt.event.ActionEvent evt) {//G
     private widget.Tanggal Tanggal;
     private widget.Button btnPetugas;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.Label jLabel11;
-    private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
+    private widget.Label jLabel12;
+    private widget.Label jLabel13;
+    private widget.Label jLabel14;
+    private widget.Label jLabel15;
     private javax.swing.JPanel jPanel1;
     private widget.PopupMenu jPopupMenu1;
     private widget.Label label17;

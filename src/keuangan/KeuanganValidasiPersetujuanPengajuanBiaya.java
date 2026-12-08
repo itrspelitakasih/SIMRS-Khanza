@@ -172,10 +172,10 @@ public final class KeuanganValidasiPersetujuanPengajuanBiaya extends javax.swing
         BtnCari = new widget.Button();
         BtnAll = new widget.Button();
         panelisi1 = new widget.panelisi();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
-        LCount1 = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
+        jLabel12 = new widget.Label();
+        LCount1 = new widget.Label();
         BtnBayar = new widget.Button();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
@@ -309,6 +309,7 @@ public final class KeuanganValidasiPersetujuanPengajuanBiaya extends javax.swing
         panelisi1.setPreferredSize(new java.awt.Dimension(55, 55));
         panelisi1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 9));
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -317,6 +318,7 @@ public final class KeuanganValidasiPersetujuanPengajuanBiaya extends javax.swing
         jLabel10.setPreferredSize(new java.awt.Dimension(100, 23));
         panelisi1.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -325,6 +327,7 @@ public final class KeuanganValidasiPersetujuanPengajuanBiaya extends javax.swing
         LCount.setPreferredSize(new java.awt.Dimension(140, 23));
         panelisi1.add(LCount);
 
+        jLabel12.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel12.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(50, 50, 50));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -333,6 +336,7 @@ public final class KeuanganValidasiPersetujuanPengajuanBiaya extends javax.swing
         jLabel12.setPreferredSize(new java.awt.Dimension(45, 23));
         panelisi1.add(jLabel12);
 
+        LCount1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount1.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount1.setForeground(new java.awt.Color(50, 50, 50));
         LCount1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -886,14 +890,14 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Button BtnKeluar;
     private widget.Button BtnPegawai;
     private widget.Button BtnPrint;
-    private javax.swing.JLabel LCount;
-    private javax.swing.JLabel LCount1;
+    private widget.Label LCount;
+    private widget.Label LCount1;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
     private widget.TextBox TKd;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel12;
+    private widget.Label jLabel10;
+    private widget.Label jLabel12;
     private javax.swing.JPanel jPanel1;
     private widget.TextBox kdpegawai;
     private widget.Label label17;

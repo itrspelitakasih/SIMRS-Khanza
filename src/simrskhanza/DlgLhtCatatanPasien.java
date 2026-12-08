@@ -127,7 +127,7 @@ public final class DlgLhtCatatanPasien extends javax.swing.JDialog {
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
         BtnAll = new widget.Button();
-        jLabel10 = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
 
@@ -234,6 +234,7 @@ public final class DlgLhtCatatanPasien extends javax.swing.JDialog {
         });
         panelGlass5.add(BtnAll);
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50,50,50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -684,7 +685,7 @@ private void MnCatatanPasienActionPerformed(java.awt.event.ActionEvent evt) {//G
     private widget.TextBox TCari;
     private widget.TextBox TKd;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.PopupMenu jPopupMenu1;
     private widget.Label label17;
     private widget.panelisi panelGlass5;

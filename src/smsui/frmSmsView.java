@@ -47,15 +47,15 @@ public class frmSmsView extends javax.swing.JFrame {
 
         panelJudul1 = new widget.PanelJudul();
         jLabel2 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
+        jLabel1 = new widget.Label();
         panel1 = new widget.Panel();
-        jLabel5 = new javax.swing.JLabel();
+        jLabel5 = new widget.Label();
         internalFrame1 = new widget.InternalFrame();
         panelIndikator1 = new smsui.PanelIndikator();
         panelStatus1 = new smsui.PanelStatus();
         scrollPane1 = new widget.ScrollPane();
         logArea = new widget.TextArea();
-        jPanel1 = new javax.swing.JPanel();
+        jPanel1 = new widget.InternalFrame();
         BtnService = new widget.Button();
         BtnPesan = new widget.Button();
         BtnKeluar = new widget.Button();
@@ -69,6 +69,7 @@ public class frmSmsView extends javax.swing.JFrame {
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/smsimage/phone.png"))); // NOI18N
         panelJudul1.add(jLabel2, java.awt.BorderLayout.WEST);
 
+        jLabel1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel1.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(240, 250, 230));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -81,6 +82,7 @@ public class frmSmsView extends javax.swing.JFrame {
         panel1.setPreferredSize(new java.awt.Dimension(440, 25));
         panel1.setLayout(new java.awt.BorderLayout());
 
+        jLabel5.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel5.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(240, 250, 230));
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -263,10 +265,10 @@ public class frmSmsView extends javax.swing.JFrame {
     private widget.Button BtnPesan;
     private widget.Button BtnService;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel1;
+    private widget.Label jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JPanel jPanel1;
+    private widget.Label jLabel5;
+    private widget.InternalFrame jPanel1;
     private widget.TextArea logArea;
     private widget.Panel panel1;
     private smsui.PanelIndikator panelIndikator1;

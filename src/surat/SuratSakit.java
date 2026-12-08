@@ -175,7 +175,7 @@ public final class SuratSakit extends javax.swing.JDialog {
         BtnPrint = new widget.Button();
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
-        CbPassword = new javax.swing.JComboBox<>();
+        CbPassword = new widget.ComboBox();
         BtnKirimGOWa = new widget.Button();
         panelGlass9 = new widget.panelisi();
         jLabel19 = new widget.Label();
@@ -1221,7 +1221,7 @@ public final class SuratSakit extends javax.swing.JDialog {
     private widget.Button BtnKirimGOWa;
     private widget.Button BtnPrint;
     private widget.Button BtnSimpan;
-    private javax.swing.JComboBox<String> CbPassword;
+    private widget.ComboBox CbPassword;
     private widget.CekBox ChkInput;
     private widget.Tanggal DTPCari1;
     private widget.Tanggal DTPCari2;

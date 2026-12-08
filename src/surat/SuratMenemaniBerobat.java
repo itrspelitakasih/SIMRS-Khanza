@@ -132,7 +132,7 @@ public final class SuratMenemaniBerobat extends javax.swing.JDialog {
     private void initComponents() {
 
         jPopupMenu1 = new javax.swing.JPopupMenu();
-        MnCetakSuratSakit5 = new javax.swing.JMenuItem();
+        MnCetakSuratSakit5 = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
         tbObat = new widget.Table();
@@ -145,7 +145,7 @@ public final class SuratMenemaniBerobat extends javax.swing.JDialog {
         BtnPrint = new widget.Button();
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
-        CbPassword = new javax.swing.JComboBox<>();
+        CbPassword = new widget.ComboBox();
         BtnKirimGOWa = new widget.Button();
         panelGlass9 = new widget.panelisi();
         jLabel19 = new widget.Label();
@@ -990,14 +990,14 @@ public final class SuratMenemaniBerobat extends javax.swing.JDialog {
     private widget.Button BtnKirimGOWa;
     private widget.Button BtnPrint;
     private widget.Button BtnSimpan;
-    private javax.swing.JComboBox<String> CbPassword;
+    private widget.ComboBox CbPassword;
     private widget.CekBox ChkInput;
     private widget.Tanggal DTPCari1;
     private widget.Tanggal DTPCari2;
     private widget.PanelBiasa FormInput;
     private widget.Label LCount;
     private widget.TextBox LamaSakit;
-    private javax.swing.JMenuItem MnCetakSuratSakit5;
+    private widget.MenuItem MnCetakSuratSakit5;
     private widget.TextBox NoSurat;
     private javax.swing.JPanel PanelInput;
     private widget.ScrollPane Scroll;

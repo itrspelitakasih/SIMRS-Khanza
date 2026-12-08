@@ -175,7 +175,7 @@ public final class ApotekBPJSResepObat extends javax.swing.JDialog {
         tbKamar = new widget.Table();
         panelGlass6 = new widget.panelisi();
         jLabel18 = new widget.Label();
-        JnsObat = new javax.swing.JComboBox<>();
+        JnsObat = new widget.ComboBox();
         jLabel19 = new widget.Label();
         DTPCari1 = new widget.Tanggal();
         jLabel25 = new widget.Label();
@@ -740,7 +740,7 @@ public final class ApotekBPJSResepObat extends javax.swing.JDialog {
     private widget.Button BtnPrint;
     private widget.Tanggal DTPCari1;
     private widget.Tanggal DTPCari2;
-    private javax.swing.JComboBox<String> JnsObat;
+    private widget.ComboBox JnsObat;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
     private widget.InternalFrame internalFrame1;

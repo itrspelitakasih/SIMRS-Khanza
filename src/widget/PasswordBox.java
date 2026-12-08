@@ -25,6 +25,13 @@ import javax.swing.plaf.basic.BasicPasswordFieldUI;
 
 public class PasswordBox extends JPasswordField {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+
     private static final long serialVersionUID = 3L;
 
     static final Color AKSEN_GELAP  = new Color(0x5AA9F0);                  

@@ -588,7 +588,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
 
         Kd2 = new widget.TextBox();
         jPopupMenu1 = new widget.PopupMenu();
-        UploadPDF = new javax.swing.JMenuItem();
+        UploadPDF = new widget.MenuItem();
         MnCetakNota = new widget.MenuItem();
         MnUbahDokterPetugas = new widget.MenuItem();
         ppBerkasDigital = new widget.MenuItem();
@@ -3850,7 +3850,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
     private widget.Tanggal Tgl2;
     private widget.Label TglDicari;
     private widget.TextBox Umur;
-    private javax.swing.JMenuItem UploadPDF;
+    private widget.MenuItem UploadPDF;
     private javax.swing.JDialog WindowGantiDokterParamedis;
     private widget.Button btnAmbilPhoto;
     private widget.Button btnAmbilPhoto1;

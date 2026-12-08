@@ -322,7 +322,7 @@
                 <Property name="verticalGap" type="int" value="9"/>
               </Layout>
               <SubComponents>
-                <Component class="javax.swing.JLabel" name="jLabel10">
+                <Component class="widget.Label" name="jLabel10">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Tahoma" size="11" style="0"/>
@@ -336,9 +336,10 @@
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                       <Dimension value="[76, 23]"/>
                     </Property>
+                    <Property name="horizontalTextPosition" type="int" value="11"/>
                   </Properties>
                 </Component>
-                <Component class="javax.swing.JLabel" name="LCount">
+                <Component class="widget.Label" name="LCount">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Tahoma" size="11" style="0"/>
@@ -352,9 +353,10 @@
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                       <Dimension value="[140, 23]"/>
                     </Property>
+                    <Property name="horizontalTextPosition" type="int" value="11"/>
                   </Properties>
                 </Component>
-                <Component class="javax.swing.JLabel" name="jLabel11">
+                <Component class="widget.Label" name="jLabel11">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Tahoma" size="11" style="0"/>
@@ -368,9 +370,10 @@
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                       <Dimension value="[76, 23]"/>
                     </Property>
+                    <Property name="horizontalTextPosition" type="int" value="11"/>
                   </Properties>
                 </Component>
-                <Component class="javax.swing.JLabel" name="LCount1">
+                <Component class="widget.Label" name="LCount1">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Tahoma" size="11" style="0"/>
@@ -384,6 +387,7 @@
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                       <Dimension value="[125, 23]"/>
                     </Property>
+                    <Property name="horizontalTextPosition" type="int" value="11"/>
                   </Properties>
                 </Component>
                 <Component class="widget.Button" name="BtnSimpan">

@@ -15,6 +15,18 @@ import usu.widget.text.DefaultDocument;
  */
 public class FormatterBox extends FormatedTextBox {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
+
     /*
      * Serial version UID
      */

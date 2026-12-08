@@ -28,6 +28,18 @@ import javax.swing.plaf.SeparatorUI;
 import javax.swing.plaf.basic.BasicPopupMenuUI;
 
 public class PopupMenu extends JPopupMenu {
+
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
     private static final long serialVersionUID = 1L;
     static final int   TEMBUS = 228;
     static final Color LATAR  = new Color(255, 255, 254, TEMBUS);

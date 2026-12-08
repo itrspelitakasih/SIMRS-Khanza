@@ -20,6 +20,18 @@ import javax.swing.JDesktopPane;
  * @author dosen
  */
 public class Desktop extends JDesktopPane {
+
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
     private static final long serialVersionUID = -1;
     private BufferedImage gradientImage;
     /*private Color black =Color.lightGray.darker().darker().darker();

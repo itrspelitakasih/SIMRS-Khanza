@@ -22,6 +22,18 @@ import javax.swing.plaf.basic.BasicMenuUI;
 
 public class Menu extends JMenu {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
+
     private static final long serialVersionUID = 1L;
 
     static final Color AKSEN       = new Color(30, 120, 210);     
@@ -148,6 +160,13 @@ public class Menu extends JMenu {
         Dimension d = super.getPreferredSize();
         if (modeDesain()) {
             return d;
+        }
+        // RSPK: lebar dari form (setPreferredSize) dilebarkan bila teks tidak muat
+        if (isPreferredSizeSet() && getUI() != null) {
+            Dimension alami = getUI().getPreferredSize(this);
+            if (alami != null && alami.width > d.width) {
+                d = new Dimension(alami.width, d.height);
+            }
         }
         if (!isPreferredSizeSet() && !isTopLevelMenu() && d.height < TINGGI_MIN) {
             d.height = TINGGI_MIN;

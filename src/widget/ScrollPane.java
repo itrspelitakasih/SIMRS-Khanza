@@ -18,6 +18,18 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
 public class ScrollPane extends JScrollPane {
 
+    // RSPK: font & judul border diatur terpusat di widget.FontUI
+    @Override
+    public void setFont(java.awt.Font f) {
+        super.setFont(FontUI.ubah(f));
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border b) {
+        super.setBorder(FontUI.ubahBorder(b));
+    }
+
+
     private static final long serialVersionUID = 2L;
 
     static final Color AKSEN_DEFAULT = new Color(0x1E78D2);

@@ -171,12 +171,22 @@ public final class KelengkapanBerkasRME {
         javax.swing.JPanel wadah = new javax.swing.JPanel(new java.awt.BorderLayout(0, 0));
         wadah.setName("wadahKelengkapanBerkas");
         wadah.setOpaque(false);
+        // RSPK: panel bisa disembunyikan/ditampilkan lewat strip tipis di kirinya (default tampil).
+        // Saat disembunyikan isi panel tidak dimuat (tidak ada query); saat ditampilkan lagi dimuat untuk baris terpilih.
+        final TombolSisi tombol = new TombolSisi();
+        javax.swing.JPanel sisi = new javax.swing.JPanel(new java.awt.BorderLayout(0, 0));
+        sisi.setName("sisiKelengkapanBerkas");
+        sisi.setOpaque(false);
+        sisi.add(tombol, java.awt.BorderLayout.WEST);
+        sisi.add(panel, java.awt.BorderLayout.CENTER);
         wadah.add(tengah, java.awt.BorderLayout.CENTER);
-        wadah.add(panel, java.awt.BorderLayout.EAST);
+        wadah.add(sisi, java.awt.BorderLayout.EAST);
         induk.add(wadah, posisi == null ? java.awt.BorderLayout.CENTER : posisi);
 
         final javax.swing.JTable[] sumber = {null};
-        final javax.swing.Timer jeda = new javax.swing.Timer(300, ev -> muatPanel(label, sumber[0], tabel, kolomNoRawat));
+        final javax.swing.Timer jeda = new javax.swing.Timer(300, ev -> {
+            if (panel.isVisible()) muatPanel(label, sumber[0], tabel, kolomNoRawat);
+        });
         jeda.setRepeats(false);
         for (final javax.swing.JTable t : tabel) {
             t.getSelectionModel().addListSelectionListener(ev -> {
@@ -184,6 +194,68 @@ public final class KelengkapanBerkasRME {
                 sumber[0] = t;
                 jeda.restart();
             });
+        }
+        tombol.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                boolean tampil = !panel.isVisible();
+                panel.setVisible(tampil);
+                tombol.setTampil(tampil);
+                wadah.revalidate();
+                wadah.repaint();
+                if (tampil) jeda.restart();
+            }
+        });
+    }
+
+    /** Strip tipis di kiri panel: panah sembunyikan/tampilkan, teks tegak "Kelengkapan Berkas RME" saat panel tersembunyi. */
+    private static final class TombolSisi extends javax.swing.JComponent {
+        private boolean tampil = true;
+        private boolean diatas = false;
+
+        TombolSisi() {
+            setPreferredSize(new java.awt.Dimension(16, 100));
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 11));
+            setTampil(true);
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override public void mouseEntered(java.awt.event.MouseEvent e) { diatas = true; repaint(); }
+                @Override public void mouseExited(java.awt.event.MouseEvent e) { diatas = false; repaint(); }
+            });
+        }
+
+        void setTampil(boolean t) {
+            tampil = t;
+            setPreferredSize(new java.awt.Dimension(t ? 16 : 22, 100));
+            setToolTipText(t ? "Sembunyikan Kelengkapan Berkas RME" : "Tampilkan Kelengkapan Berkas RME");
+            revalidate();
+            repaint();
+        }
+
+        @Override protected void paintComponent(java.awt.Graphics g0) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+            g.setColor(diatas ? new java.awt.Color(214, 234, 250) : new java.awt.Color(238, 242, 246));
+            g.fillRect(0, 0, w, h);
+            g.setColor(new java.awt.Color(215, 215, 215));
+            g.drawRect(0, 0, w - 1, h - 1);
+            // panah: ▶ (sembunyikan ke kanan) saat tampil, ◀ (tampilkan) saat tersembunyi
+            g.setColor(new java.awt.Color(40, 110, 180));
+            int cx = w / 2, cy = 16;
+            java.awt.Polygon p = new java.awt.Polygon();
+            if (tampil) { p.addPoint(cx - 3, cy - 5); p.addPoint(cx + 3, cy); p.addPoint(cx - 3, cy + 5); }
+            else        { p.addPoint(cx + 3, cy - 5); p.addPoint(cx - 3, cy); p.addPoint(cx + 3, cy + 5); }
+            g.fillPolygon(p);
+            if (!tampil) {
+                String teks = "Kelengkapan Berkas RME";
+                java.awt.FontMetrics fm = g.getFontMetrics();
+                g.setColor(new java.awt.Color(50, 50, 50));
+                g.translate(cx + fm.getAscent() / 2 - 1, 32 + fm.stringWidth(teks));
+                g.rotate(-Math.PI / 2);
+                g.drawString(teks, 0, 0);
+            }
+            g.dispose();
         }
     }
 

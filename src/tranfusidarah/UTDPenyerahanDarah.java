@@ -267,7 +267,7 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
         label20 = new widget.Label();
         LKembali = new widget.Label();
         panelisi6 = new widget.panelisi();
-        jPanel3 = new javax.swing.JPanel();
+        jPanel3 = new widget.InternalFrame();
         panelisi7 = new widget.panelisi();
         label13 = new widget.Label();
         TCariMedis = new widget.TextBox();
@@ -275,7 +275,7 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
         BtnAll1 = new widget.Button();
         Scroll1 = new widget.ScrollPane();
         tbMedis = new widget.Table();
-        jPanel4 = new javax.swing.JPanel();
+        jPanel4 = new widget.InternalFrame();
         panelisi8 = new widget.panelisi();
         label17 = new widget.Label();
         TCariNonMedis = new widget.TextBox();
@@ -1776,8 +1776,8 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
     private widget.Label jLabel13;
     private widget.Label jLabel17;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
+    private widget.InternalFrame jPanel3;
+    private widget.InternalFrame jPanel4;
     private widget.TextBox keterangan;
     private widget.Label label10;
     private widget.Label label11;

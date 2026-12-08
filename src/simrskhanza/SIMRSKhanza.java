@@ -24,6 +24,7 @@ public class SIMRSKhanza {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+        widget.FontUI.pasangDefault(); // RSPK: font UI Tahoma terpusat (lihat widget.FontUI)
         GoWAService.startQueueWorker();
         fungsi.PemantauFreeze.mulai();
         WidgetUtilities.invokeLater(() -> {

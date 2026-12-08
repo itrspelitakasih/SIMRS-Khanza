@@ -1,6 +1,27 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.16 (08-12-2026)
+----------------------------------------
+Perbaikan Tampilan:
+- Huruf aplikasi diseragamkan memakai Tahoma di semua form. Klien
+  Ubuntu kini ikut memakai Tahoma (dibawa di folder font), sehingga
+  tulisan tidak lagi melebar dan terpotong.
+- Tombol, label, kotak centang dan pilihan yang tulisannya tidak
+  muat kini otomatis merapat/mengecil sedikit agar tidak terpotong
+  (mis. tombol Simpan, Baru, Hapus di bagian bawah form).
+- Menu yang tulisannya panjang kini otomatis melebar.
+- Komponen form lama diseragamkan memakai gaya tampilan SIMRS.
+
+Fitur Baru:
+- Panel Kelengkapan Berkas RME (Registrasi, Rawat Jalan, Rawat Inap,
+  IGD) bisa disembunyikan/ditampilkan dengan klik strip panah di
+  kiri panel. Saat form dibuka panel selalu tampil.
+- Registrasi kini juga menampilkan panel Kelengkapan Berkas RME.
+- Ekspor Rincian billing ranap (sheet Per Kelompok): materai
+  dikeluarkan dari Obat/Alkes dan ditampilkan di bawah Administrasi,
+  tidak ikut kena diskon obat.
+
 Versi 202612.15 (06-12-2026)
 ----------------------------------------
 Fitur Baru (update SIMRS Khanza pusat):

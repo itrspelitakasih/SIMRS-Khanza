@@ -354,8 +354,8 @@ public class DlgCariPermintaanLabMB extends javax.swing.JDialog {
         jLabel26 = new widget.Label();
         TanggalPulang = new widget.Tanggal();
         WindowTerkirim = new javax.swing.JDialog();
-        jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
+        jLabel1 = new widget.Label();
+        jButton1 = new widget.Button();
         internalFrame1 = new widget.InternalFrame();
         jPanel2 = new javax.swing.JPanel();
         panelGlass8 = new widget.panelisi();
@@ -468,6 +468,8 @@ public class DlgCariPermintaanLabMB extends javax.swing.JDialog {
         WindowTerkirim.setResizable(false);
         WindowTerkirim.getContentPane().setLayout(null);
 
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        jLabel1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel1.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel1.setText("Berhasil terkirim..!!");
         jLabel1.setName("jLabel1"); // NOI18N
@@ -3497,8 +3499,8 @@ private void tbLabRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private widget.InternalFrame internalFrame2;
     private widget.InternalFrame internalFrame3;
     private widget.InternalFrame internalFrame5;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JLabel jLabel1;
+    private widget.Button jButton1;
+    private widget.Label jLabel1;
     private widget.Label jLabel10;
     private widget.Label jLabel14;
     private widget.Label jLabel15;

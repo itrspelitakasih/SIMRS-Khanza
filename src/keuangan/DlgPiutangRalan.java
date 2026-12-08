@@ -140,8 +140,8 @@ public final class DlgPiutangRalan extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         label10 = new widget.Label();
         LCount2 = new widget.Label();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
         panelisi4 = new widget.panelisi();
@@ -293,6 +293,7 @@ public final class DlgPiutangRalan extends javax.swing.JDialog {
         LCount2.setPreferredSize(new java.awt.Dimension(40, 23));
         panelGlass5.add(LCount2);
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -301,6 +302,7 @@ public final class DlgPiutangRalan extends javax.swing.JDialog {
         jLabel10.setPreferredSize(new java.awt.Dimension(50, 23));
         panelGlass5.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -1041,7 +1043,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.Button BtnSeek2;
     private widget.TextBox KdPerusahaan;
     private widget.TextBox KdPoli;
-    private javax.swing.JLabel LCount;
+    private widget.Label LCount;
     private widget.Label LCount2;
     private widget.MenuItem MnBilling;
     private widget.TextBox NmPerusahaan;
@@ -1052,7 +1054,7 @@ private void BtnCari1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.Tanggal Tgl1;
     private widget.Tanggal Tgl2;
     private widget.InternalFrame internalFrame1;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.PopupMenu jPopupMenu1;
     private widget.TextBox kdpenjab;
     private widget.Label label10;

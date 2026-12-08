@@ -219,7 +219,7 @@ public final class InventarisKoleksi extends javax.swing.JDialog {
         nm_produsen = new widget.TextBox();
         jLabel19 = new widget.Label();
         asal_barang = new widget.ComboBox();
-        jPanel1 = new javax.swing.JPanel();
+        jPanel1 = new widget.InternalFrame();
         btnRuang = new widget.Button();
         nm_ruang = new widget.TextBox();
         id_ruang = new widget.TextBox();
@@ -1706,7 +1706,7 @@ private void ppBarcodeBtnPrintActionPerformed(java.awt.event.ActionEvent evt) {/
     private widget.Label jLabel19;
     private widget.Label jLabel6;
     private widget.Label jLabel7;
-    private javax.swing.JPanel jPanel1;
+    private widget.InternalFrame jPanel1;
     private javax.swing.JPanel jPanel3;
     private widget.TextBox kode_barang;
     private widget.Label label1;

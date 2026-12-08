@@ -219,10 +219,10 @@ public final class KeuanganHutangObatBelumLunas extends javax.swing.JDialog {
         BtnCari = new widget.Button();
         BtnAll = new widget.Button();
         panelisi1 = new widget.panelisi();
-        jLabel10 = new javax.swing.JLabel();
-        LCount = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        LCount1 = new javax.swing.JLabel();
+        jLabel10 = new widget.Label();
+        LCount = new widget.Label();
+        jLabel11 = new widget.Label();
+        LCount1 = new widget.Label();
         BtnBayar = new widget.Button();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
@@ -561,6 +561,7 @@ public final class KeuanganHutangObatBelumLunas extends javax.swing.JDialog {
         panelisi1.setPreferredSize(new java.awt.Dimension(55, 55));
         panelisi1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 9));
 
+        jLabel10.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setForeground(new java.awt.Color(50, 50, 50));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -569,6 +570,7 @@ public final class KeuanganHutangObatBelumLunas extends javax.swing.JDialog {
         jLabel10.setPreferredSize(new java.awt.Dimension(76, 23));
         panelisi1.add(jLabel10);
 
+        LCount.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount.setForeground(new java.awt.Color(50, 50, 50));
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -577,6 +579,7 @@ public final class KeuanganHutangObatBelumLunas extends javax.swing.JDialog {
         LCount.setPreferredSize(new java.awt.Dimension(150, 23));
         panelisi1.add(LCount);
 
+        jLabel11.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         jLabel11.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(50, 50, 50));
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
@@ -585,6 +588,7 @@ public final class KeuanganHutangObatBelumLunas extends javax.swing.JDialog {
         jLabel11.setPreferredSize(new java.awt.Dimension(56, 23));
         panelisi1.add(jLabel11);
 
+        LCount1.setHorizontalTextPosition(javax.swing.SwingConstants.TRAILING);
         LCount1.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         LCount1.setForeground(new java.awt.Color(50, 50, 50));
         LCount1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -1869,8 +1873,8 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.TextBox KodeSuplier;
     private widget.TextBox KodeTransaksi;
     private widget.TextBox KotaAtasNamaRekening;
-    private javax.swing.JLabel LCount;
-    private javax.swing.JLabel LCount1;
+    private widget.Label LCount;
+    private widget.Label LCount1;
     private widget.editorpane LoadHTML;
     private widget.TextBox MetodePembayaran;
     private widget.TextBox NamaSuplier;
@@ -1891,10 +1895,10 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Tanggal TglTempo2;
     private widget.InternalFrame internalFrame1;
     private widget.InternalFrame internalFrame4;
-    private javax.swing.JLabel jLabel10;
+    private widget.Label jLabel10;
     private widget.Label jLabel102;
     private widget.Label jLabel103;
-    private javax.swing.JLabel jLabel11;
+    private widget.Label jLabel11;
     private widget.Label jLabel12;
     private widget.Label jLabel99;
     private javax.swing.JPanel jPanel1;

@@ -417,6 +417,7 @@ public final class DlgReg extends javax.swing.JDialog {
     public DlgReg(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        fungsi.KelengkapanBerkasRME.pasangPanelDaftar(TabRawat,new javax.swing.JTable[]{tbPetugas,tbPetugas2},new int[]{2,1}); // RSPK: panel kelengkapan berkas RME
         initRegistrasi();
 
         this.setLocation(8,1);
@@ -787,12 +788,12 @@ public final class DlgReg extends javax.swing.JDialog {
         MnPenilaianAwalMedisRalanFisikRehabilitasi = new widget.MenuItem();
         MnPenilaianAwalMedisHemodialisa = new widget.MenuItem();
         MnHasilPemeriksaanUSG = new widget.MenuItem();
-        MnHasilUSGAbdomen = new javax.swing.JMenuItem();
-        MnHasilUSGAppendix = new javax.swing.JMenuItem();
-        MnHasilUSGHepar = new javax.swing.JMenuItem();
-        MnHasilUSGMamma = new javax.swing.JMenuItem();
-        MnHasilUSGScrotum = new javax.swing.JMenuItem();
-        MnHasilUSGThyroid = new javax.swing.JMenuItem();
+        MnHasilUSGAbdomen = new widget.MenuItem();
+        MnHasilUSGAppendix = new widget.MenuItem();
+        MnHasilUSGHepar = new widget.MenuItem();
+        MnHasilUSGMamma = new widget.MenuItem();
+        MnHasilUSGScrotum = new widget.MenuItem();
+        MnHasilUSGThyroid = new widget.MenuItem();
         MnDokumentasiTindakanESWL = new widget.MenuItem();
         MnPenilaianFisioterapi = new widget.MenuItem();
         MnPenilaianPsikolog = new widget.MenuItem();
@@ -18237,7 +18238,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     //tambah tombol
     private widget.Button btn_riwayat,btn_CetakRM,CekBookingOnline,BookingRegistrasi; 
     // End of variables declaration//GEN-END:variables
-    private javax.swing.JMenuItem MnHasilUSGAbdomen, MnHasilUSGAppendix, MnHasilUSGHepar, MnHasilUSGMamma, MnHasilUSGScrotum, MnHasilUSGThyroid;
+    private widget.MenuItem MnHasilUSGAbdomen, MnHasilUSGAppendix, MnHasilUSGHepar, MnHasilUSGMamma, MnHasilUSGScrotum, MnHasilUSGThyroid;
     private widget.MenuItem MnSkorBromagePascaAnestesi,MnPenilaianRisikoJatuhDewasa,MnPenilaianRisikoJatuhAnak,MnPenilaianRisikoJatuhLansia,MnPenilaianRisikoJatuhNeonatus,MnPenilaianRisikoJatuhGeriatri,MnPenilaianRisikoJatuhPsikiatri,MnPenilaianLanjutanSkriningFungsional,
             MnPenilaianPreInduksi,MnHasilPemeriksaanUSGUrologi,MnHasilPemeriksaanUSGGynecologi,MnHasilPemeriksaanEKG,MnSudahTerbitSEP,MnPenatalaksanaanTerapiOkupasi,MnHasilPemeriksaanUSGNeonatus,MnHasilEndoskopiFaringLaring,MnHasilEndoskopiHidung,MnHasilEndoskopiTelinga,
             MnPenilaianPasienImunitasRendah,MnCatatanKeseimbanganCairan,MnCatatanObservasiCHBP,MnCatatanObservasiInduksiPersalinan,MnPermintaanKonsultasiMedik,MnDataOperasi,MnDataKonsultasiMedik,MnSkriningMerokokUsiaSekolahRemaja,MnSkriningKekerasanPadaWanita,MnSkriningObesitas,

@@ -278,7 +278,7 @@ public final class UTDDonor extends javax.swing.JDialog {
         TabRawat = new widget.TabPane();
         internalFrame2 = new widget.InternalFrame();
         panelisi5 = new widget.panelisi();
-        jPanel3 = new javax.swing.JPanel();
+        jPanel3 = new widget.InternalFrame();
         panelisi6 = new widget.panelisi();
         label10 = new widget.Label();
         TCariMedis = new widget.TextBox();
@@ -286,7 +286,7 @@ public final class UTDDonor extends javax.swing.JDialog {
         BtnAll1 = new widget.Button();
         Scroll1 = new widget.ScrollPane();
         tbMedis = new widget.Table();
-        jPanel4 = new javax.swing.JPanel();
+        jPanel4 = new widget.InternalFrame();
         panelisi7 = new widget.panelisi();
         label11 = new widget.Label();
         TCariNonMedis = new widget.TextBox();
@@ -2835,8 +2835,8 @@ public final class UTDDonor extends javax.swing.JDialog {
     private widget.Label jLabel8;
     private widget.Label jLabel9;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
+    private widget.InternalFrame jPanel3;
+    private widget.InternalFrame jPanel4;
     private widget.PopupMenu jPopupMenu1;
     private widget.Label label10;
     private widget.Label label11;

@@ -38,6 +38,7 @@ final class NotaPAMAExcel {
     private static final Pattern EKG=Pattern.compile("\\b(EKG|ECG)\\b",Pattern.CASE_INSENSITIVE);
     private static final String KATEGORI_ALKES="K13";
     private static final Pattern DISKON_BUKAN_OBAT=Pattern.compile("^\\s*Diskon\\s+(Alkes|Tindakan|Operasi|Laboratorium|Radiologi|Kamar)\\b",Pattern.CASE_INSENSITIVE);
+    private static final Pattern MATERAI=Pattern.compile("m[ae]t[ae]rai",Pattern.CASE_INSENSITIVE);
     private static final Pattern PERSEN=Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*%");
     private static final Pattern TAMBAHAN_ALKES=Pattern.compile("hand\\s*s?c?o+n|han?sa\\s*pla|plester|sarung\\s+tangan|\\bgloves?\\b",Pattern.CASE_INSENSITIVE);
     private static final List<String> STATUS_TINDAKAN=Arrays.asList(
@@ -379,6 +380,15 @@ final class NotaPAMAExcel {
         for(Map.Entry<String,Rekap> e:rekapAkhir.entrySet()){
             lain.add(new R("",e.getKey(),null,"",e.getValue().total,0));
         }
+        // RSPK: materai bukan obat -> keluar dari Obat/Alkes/BHP Operasi, di bawah Administrasi (sebelum diskon obat dihitung,
+        // jadi tidak ikut didiskon), sama dengan nota PAMA
+        LinkedHashMap<String,R> materai=new LinkedHashMap<>();
+        keluarkanMaterai(obat,materai);
+        keluarkanMaterai(obatok,materai);
+        keluarkanMaterai(alkes,materai);
+        for(R r:materai.values()){
+            if(Math.round(r.nilai)!=0) lain.add(r);
+        }
         lain.addAll(penutup);
 
         // pelayanan medis: per tanggal, visite paling atas
@@ -509,6 +519,17 @@ final class NotaPAMAExcel {
             org.apache.poi.ss.usermodel.Cell c=row.createCell(4);
             c.setCellValue((Double)o[1]);
             c.setCellStyle(angkaTebal);
+        }
+    }
+
+    /** RSPK: pindahkan baris materai/meterai (termasuk retur) dari daftar, dijumlah per nama barang */
+    private static void keluarkanMaterai(List<R> daftar,LinkedHashMap<String,R> materai){
+        for(java.util.Iterator<R> it=daftar.iterator();it.hasNext();){
+            R b=it.next();
+            if(b.ket==null||!MATERAI.matcher(b.ket).find()) continue;
+            String nama=b.ket.replaceFirst("(?i)^\\s*Retur\\s+","").trim();
+            materai.computeIfAbsent(nama.toUpperCase(),k->new R("",nama,null,"",0,0)).nilai+=b.nilai;
+            it.remove();
         }
     }
 
