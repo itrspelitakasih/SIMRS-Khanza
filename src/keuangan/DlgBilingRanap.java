@@ -3857,6 +3857,8 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         }else if(tbBilling.getRowCount()!=0){
             try{
                 Sequel.queryu2("delete from temporary_bayar_ranap"); 
+                // RSPK: baris nota dikumpulkan lalu disimpan sekaligus (fungsi.SisipanMassal), bukan satu INSERT per baris
+                fungsi.SisipanMassal sisip=new fungsi.SisipanMassal(koneksi,"temporary_bayar_ranap");
                 for(i=0;i<tbBilling.getRowCount();i++){  
                     if(tbBilling.getValueAt(i,0).toString().equals("true")){
                         biaya="";
@@ -3877,93 +3879,87 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         } catch (Exception e) {
                             totals="";
                         }
-                        pstemporary=koneksi.prepareStatement(sqlpstemporary);
-                        try {
-                            pstemporary.setString(1,i+"");
-                            pstemporary.setString(2,tbBilling.getValueAt(i,1).toString().replaceAll("'","`"));
-                            pstemporary.setString(3,tbBilling.getValueAt(i,2).toString().replaceAll("'","`"));
-                            pstemporary.setString(4,tbBilling.getValueAt(i,3).toString().replaceAll("'","`"));
-                            pstemporary.setString(5,biaya);
+                        String[] nt=new String[9];
+                            nt[0]=i+"";
+                            nt[1]=tbBilling.getValueAt(i,1).toString().replaceAll("'","`");
+                            nt[2]=tbBilling.getValueAt(i,2).toString().replaceAll("'","`");
+                            nt[3]=tbBilling.getValueAt(i,3).toString().replaceAll("'","`");
+                            nt[4]=biaya;
                             try {
-                                pstemporary.setString(6,tbBilling.getValueAt(i,5).toString().replaceAll("'","`"));
+                                nt[5]=tbBilling.getValueAt(i,5).toString().replaceAll("'","`");
                             } catch (Exception e) {
-                                pstemporary.setString(6,"");
+                                nt[5]="";
                             }                            
-                            pstemporary.setString(7,tambahan);
-                            pstemporary.setString(8,totals);
+                            nt[6]=tambahan;
+                            nt[7]=totals;
                             try {
-                                pstemporary.setString(9,tbBilling.getValueAt(i,8).toString().replaceAll("'","`"));  
+                                nt[8]=tbBilling.getValueAt(i,8).toString().replaceAll("'","`");  
                             } catch (Exception e) {
-                                pstemporary.setString(9,""); 
+                                nt[8]=""; 
                             }                              
-                            pstemporary.executeUpdate();                         
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        } finally{
-                            if(pstemporary!=null){
-                                pstemporary.close();
-                            }
-                        }                            
+                            sisip.tambah("?,?,?,?,?,?,?,?,?,'','','','','','','','',''",nt);                            
                     }                
                 }                
                 
                 if(ChkPiutang.isSelected()==false){ 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','','','','','','','','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','','','','','','','','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','TOTAL TAGIHAN',':','','','','','<b>"+TtlSemua.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','TOTAL TAGIHAN',':','','','','','<b>"+TtlSemua.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','PPN',':','','','','','<b>"+Valid.SetAngka(besarppn)+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','PPN',':','','','','','<b>"+Valid.SetAngka(besarppn)+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','TAGIHAN+PPN',':','','','','','<b>"+TagihanPPn.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','TAGIHAN+PPN',':','','','','','<b>"+TagihanPPn.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','','','','','','','','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','','','','','','','','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','DEPOSIT',':','','','','','<b>"+Deposit.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','DEPOSIT',':','','','','','<b>"+Deposit.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','BAYAR',':','','','','','<b>"+Valid.SetAngka(bayar)+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','BAYAR',':','','','','','<b>"+Valid.SetAngka(bayar)+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
                     row2=tbAkunBayar.getRowCount();                
                     for(r=0;r<row2;r++){
                         if(Valid.SetAngka(tbAkunBayar.getValueAt(r,2).toString())>0){
-                            Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','-  "+tbAkunBayar.getValueAt(r,0).toString()+"',':','','','','','<b>"+Valid.SetAngka((Valid.SetAngka(tbAkunBayar.getValueAt(r,2).toString())+Valid.SetAngka(tbAkunBayar.getValueAt(r,4).toString())))+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                            sisip.tambahMentah("'"+i+"','-  "+tbAkunBayar.getValueAt(r,0).toString()+"',':','','','','','<b>"+Valid.SetAngka((Valid.SetAngka(tbAkunBayar.getValueAt(r,2).toString())+Valid.SetAngka(tbAkunBayar.getValueAt(r,4).toString())))+"</b>','Tagihan','','','','','','','','',''"); 
                             i++;
                         } 
                     }
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','KEMBALI',':','','','','','<b>"+TKembali.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','KEMBALI',':','','','','','<b>"+TKembali.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                 }else if(ChkPiutang.isSelected()==true){                                            
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','','','','','','','','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','','','','','','','','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','TOTAL TAGIHAN',':','','','','','<b>"+TtlSemua.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','TOTAL TAGIHAN',':','','','','','<b>"+TtlSemua.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','PPN',':','','','','','<b>"+Valid.SetAngka(besarppn)+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','PPN',':','','','','','<b>"+Valid.SetAngka(besarppn)+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','TAGIHAN + PPN',':','','','','','<b>"+TagihanPPn.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','TAGIHAN + PPN',':','','','','','<b>"+TagihanPPn.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','','','','','','','','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','','','','','','','','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','DEPOSIT',':','','','','','<b>"+Deposit.getText()+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','DEPOSIT',':','','','','','<b>"+Deposit.getText()+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','EKSES',':','','','','','<b>"+Valid.SetAngka(bayar)+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                    sisip.tambahMentah("'"+i+"','EKSES',':','','','','','<b>"+Valid.SetAngka(bayar)+"</b>','Tagihan','','','','','','','','',''"); 
                     i++;
                     row2=tbAkunBayar.getRowCount();                
                     for(r=0;r<row2;r++){
                         if(Valid.SetAngka(tbAkunBayar.getValueAt(r,2).toString())>0){
-                            Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','-  "+tbAkunBayar.getValueAt(r,0).toString()+"',':','','','','','<b>"+Valid.SetAngka((Valid.SetAngka(tbAkunBayar.getValueAt(r,2).toString())+Valid.SetAngka(tbAkunBayar.getValueAt(r,4).toString())))+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                            sisip.tambahMentah("'"+i+"','-  "+tbAkunBayar.getValueAt(r,0).toString()+"',':','','','','','<b>"+Valid.SetAngka((Valid.SetAngka(tbAkunBayar.getValueAt(r,2).toString())+Valid.SetAngka(tbAkunBayar.getValueAt(r,4).toString())))+"</b>','Tagihan','','','','','','','','',''"); 
                             i++;
                         } 
                     }
-                    Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','SISA PIUTANG',':','','','','','<b>"+Valid.SetAngka(piutang)+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter");       
+                    sisip.tambahMentah("'"+i+"','SISA PIUTANG',':','','','','','<b>"+Valid.SetAngka(piutang)+"</b>','Tagihan','','','','','','','','',''");       
                     i++;
                     row2=tabModeAkunPiutang.getRowCount();
                     for(r=0;r<row2;r++){ 
                         if(Valid.SetAngka(tabModeAkunPiutang.getValueAt(r,3).toString())>0){
-                            Sequel.menyimpan("temporary_bayar_ranap","'"+i+"','-  "+tabModeAkunPiutang.getValueAt(r,0).toString()+"',':','','','','','<b>"+Valid.SetAngka(Valid.SetAngka(tabModeAkunPiutang.getValueAt(r,3).toString()))+"</b>','Tagihan','','','','','','','','',''","Rekap Harian Tindakan Dokter"); 
+                            sisip.tambahMentah("'"+i+"','-  "+tabModeAkunPiutang.getValueAt(r,0).toString()+"',':','','','','','<b>"+Valid.SetAngka(Valid.SetAngka(tabModeAkunPiutang.getValueAt(r,3).toString()))+"</b>','Tagihan','','','','','','','','',''"); 
                             i++;
                         }
                     }
                 }                
+
+                sisip.simpan();
 
                 i = 0;
                 try{
