@@ -140,6 +140,7 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
         kdpnj.setDocument(new batasInput((int)3).getKata(kdpnj));
 
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));  
+        isiFilterTarif();
         ChkInput.setSelected(false);
         isForm(); 
     }
@@ -172,6 +173,10 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
         panelGlass9 = new widget.panelisi();
+        LBayarCari = new widget.Label();
+        CmbBayarCari = new widget.ComboBox();
+        LKelasCari = new widget.Label();
+        CmbKelasCari = new widget.ComboBox();
         jLabel6 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -403,13 +408,33 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
         panelGlass9.setPreferredSize(new java.awt.Dimension(44, 44));
         panelGlass9.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 9));
 
+        LBayarCari.setText("Bayar :");
+        LBayarCari.setName("LBayarCari"); // NOI18N
+        LBayarCari.setPreferredSize(new java.awt.Dimension(45, 23));
+        panelGlass9.add(LBayarCari);
+
+        CmbBayarCari.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua" }));
+        CmbBayarCari.setName("CmbBayarCari"); // NOI18N
+        CmbBayarCari.setPreferredSize(new java.awt.Dimension(170, 23));
+        panelGlass9.add(CmbBayarCari);
+
+        LKelasCari.setText("Kelas :");
+        LKelasCari.setName("LKelasCari"); // NOI18N
+        LKelasCari.setPreferredSize(new java.awt.Dimension(42, 23));
+        panelGlass9.add(LKelasCari);
+
+        CmbKelasCari.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "-", "Rawat Jalan", "Kelas 1", "Kelas 2", "Kelas 3", "Kelas Utama", "Kelas VIP", "Kelas VVIP" }));
+        CmbKelasCari.setName("CmbKelasCari"); // NOI18N
+        CmbKelasCari.setPreferredSize(new java.awt.Dimension(105, 23));
+        panelGlass9.add(CmbKelasCari);
+
         jLabel6.setText("Key Word :");
         jLabel6.setName("jLabel6"); // NOI18N
         jLabel6.setPreferredSize(new java.awt.Dimension(70, 23));
         panelGlass9.add(jLabel6);
 
         TCari.setName("TCari"); // NOI18N
-        TCari.setPreferredSize(new java.awt.Dimension(450, 23));
+        TCari.setPreferredSize(new java.awt.Dimension(220, 23));
         TCari.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 TCariKeyPressed(evt);
@@ -1061,10 +1086,10 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
                                 "jns_perawatan_radiologi.bhp,jns_perawatan_radiologi.tarif_perujuk,jns_perawatan_radiologi.tarif_tindakan_dokter,jns_perawatan_radiologi.tarif_tindakan_petugas,"+
                                 "jns_perawatan_radiologi.kso,jns_perawatan_radiologi.menejemen,jns_perawatan_radiologi.total_byr,penjab.png_jawab "+
                                 "from jns_perawatan_radiologi inner join penjab on penjab.kd_pj=jns_perawatan_radiologi.kd_pj where "+
-                                " jns_perawatan_radiologi.status='1' and jns_perawatan_radiologi.kd_jenis_prw like '%"+TCari.getText().trim()+"%' or "+
-                                " jns_perawatan_radiologi.status='1' and jns_perawatan_radiologi.nm_perawatan like '%"+TCari.getText().trim()+"%' or "+
-                                " jns_perawatan_radiologi.status='1' and jns_perawatan_radiologi.kelas like '%"+TCari.getText().trim()+"%' or "+
-                                " jns_perawatan_radiologi.status='1' and penjab.png_jawab like '%"+TCari.getText().trim()+"%' "+
+                                " jns_perawatan_radiologi.status='1'"+filterTarif()+" and jns_perawatan_radiologi.kd_jenis_prw like '%"+TCari.getText().trim()+"%' or "+
+                                " jns_perawatan_radiologi.status='1'"+filterTarif()+" and jns_perawatan_radiologi.nm_perawatan like '%"+TCari.getText().trim()+"%' or "+
+                                " jns_perawatan_radiologi.status='1'"+filterTarif()+" and jns_perawatan_radiologi.kelas like '%"+TCari.getText().trim()+"%' or "+
+                                " jns_perawatan_radiologi.status='1'"+filterTarif()+" and penjab.png_jawab like '%"+TCari.getText().trim()+"%' "+
                                 "order by jns_perawatan_radiologi.kd_jenis_prw",param);
                         break;
                 }
@@ -1107,6 +1132,10 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
 
     private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAllActionPerformed
         TCari.setText("");
+        aturFilter=true;
+        fungsi.ComboKetik.atur(CmbBayarCari,"Semua");
+        CmbKelasCari.setSelectedIndex(0);
+        aturFilter=false;
         runBackground(() ->tampil());
 }//GEN-LAST:event_BtnAllActionPerformed
 
@@ -1396,6 +1425,10 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
     private widget.Label jLabel18;
     private widget.Label jLabel3;
     private widget.Label jLabel5;
+    private widget.ComboBox CmbBayarCari;
+    private widget.Label LBayarCari;
+    private widget.ComboBox CmbKelasCari;
+    private widget.Label LKelasCari;
     private widget.Label jLabel6;
     private widget.Label jLabel7;
     private widget.Label jLabel8;
@@ -1409,6 +1442,62 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
     private widget.Table tbJnsPerawatan;
     // End of variables declaration//GEN-END:variables
 
+    /** RSPK: nama jenis bayar -> kd_pj untuk filter CmbBayarCari ("Semua" = tanpa filter). */
+    private final java.util.Map<String,String> kdBayarCari=new java.util.HashMap<>();
+    /** RSPK: true saat filter diatur dari kode (tanpa memuat ulang tabel). */
+    private boolean aturFilter=false;
+    /** RSPK: filter diganti saat tabel masih dimuat, muat ulang setelah selesai. */
+    private volatile boolean filterTertunda=false;
+
+    /** RSPK: muat ulang tabel karena filter berubah; perubahan selama memuat tidak hilang. */
+    private void muatFilter(){
+        if(ceksukses){
+            filterTertunda=true;
+            return;
+        }
+        runBackground(() ->{
+            do{
+                filterTertunda=false;
+                tampil();
+            }while(filterTertunda);
+        });
+    }
+
+    /** RSPK: isi pilihan filter jenis bayar dari master penjab lalu pasang listener filter. */
+    private void isiFilterTarif(){
+        kdBayarCari.clear();
+        java.util.List<String> nama=new java.util.ArrayList<>();
+        nama.add("Semua");
+        try(PreparedStatement psbayar=koneksi.prepareStatement("select penjab.kd_pj,penjab.png_jawab from penjab where penjab.status='1' order by penjab.png_jawab");
+            ResultSet rsbayar=psbayar.executeQuery()){
+            while(rsbayar.next()){
+                if(!kdBayarCari.containsKey(rsbayar.getString(2))){
+                    nama.add(rsbayar.getString(2));
+                }
+                kdBayarCari.put(rsbayar.getString(2),rsbayar.getString(1));
+            }
+        }catch(Exception e){
+            System.out.println("Notif Filter Bayar : "+e);
+        }
+        // bisa diketik: daftar menyaring jenis bayar yang mengandung teks ketikan
+        fungsi.ComboKetik.pasang(CmbBayarCari,nama,v -> muatFilter());
+        CmbBayarCari.setToolTipText("Ketik untuk mencari jenis bayar, lalu Enter / klik pilihan");
+        CmbKelasCari.addItemListener(e->{if(!aturFilter&&e.getStateChange()==java.awt.event.ItemEvent.SELECTED)muatFilter();});
+    }
+
+    /** RSPK: syarat tambahan dari filter jenis bayar & kelas (kosong bila Semua). */
+    private String filterTarif(){
+        StringBuilder filter=new StringBuilder();
+        String kdbayar=kdBayarCari.get(fungsi.ComboKetik.nilai(CmbBayarCari));
+        if(kdbayar!=null){
+            filter.append(" and jns_perawatan_radiologi.kd_pj='").append(kdbayar.replace("'","''")).append("'");
+        }
+        if(CmbKelasCari.getSelectedIndex()>0){
+            filter.append(" and jns_perawatan_radiologi.kelas='").append(CmbKelasCari.getSelectedItem().toString().replace("'","''")).append("'");
+        }
+        return filter.toString();
+    }
+
     private void tampil() {
         Valid.tabelKosong(tabMode);
         try{
@@ -1417,10 +1506,10 @@ public final class DlgJnsPerawatanRadiologi extends javax.swing.JDialog {
                         "jns_perawatan_radiologi.tarif_perujuk,jns_perawatan_radiologi.tarif_tindakan_dokter,jns_perawatan_radiologi.tarif_tindakan_petugas,"+
                         "jns_perawatan_radiologi.kso,jns_perawatan_radiologi.menejemen,jns_perawatan_radiologi.total_byr,"+
                         "penjab.png_jawab,jns_perawatan_radiologi.kelas from jns_perawatan_radiologi inner join penjab on penjab.kd_pj=jns_perawatan_radiologi.kd_pj where "+
-                        "jns_perawatan_radiologi.status='1' and jns_perawatan_radiologi.kd_jenis_prw like ? or "+
-                        "jns_perawatan_radiologi.status='1' and jns_perawatan_radiologi.nm_perawatan like ? or "+
-                        "jns_perawatan_radiologi.status='1' and jns_perawatan_radiologi.kelas like ? or "+
-                        "jns_perawatan_radiologi.status='1' and penjab.png_jawab like ? "+
+                        "jns_perawatan_radiologi.status='1'"+filterTarif()+" and jns_perawatan_radiologi.kd_jenis_prw like ? or "+
+                        "jns_perawatan_radiologi.status='1'"+filterTarif()+" and jns_perawatan_radiologi.nm_perawatan like ? or "+
+                        "jns_perawatan_radiologi.status='1'"+filterTarif()+" and jns_perawatan_radiologi.kelas like ? or "+
+                        "jns_perawatan_radiologi.status='1'"+filterTarif()+" and penjab.png_jawab like ? "+
                         "order by jns_perawatan_radiologi.kd_jenis_prw");
             try {            
                 ps.setString(1,"%"+TCari.getText().trim()+"%");

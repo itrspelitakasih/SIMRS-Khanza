@@ -9070,19 +9070,31 @@ private void BtnToolKasirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
         lblIkon.setPreferredSize(new java.awt.Dimension(32,32));
         baris.add(lblIkon,java.awt.BorderLayout.WEST);
 
-        widget.Label lblTeks=new widget.Label();
-        lblTeks.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lblTeks.setText("<html><b>"+escHtml(judul)+"</b><br><font color='#6e6e6e'>"+escHtml(keterangan)+"</font></html>");
-        baris.add(lblTeks,java.awt.BorderLayout.CENTER);
-
+        widget.Label lblInfo=null;
         if(!info.equals("")){
-            widget.Label lblInfo=new widget.Label();
+            lblInfo=new widget.Label();
             lblInfo.setFont(new java.awt.Font("Tahoma",0,11));
             lblInfo.setForeground(WARNA_KETERANGAN);
             lblInfo.setVerticalAlignment(javax.swing.SwingConstants.TOP);
             lblInfo.setText(info);
             baris.add(lblInfo,java.awt.BorderLayout.EAST);
         }
+
+        // Lebar teks dikunci sesuai ruang yang tersisa supaya teks panjang dibungkus ke baris berikutnya dan
+        // tinggi baris ikut menyesuaikan (sebelumnya terpotong atas-bawah bila font klien lebih lebar, mis. Ubuntu).
+        int lebarTeks=Math.max(120,LEBAR_NOTIF-18-20-32-8-(lblInfo==null?0:lblInfo.getPreferredSize().width+8)-4);
+        widget.Label lblTeks=new widget.Label();
+        lblTeks.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblTeks.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        lblTeks.setText("<html><b>"+escHtml(judul)+"</b><br><font color='#6e6e6e'>"+escHtml(keterangan)+"</font></html>");
+        Object tampilanHtml=lblTeks.getClientProperty(javax.swing.plaf.basic.BasicHTML.propertyKey);
+        if(tampilanHtml instanceof javax.swing.text.View){
+            // tinggi teks bila dibungkus pada lebar yang tersedia (tanpa lebar CSS: px di Swing ikut diskalakan)
+            javax.swing.text.View v=(javax.swing.text.View)tampilanHtml;
+            v.setSize(lebarTeks,0);
+            lblTeks.setPreferredSize(new java.awt.Dimension(lebarTeks,(int)Math.ceil(v.getPreferredSpan(javax.swing.text.View.Y_AXIS))));
+        }
+        baris.add(lblTeks,java.awt.BorderLayout.CENTER);
 
         // dipasang juga di label anak supaya sorotan & klik tetap jalan saat kursor di atas teks/ikon
         java.awt.event.MouseAdapter mouse=new java.awt.event.MouseAdapter() {
@@ -9155,7 +9167,7 @@ private void BtnToolKasirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
                 String ikon=h.jenis.equals("Radiologi")?"/picture/radio.png":"/picture/lab.png";
                 String waktu=(h.tgl.equals(hariIni)?"":Valid.SetTgl3(h.tgl).substring(0,5)+" ")+h.jam.substring(0,5);
                 PanelDaftarNotif.add(barisNotif(new ImageIcon(getClass().getResource(ikon)),
-                        h.jenis+(h.kategori.equals("")?"":" "+h.kategori)+" : "+potong(h.pasien,30),
+                        h.jenis+(h.kategori.equals("")?"":" "+h.kategori)+" : "+potong(h.pasien,80),
                         h.noRawat+" · "+h.peran,waktu,() -> {
                             ChatNotifier.tandaiHasilDilihat(java.util.Collections.singletonList(h));
                             bukaHasil(h);
@@ -9174,7 +9186,7 @@ private void BtnToolKasirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
                         t.waktu.substring(11,16):"";
                 String ket=t.kunci+(t.rawat.equals("ranap")?" · Ranap":t.noRawat.equals("")?"":" · Ralan")+" · "+t.keterangan;
                 PanelDaftarNotif.add(barisNotif(new ImageIcon(getClass().getResource(ikonTugas(t.jenis))),
-                        namaTugas(t.jenis)+" : "+potong(t.nama,26),potong(ket,46),waktu,() -> {
+                        namaTugas(t.jenis)+" : "+potong(t.nama,80),potong(ket,160),waktu,() -> {
                             ChatNotifier.tandaiTugasDilihat(java.util.Collections.singletonList(t));
                             bukaTugas(t);
                         }));
@@ -21802,6 +21814,18 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         this.setCursor(Cursor.getDefaultCursor());
 }
     
+    /** RSPK: Kodefikasi & Salin Tarif jenis bayar (ranap, lab, radiologi) sebagai menu sendiri. */
+    private void btnKodefikasiTarifActionPerformed(java.awt.event.ActionEvent evt) {
+        isTutup();
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        keuangan.DlgKodefikasiTarif aplikasi=new keuangan.DlgKodefikasiTarif(this,false);
+        aplikasi.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        aplikasi.setLocationRelativeTo(PanelUtama);
+        aplikasi.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
     private void btnTarikBerkasBPJSActionPerformed(java.awt.event.ActionEvent evt) {
         isTutup();
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
@@ -26940,7 +26964,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             btnSkriningTOLAC,btnAdmisiSkoringTOLAC,btnMonitoringTOLAC,btnHasilPersalinanTOLAC,btnLaporanReaksiTranfusi,btnPenilaianGRACEScore,btnPenilaianBISHOPScore,btnProfilRingkasRawatJalan,
             btnHasilUSGTestis,btnHasilUSGKepala,btnHasilUSGMammae,btnHasilPemeriksaanSpirometri,btnSuratPernyataanBersediaDirujuk,btnSuratPernyataanBersediaMenungguDiIGD,btnPenilaianAwalMedisRalanGigi,
             btnLaporanMESO,btnPCRAICRAKelasKewaspadaan,btnPCRAICRAMatriksKelasKewaspadaan,btnPCRAICRAPengkajianRisikoInfeksi,btnPCRAICRAItemMonitoring,btnPCRAICRAMonitoring,btnPCRAICRAItemEvaluasi,btnPCRAICRAEvaluasiAkhir,btnPCRAICRAItemMonitoringKonstruksi,btnPCRAICRAMonitoringKonstruksi,btnPCRAICRAItemEvaluasiKonstruksi,btnPCRAICRAEvaluasiKonstruksi,btnPCRAICRARekapStatusProyek,
-            btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat,btnTarikBerkasBPJS,btnKelengkapanRME;
+            btnKirimQuestionnaireResponseSatuSehat,btnKirimImagingStudySatuSehat,btnStatusSatuSehat,btnTarikBerkasBPJS,btnKelengkapanRME,btnKodefikasiTarif;
     
     public void isWall(){
         try{            
@@ -26949,7 +26973,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.16"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.17"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));
@@ -29243,6 +29267,11 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
 
             if(akses.gettarif_radiologi()==true){
                 Panelmenu.add(btnTarifRadiologi);
+                jmlmenu++;
+            }
+
+            if(akses.gettarif_ranap()||akses.gettarif_lab()||akses.gettarif_radiologi()){
+                Panelmenu.add(btnKodefikasiTarif);
                 jmlmenu++;
             }          
 
@@ -35524,6 +35553,11 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
 
         if(akses.gettarif_radiologi()==true){
             Panelmenu.add(btnTarifRadiologi);
+            jmlmenu++;
+        }
+
+        if(akses.gettarif_ranap()||akses.gettarif_lab()||akses.gettarif_radiologi()){
+            Panelmenu.add(btnKodefikasiTarif);
             jmlmenu++;
         }          
 
@@ -42681,6 +42715,13 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 Panelmenu.add(btnTarifRadiologi);
                 jmlmenu++;
             }                
+        }
+
+        if(akses.gettarif_ranap()||akses.gettarif_lab()||akses.gettarif_radiologi()){
+            if(btnKodefikasiTarif.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnKodefikasiTarif);
+                jmlmenu++;
+            }
         }          
 
         if(akses.gettarif_operasi()==true){
@@ -54071,6 +54112,14 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         btnStatusSatuSehat.setName("btnStatusSatuSehat");
         btnStatusSatuSehat.setPreferredSize(new java.awt.Dimension(200, 90));
         btnStatusSatuSehat.addActionListener(this::btnStatusSatuSehatActionPerformed);
+
+        btnKodefikasiTarif = new widget.ButtonBig();
+        btnKodefikasiTarif.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/1360487093_price.png")));
+        btnKodefikasiTarif.setText("Kodefikasi & Salin Tarif");
+        btnKodefikasiTarif.setIconTextGap(0);
+        btnKodefikasiTarif.setName("btnKodefikasiTarif");
+        btnKodefikasiTarif.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnKodefikasiTarif.addActionListener(this::btnKodefikasiTarifActionPerformed);
 
         btnTarikBerkasBPJS = new widget.ButtonBig();
         btnTarikBerkasBPJS.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/4852546_documents_files_folder_icon.png")));

@@ -341,6 +341,29 @@
                 </Component>
               </SubComponents>
             </Container>
+            <Container class="widget.ScrollPane" name="Scroll3">
+              <Properties>
+                <Property name="name" type="java.lang.String" value="Scroll3" noResource="true"/>
+                <Property name="opaque" type="boolean" value="true"/>
+              </Properties>
+              <Constraints>
+                <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+                  <JTabbedPaneConstraints tabName="UGD">
+                    <Property name="tabTitle" type="java.lang.String" value="UGD"/>
+                  </JTabbedPaneConstraints>
+                </Constraint>
+              </Constraints>
+
+              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+              <SubComponents>
+                <Component class="widget.Table" name="tbUgd">
+                  <Properties>
+                    <Property name="toolTipText" type="java.lang.String" value="Klik kanan untuk melihat / menyimpan berkas, klik ganda kolom berkas untuk melihat berkas itu"/>
+                    <Property name="name" type="java.lang.String" value="tbUgd" noResource="true"/>
+                  </Properties>
+                </Component>
+              </SubComponents>
+            </Container>
             <Container class="widget.ScrollPane" name="Scroll2">
               <Properties>
                 <Property name="name" type="java.lang.String" value="Scroll2" noResource="true"/>
