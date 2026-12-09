@@ -23,6 +23,8 @@ Perbaikan:
 - Daftar notifikasi (lonceng) tidak lagi terpotong: teks panjang
   dibungkus ke baris berikutnya dan nama/keterangan tidak dipotong.
 - Tulisan MATERAI di nota menjadi Materai.
+- Cetak hasil USG Hepar, Thyroid, Mamma dan Scrotum yang sebelumnya
+  gagal kini bisa dicetak (Hasil Pemeriksaan & Kesimpulan).
 
 Versi 202612.16 (09-12-2026)
 ----------------------------------------
