@@ -31,7 +31,7 @@
 	<queryString language="SQL">
 		<![CDATA[select reg_periksa.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,hasil_pemeriksaan_usg_scrotum.tanggal,
 				hasil_pemeriksaan_usg_scrotum.kd_dokter,dokter.nm_dokter,hasil_pemeriksaan_usg_scrotum.diagnosa_klinis,hasil_pemeriksaan_usg_scrotum.kiriman_dari,
-				hasil_pemeriksaan_usg_scrotum.testis_dextra,				hasil_pemeriksaan_usg_scrotum.testis_sinistra,				hasil_pemeriksaan_usg_scrotum.kesimpulan from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
+				hasil_pemeriksaan_usg_scrotum.hasil,				hasil_pemeriksaan_usg_scrotum.kesimpulan from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
 				inner join hasil_pemeriksaan_usg_scrotum on reg_periksa.no_rawat=hasil_pemeriksaan_usg_scrotum.no_rawat 
 				inner join dokter on hasil_pemeriksaan_usg_scrotum.kd_dokter=dokter.kd_dokter]]>
 	</queryString>
@@ -85,15 +85,9 @@
 		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_urologi"/>
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
-		<field name="testis_dextra" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="testis_dextra"/>
-		<property name="com.jaspersoft.studio.field.label" value="testis_dextra"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_scrotum"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="testis_sinistra" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="testis_sinistra"/>
-		<property name="com.jaspersoft.studio.field.label" value="testis_sinistra"/>
+		<field name="hasil" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="hasil"/>
+		<property name="com.jaspersoft.studio.field.label" value="hasil"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_scrotum"/>
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
@@ -410,39 +404,15 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 						<staticText>
-				<reportElement x="4" y="167" width="68" height="11" uuid="4bdd9947-d3d4-43f0-a4e8-23d7cf0876de"/>
+				<reportElement x="4" y="167" width="68" height="11" uuid="6732fc64-62ea-45e2-805b-84433430b231"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<text><![CDATA[Testis Dextra]]></text>
+				<text><![CDATA[Hasil Pemeriksaan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="72" y="167" width="7" height="11" uuid="e6e1f02a-2e15-4083-a95f-4d6881e9c9fb"/>
-				<textElement textAlignment="Left" verticalAlignment="Top">
-					<font fontName="Tahoma" size="8"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[:]]></text>
-			</staticText>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="167" width="470" height="120" uuid="95617fc9-e9d0-4853-b7d1-c91c2b118993"/>
-				<textElement verticalAlignment="Top">
-					<font fontName="Tahoma" size="8" isBold="false"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{testis_dextra}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="4" y="300" width="68" height="11" uuid="9ecf33a8-6c21-4a1c-86df-5730c7406038"/>
-				<textElement textAlignment="Left" verticalAlignment="Top">
-					<font fontName="Tahoma" size="8"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[Testis Sinistra]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="72" y="300" width="7" height="11" uuid="4910426e-b28b-4467-acb8-37fbd698a6f4"/>
+				<reportElement x="72" y="167" width="7" height="11" uuid="c3dfa173-1c69-47b0-8115-1be402933859"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -450,15 +420,15 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="300" width="470" height="120" uuid="72458a35-340d-4360-a49d-8c0e52102082"/>
+				<reportElement x="80" y="167" width="470" height="170" uuid="28b0c253-03c9-4540-9235-af5bcb9e6b2f"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{testis_sinistra}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{hasil}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="4" y="440" width="68" height="11" uuid="f077d04e-0918-4b45-8ae2-9183dd0acbf9"/>
+				<reportElement x="4" y="350" width="68" height="11" uuid="3c53450f-5a16-4a72-83fe-be21456003a0"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -466,7 +436,7 @@
 				<text><![CDATA[Kesimpulan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="72" y="440" width="7" height="11" uuid="f360211e-a699-41e8-b967-ce038b64a797"/>
+				<reportElement x="72" y="350" width="7" height="11" uuid="5b72f7da-e683-4b40-bc76-079fca126e81"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -474,7 +444,7 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="440" width="470" height="270" uuid="a1d7b415-6167-412a-923e-130a9146f51f"/>
+				<reportElement x="80" y="350" width="470" height="350" uuid="f40ed5d1-dd6a-485e-9475-4946d4d36c9a"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>

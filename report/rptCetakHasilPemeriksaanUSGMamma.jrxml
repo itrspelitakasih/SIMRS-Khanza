@@ -31,7 +31,7 @@
 	<queryString language="SQL">
 		<![CDATA[select reg_periksa.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,hasil_pemeriksaan_usg_mamma.tanggal,
 				hasil_pemeriksaan_usg_mamma.kd_dokter,dokter.nm_dokter,hasil_pemeriksaan_usg_mamma.diagnosa_klinis,hasil_pemeriksaan_usg_mamma.kiriman_dari,
-				hasil_pemeriksaan_usg_mamma.mammae_dextra,				hasil_pemeriksaan_usg_mamma.mammae_sinistra,				hasil_pemeriksaan_usg_mamma.kesimpulan from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
+				hasil_pemeriksaan_usg_mamma.hasil,				hasil_pemeriksaan_usg_mamma.kesimpulan from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
 				inner join hasil_pemeriksaan_usg_mamma on reg_periksa.no_rawat=hasil_pemeriksaan_usg_mamma.no_rawat 
 				inner join dokter on hasil_pemeriksaan_usg_mamma.kd_dokter=dokter.kd_dokter]]>
 	</queryString>
@@ -85,15 +85,9 @@
 		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_urologi"/>
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
-		<field name="mammae_dextra" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="mammae_dextra"/>
-		<property name="com.jaspersoft.studio.field.label" value="mammae_dextra"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_mamma"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="mammae_sinistra" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="mammae_sinistra"/>
-		<property name="com.jaspersoft.studio.field.label" value="mammae_sinistra"/>
+		<field name="hasil" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="hasil"/>
+		<property name="com.jaspersoft.studio.field.label" value="hasil"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_mamma"/>
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
@@ -410,39 +404,15 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 						<staticText>
-				<reportElement x="4" y="167" width="68" height="11" uuid="ff1fc8dd-4f58-4f56-8a4a-ce46d19a8aee"/>
+				<reportElement x="4" y="167" width="68" height="11" uuid="6732fc64-62ea-45e2-805b-84433430b231"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<text><![CDATA[Mammae Dextra]]></text>
+				<text><![CDATA[Hasil Pemeriksaan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="72" y="167" width="7" height="11" uuid="d1c2bfef-c90e-4cc2-b4e0-0444f7bf66c4"/>
-				<textElement textAlignment="Left" verticalAlignment="Top">
-					<font fontName="Tahoma" size="8"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[:]]></text>
-			</staticText>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="167" width="470" height="120" uuid="408fc3d9-643a-4ae6-b2aa-1019fb3bef39"/>
-				<textElement verticalAlignment="Top">
-					<font fontName="Tahoma" size="8" isBold="false"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{mammae_dextra}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="4" y="300" width="68" height="11" uuid="b1a05167-ce5f-4952-90b2-0573a5f14a0b"/>
-				<textElement textAlignment="Left" verticalAlignment="Top">
-					<font fontName="Tahoma" size="8"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[Mammae Sinistra]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="72" y="300" width="7" height="11" uuid="cbcf773a-23a0-4ab3-a5b0-b9927ffd5ff9"/>
+				<reportElement x="72" y="167" width="7" height="11" uuid="c3dfa173-1c69-47b0-8115-1be402933859"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -450,15 +420,15 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="300" width="470" height="120" uuid="ddd125e5-fffc-46b4-8c17-d5b5bd67a1c5"/>
+				<reportElement x="80" y="167" width="470" height="170" uuid="28b0c253-03c9-4540-9235-af5bcb9e6b2f"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{mammae_sinistra}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{hasil}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="4" y="440" width="68" height="11" uuid="0e738b6c-53b9-4536-b2e2-b89a02133dc8"/>
+				<reportElement x="4" y="350" width="68" height="11" uuid="3c53450f-5a16-4a72-83fe-be21456003a0"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -466,7 +436,7 @@
 				<text><![CDATA[Kesimpulan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="72" y="440" width="7" height="11" uuid="c5564fa9-f391-4c26-8824-febf2b09c24e"/>
+				<reportElement x="72" y="350" width="7" height="11" uuid="5b72f7da-e683-4b40-bc76-079fca126e81"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -474,7 +444,7 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="440" width="470" height="270" uuid="16d19fb9-d156-4bf9-b0bd-b61ea35f892e"/>
+				<reportElement x="80" y="350" width="470" height="350" uuid="f40ed5d1-dd6a-485e-9475-4946d4d36c9a"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>

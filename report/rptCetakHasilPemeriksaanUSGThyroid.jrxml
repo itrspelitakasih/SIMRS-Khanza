@@ -31,7 +31,7 @@
 	<queryString language="SQL">
 		<![CDATA[select reg_periksa.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,hasil_pemeriksaan_usg_thyroid.tanggal,
 				hasil_pemeriksaan_usg_thyroid.kd_dokter,dokter.nm_dokter,hasil_pemeriksaan_usg_thyroid.diagnosa_klinis,hasil_pemeriksaan_usg_thyroid.kiriman_dari,
-				hasil_pemeriksaan_usg_thyroid.thyroid_dextra,				hasil_pemeriksaan_usg_thyroid.thyroid_sinistra,				hasil_pemeriksaan_usg_thyroid.kesimpulan from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
+				hasil_pemeriksaan_usg_thyroid.hasil,				hasil_pemeriksaan_usg_thyroid.kesimpulan from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
 				inner join hasil_pemeriksaan_usg_thyroid on reg_periksa.no_rawat=hasil_pemeriksaan_usg_thyroid.no_rawat 
 				inner join dokter on hasil_pemeriksaan_usg_thyroid.kd_dokter=dokter.kd_dokter]]>
 	</queryString>
@@ -85,15 +85,9 @@
 		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_urologi"/>
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
-		<field name="thyroid_dextra" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="thyroid_dextra"/>
-		<property name="com.jaspersoft.studio.field.label" value="thyroid_dextra"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_thyroid"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="thyroid_sinistra" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="thyroid_sinistra"/>
-		<property name="com.jaspersoft.studio.field.label" value="thyroid_sinistra"/>
+		<field name="hasil" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="hasil"/>
+		<property name="com.jaspersoft.studio.field.label" value="hasil"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="hasil_pemeriksaan_usg_thyroid"/>
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
@@ -410,39 +404,15 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 						<staticText>
-				<reportElement x="4" y="167" width="68" height="11" uuid="a4c6060d-4f43-416a-a86b-397a54b60420"/>
+				<reportElement x="4" y="167" width="68" height="11" uuid="6732fc64-62ea-45e2-805b-84433430b231"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<text><![CDATA[Thyroid Dextra]]></text>
+				<text><![CDATA[Hasil Pemeriksaan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="72" y="167" width="7" height="11" uuid="91be65fe-4af7-4532-a92d-eb9138001397"/>
-				<textElement textAlignment="Left" verticalAlignment="Top">
-					<font fontName="Tahoma" size="8"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[:]]></text>
-			</staticText>
-			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="167" width="470" height="120" uuid="7cb30ce6-2ad4-4092-ba97-882752df43e8"/>
-				<textElement verticalAlignment="Top">
-					<font fontName="Tahoma" size="8" isBold="false"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{thyroid_dextra}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="4" y="300" width="68" height="11" uuid="74f42086-4ef3-4c1f-9204-015776f87960"/>
-				<textElement textAlignment="Left" verticalAlignment="Top">
-					<font fontName="Tahoma" size="8"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[Thyroid Sinistra]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="72" y="300" width="7" height="11" uuid="8147f108-b843-4c38-815d-7fc73ef02a14"/>
+				<reportElement x="72" y="167" width="7" height="11" uuid="c3dfa173-1c69-47b0-8115-1be402933859"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -450,15 +420,15 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="300" width="470" height="120" uuid="00a2529a-2b0e-4530-8cd7-3e6928fcb29c"/>
+				<reportElement x="80" y="167" width="470" height="170" uuid="28b0c253-03c9-4540-9235-af5bcb9e6b2f"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{thyroid_sinistra}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{hasil}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="4" y="440" width="68" height="11" uuid="8b8a14b0-9216-4687-8296-f9641c200dcf"/>
+				<reportElement x="4" y="350" width="68" height="11" uuid="3c53450f-5a16-4a72-83fe-be21456003a0"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -466,7 +436,7 @@
 				<text><![CDATA[Kesimpulan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="72" y="440" width="7" height="11" uuid="93090dab-1d53-48cb-859a-bef4aa134bde"/>
+				<reportElement x="72" y="350" width="7" height="11" uuid="5b72f7da-e683-4b40-bc76-079fca126e81"/>
 				<textElement textAlignment="Left" verticalAlignment="Top">
 					<font fontName="Tahoma" size="8"/>
 					<paragraph lineSpacing="Single"/>
@@ -474,7 +444,7 @@
 				<text><![CDATA[:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="80" y="440" width="470" height="270" uuid="f65bc5ab-09fe-4859-85b3-a513ad8d35f6"/>
+				<reportElement x="80" y="350" width="470" height="350" uuid="f40ed5d1-dd6a-485e-9475-4946d4d36c9a"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>
