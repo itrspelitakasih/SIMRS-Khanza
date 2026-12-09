@@ -522,12 +522,21 @@ final class NotaPAMAExcel {
         }
     }
 
+    /** RSPK: huruf besar di awal tiap kata, sisanya kecil (mis. "MATERAI 10000" -> "Materai 10000"). */
+    private static String hurufAwalBesar(String s){
+        StringBuilder b=new StringBuilder(s.toLowerCase());
+        for(int i=0;i<b.length();i++){
+            if(i==0||Character.isWhitespace(b.charAt(i-1))) b.setCharAt(i,Character.toUpperCase(b.charAt(i)));
+        }
+        return b.toString();
+    }
+
     /** RSPK: pindahkan baris materai/meterai (termasuk retur) dari daftar, dijumlah per nama barang */
     private static void keluarkanMaterai(List<R> daftar,LinkedHashMap<String,R> materai){
         for(java.util.Iterator<R> it=daftar.iterator();it.hasNext();){
             R b=it.next();
             if(b.ket==null||!MATERAI.matcher(b.ket).find()) continue;
-            String nama=b.ket.replaceFirst("(?i)^\\s*Retur\\s+","").trim();
+            String nama=hurufAwalBesar(b.ket.replaceFirst("(?i)^\\s*Retur\\s+","").trim()); // RSPK: MATERAI -> Materai
             materai.computeIfAbsent(nama.toUpperCase(),k->new R("",nama,null,"",0,0)).nilai+=b.nilai;
             it.remove();
         }

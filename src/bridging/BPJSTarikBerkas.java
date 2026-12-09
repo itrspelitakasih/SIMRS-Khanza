@@ -44,8 +44,10 @@ import net.sf.jasperreports.view.JasperViewer;
 
 public final class BPJSTarikBerkas extends javax.swing.JDialog {
     private static final int DASAR = 9; // kolom sebelum kolom berkas
-    private final DefaultTableModel tabModeRalan, tabModeRanap;
-    private final List<TarikBerkasBPJS.Berkas> berkasRalan = TarikBerkasBPJS.daftar(false), berkasRanap = TarikBerkasBPJS.daftar(true);
+    private final DefaultTableModel tabModeRalan, tabModeUgd, tabModeRanap;
+    /** Berkas per tab, urut indeks tab: Rawat Jalan, UGD, Rawat Inap (= TarikBerkasBPJS.RJ/UGD/RI). */
+    private final List<TarikBerkasBPJS.Berkas> berkasRalan = TarikBerkasBPJS.daftar(TarikBerkasBPJS.RJ),
+        berkasUgd = TarikBerkasBPJS.daftar(TarikBerkasBPJS.UGD), berkasRanap = TarikBerkasBPJS.daftar(TarikBerkasBPJS.RI);
     private final validasi Valid = new validasi();
     /** Semua pembuatan berkas di satu thread: lab & triase memakai tabel sementara bersama. */
     private final ExecutorService kerja = Executors.newSingleThreadExecutor(r -> {
@@ -55,7 +57,7 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
     });
     private final Preferences pref = Preferences.userNodeForPackage(BPJSTarikBerkas.class);
     private int muat = 0;
-    private boolean ranapDimuat = false;
+    private final boolean[] dimuat = new boolean[3];
 
     public BPJSTarikBerkas(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
@@ -64,8 +66,10 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
         setSize(885, 674);
 
         tabModeRalan = buatModel(new String[]{"P", "No.Rawat", "No.RM", "Nama Pasien", "No.SEP", "Tgl.Registrasi", "Poliklinik", "Dokter", "Cara Bayar"}, berkasRalan);
+        tabModeUgd = buatModel(new String[]{"P", "No.Rawat", "No.RM", "Nama Pasien", "No.SEP", "Tgl.Registrasi", "Poliklinik", "Dokter", "Cara Bayar"}, berkasUgd);
         tabModeRanap = buatModel(new String[]{"P", "No.Rawat", "No.RM", "Nama Pasien", "No.SEP", "Tgl.Masuk", "Tgl.Pulang", "Kamar", "Cara Bayar"}, berkasRanap);
         aturTabel(tbRalan, tabModeRalan, new int[]{22, 120, 92, 180, 145, 128, 130, 160, 120}, berkasRalan);
+        aturTabel(tbUgd, tabModeUgd, new int[]{22, 120, 92, 180, 145, 128, 130, 160, 120}, berkasUgd);
         aturTabel(tbRanap, tabModeRanap, new int[]{22, 120, 92, 180, 145, 128, 128, 165, 120}, berkasRanap);
 
         TCari.setDocument(new fungsi.batasInput((byte) 100).getKata(TCari));
@@ -145,6 +149,8 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
         TabRawat = new widget.TabPane();
         Scroll1 = new widget.ScrollPane();
         tbRalan = new widget.Table();
+        Scroll3 = new widget.ScrollPane();
+        tbUgd = new widget.Table();
         Scroll2 = new widget.ScrollPane();
         tbRanap = new widget.Table();
 
@@ -320,6 +326,15 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
 
         TabRawat.addTab("Rawat Jalan", Scroll1);
 
+        Scroll3.setName("Scroll3"); // NOI18N
+        Scroll3.setOpaque(true);
+
+        tbUgd.setToolTipText("Klik kanan untuk melihat / menyimpan berkas, klik ganda kolom berkas untuk melihat berkas itu");
+        tbUgd.setName("tbUgd"); // NOI18N
+        Scroll3.setViewportView(tbUgd);
+
+        TabRawat.addTab("UGD", Scroll3);
+
         Scroll2.setName("Scroll2"); // NOI18N
         Scroll2.setOpaque(true);
 
@@ -378,7 +393,7 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
 
     private void TabRawatStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_TabRawatStateChanged
         aturLabelTanggal();
-        if (isVisible() && ranap() && !ranapDimuat) tampil();
+        if (isVisible() && !dimuat[jenis()]) tampil();
     }//GEN-LAST:event_TabRawatStateChanged
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -395,6 +410,7 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
     private widget.Label LTanggal;
     private widget.ScrollPane Scroll1;
     private widget.ScrollPane Scroll2;
+    private widget.ScrollPane Scroll3;
     private widget.TextBox TCari;
     private widget.TabPane TabRawat;
     private widget.InternalFrame internalFrame1;
@@ -405,14 +421,23 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
     private widget.panelisi panelGlass6;
     private widget.Table tbRalan;
     private widget.Table tbRanap;
+    private widget.Table tbUgd;
     // End of variables declaration//GEN-END:variables
 
     // ===================================================================== data
 
-    private boolean ranap() { return TabRawat.getSelectedIndex() == 1; }
-    private widget.Table tabelAktif() { return ranap() ? tbRanap : tbRalan; }
-    private DefaultTableModel modelAktif() { return ranap() ? tabModeRanap : tabModeRalan; }
-    private List<TarikBerkasBPJS.Berkas> berkasTab() { return ranap() ? berkasRanap : berkasRalan; }
+    /** Jenis tab aktif: TarikBerkasBPJS.RJ / UGD / RI (sama dengan indeks tab). */
+    private int jenis() {
+        int i = TabRawat.getSelectedIndex();
+        return i == TarikBerkasBPJS.UGD || i == TarikBerkasBPJS.RI ? i : TarikBerkasBPJS.RJ;
+    }
+    private boolean ranap() { return jenis() == TarikBerkasBPJS.RI; }
+    private widget.Table tabel(int j) { return j == TarikBerkasBPJS.RI ? tbRanap : (j == TarikBerkasBPJS.UGD ? tbUgd : tbRalan); }
+    private DefaultTableModel model(int j) { return j == TarikBerkasBPJS.RI ? tabModeRanap : (j == TarikBerkasBPJS.UGD ? tabModeUgd : tabModeRalan); }
+    private List<TarikBerkasBPJS.Berkas> berkas(int j) { return j == TarikBerkasBPJS.RI ? berkasRanap : (j == TarikBerkasBPJS.UGD ? berkasUgd : berkasRalan); }
+    private widget.Table tabelAktif() { return tabel(jenis()); }
+    private DefaultTableModel modelAktif() { return model(jenis()); }
+    private List<TarikBerkasBPJS.Berkas> berkasTab() { return berkas(jenis()); }
 
     private void aturLabelTanggal() {
         LTanggal.setText(ranap() ? "Tgl.Pulang :" : "Tgl.Registrasi :");
@@ -420,19 +445,19 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
 
     /** Muat daftar pasien tab aktif di latar belakang; status berkas diambil dalam satu query. */
     private void tampil() {
-        final boolean ri = ranap();
-        final DefaultTableModel model = ri ? tabModeRanap : tabModeRalan;
-        final List<TarikBerkasBPJS.Berkas> berkas = ri ? berkasRanap : berkasRalan;
+        final int jn = jenis();
+        final DefaultTableModel model = model(jn);
+        final List<TarikBerkasBPJS.Berkas> berkas = berkas(jn);
         final String tgl1 = Valid.SetTgl(DTPCari1.getSelectedItem() + ""), tgl2 = Valid.SetTgl(DTPCari2.getSelectedItem() + "");
         final boolean bpjs = CmbBayar.getSelectedIndex() == 0;
         final String cari = TCari.getText().trim();
         final int token = ++muat;
-        if (ri) ranapDimuat = true;
-        LProses.setText("Memuat data " + (ri ? "rawat inap" : "rawat jalan") + "...");
+        dimuat[jn] = true;
+        LProses.setText("Memuat data " + (jn == TarikBerkasBPJS.RI ? "rawat inap" : (jn == TarikBerkasBPJS.UGD ? "UGD" : "rawat jalan")) + "...");
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         new SwingWorker<List<Object[]>, Void>() {
             @Override protected List<Object[]> doInBackground() throws Exception {
-                return ambilData(ri, berkas, tgl1, tgl2, bpjs, cari);
+                return ambilData(jn, berkas, tgl1, tgl2, bpjs, cari);
             }
             @Override protected void done() {
                 if (token != muat) return;
@@ -451,7 +476,8 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
         }.execute();
     }
 
-    private List<Object[]> ambilData(boolean ri, List<TarikBerkasBPJS.Berkas> berkas, String tgl1, String tgl2, boolean bpjs, String cari) throws Exception {
+    private List<Object[]> ambilData(int jn, List<TarikBerkasBPJS.Berkas> berkas, String tgl1, String tgl2, boolean bpjs, String cari) throws Exception {
+        final boolean ri = jn == TarikBerkasBPJS.RI;
         StringBuilder kolom = new StringBuilder();
         for (TarikBerkasBPJS.Berkas b : berkas) kolom.append(",if(").append(b.sqlAda).append(",'Ada','')");
         String sep = "ifnull((select s.no_sep from bridging_sep s where s.no_rawat=r.no_rawat order by s.jnspelayanan" + (ri ? "" : " desc") + " limit 1),'')";
@@ -463,7 +489,8 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
             sql = "select r.no_rawat,r.no_rkm_medis,p.nm_pasien," + sep + ",concat(r.tgl_registrasi,' ',r.jam_reg),pl.nm_poli,d.nm_dokter,pj.png_jawab" + kolom +
                 " from reg_periksa r inner join pasien p on p.no_rkm_medis=r.no_rkm_medis inner join poliklinik pl on pl.kd_poli=r.kd_poli" +
                 " inner join dokter d on d.kd_dokter=r.kd_dokter inner join penjab pj on pj.kd_pj=r.kd_pj" +
-                " where r.status_lanjut='Ralan' and r.stts<>'Batal' and r.tgl_registrasi between ? and ?" + filter +
+                " where r.status_lanjut='Ralan' and r.stts<>'Batal' and r.tgl_registrasi between ? and ?" +
+                " and r.kd_poli " + (jn == TarikBerkasBPJS.UGD ? "in " : "not in ") + TarikBerkasBPJS.POLI_UGD + filter +
                 " order by r.tgl_registrasi,r.jam_reg,r.no_rawat";
         } else {
             sql = "select r.no_rawat,r.no_rkm_medis,p.nm_pasien," + sep + ",k.masuk,k.pulang," +
@@ -511,9 +538,9 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
         return r;
     }
 
-    /** Nama folder bawaan pasien: NAMA - RM - SEP - RJ/RI tanggal (ranap: tanggal pulang). */
+    /** Nama folder bawaan pasien: NAMA - RM - SEP - RJ/UGD/RI tanggal (ranap: tanggal pulang). */
     private String folderPasien(int r) {
-        return TarikBerkasBPJS.namaFolder(nilai(r, 3), nilai(r, 2), nilai(r, 4), ranap(), nilai(r, ranap() ? 6 : 5));
+        return TarikBerkasBPJS.namaFolder(nilai(r, 3), nilai(r, 2), nilai(r, 4), jenis(), nilai(r, ranap() ? 6 : 5));
     }
 
     // ===================================================================== popup klik kanan
@@ -782,7 +809,7 @@ public final class BPJSTarikBerkas extends javax.swing.JDialog {
             if (namaFolder != null) {
                 TNama.setText(namaFolder);
             } else {
-                TNama.setText("Otomatis per pasien (" + jmlPasien + " pasien): NAMA - RM - SEP - RJ/RI tanggal");
+                TNama.setText("Otomatis per pasien (" + jmlPasien + " pasien): NAMA - RM - SEP - RJ/UGD/RI tanggal");
                 TNama.setEditable(false);
             }
             g.gridx = 1; g.gridwidth = 2;

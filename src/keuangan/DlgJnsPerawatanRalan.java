@@ -164,6 +164,7 @@ public final class DlgJnsPerawatanRalan extends javax.swing.JDialog {
         kdpnj.setDocument(new batasInput((int)3).getKata(kdpnj));
         kdpoli.setDocument(new batasInput((int)5).getKata(kdpoli));
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
+        isiFilterTarif();
         ChkInput.setSelected(false);
         isForm(); 
     }
@@ -196,6 +197,8 @@ public final class DlgJnsPerawatanRalan extends javax.swing.JDialog {
         BtnAll = new widget.Button();
         BtnKeluar = new widget.Button();
         panelGlass9 = new widget.panelisi();
+        LBayarCari = new widget.Label();
+        CmbBayarCari = new widget.ComboBox();
         jLabel6 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -435,6 +438,16 @@ public final class DlgJnsPerawatanRalan extends javax.swing.JDialog {
         panelGlass9.setPreferredSize(new java.awt.Dimension(44, 44));
         panelGlass9.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 9));
 
+        LBayarCari.setText("Bayar :");
+        LBayarCari.setName("LBayarCari"); // NOI18N
+        LBayarCari.setPreferredSize(new java.awt.Dimension(45, 23));
+        panelGlass9.add(LBayarCari);
+
+        CmbBayarCari.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua" }));
+        CmbBayarCari.setName("CmbBayarCari"); // NOI18N
+        CmbBayarCari.setPreferredSize(new java.awt.Dimension(170, 23));
+        panelGlass9.add(CmbBayarCari);
+
         jLabel6.setText("Key Word :");
         jLabel6.setName("jLabel6"); // NOI18N
         jLabel6.setPreferredSize(new java.awt.Dimension(70, 23));
@@ -442,7 +455,7 @@ public final class DlgJnsPerawatanRalan extends javax.swing.JDialog {
 
         TCari.setToolTipText("Silahkan masukkan kata kunci pencarian kemudian tekan ENTER atau tekan tombol centang. Pencarian bisa berdasar kode, nama perawatan, kategori, poli dan jenis bayar");
         TCari.setName("TCari"); // NOI18N
-        TCari.setPreferredSize(new java.awt.Dimension(450, 23));
+        TCari.setPreferredSize(new java.awt.Dimension(300, 23));
         TCari.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 TCariKeyPressed(evt);
@@ -1317,7 +1330,7 @@ public final class DlgJnsPerawatanRalan extends javax.swing.JDialog {
                                "from jns_perawatan inner join kategori_perawatan on jns_perawatan.kd_kategori=kategori_perawatan.kd_kategori "+
                                "inner join penjab on penjab.kd_pj=jns_perawatan.kd_pj "+
                                "inner join poliklinik on poliklinik.kd_poli=jns_perawatan.kd_poli "+
-                               "where jns_perawatan.status='1' "+(TCari.getText().trim().equals("")?"":"and (jns_perawatan.kd_jenis_prw like '%"+TCari.getText().trim()+"%' "+
+                               "where jns_perawatan.status='1'"+filterTarif()+" "+(TCari.getText().trim().equals("")?"":"and (jns_perawatan.kd_jenis_prw like '%"+TCari.getText().trim()+"%' "+
                                "or jns_perawatan.nm_perawatan like '%"+TCari.getText().trim()+"%' or kategori_perawatan.nm_kategori like '%"+TCari.getText().trim()+"%' "+
                                "or penjab.png_jawab like '%"+TCari.getText().trim()+"%' or poliklinik.nm_poli like '%"+TCari.getText().trim()+"%')")+"order by jns_perawatan.kd_jenis_prw",param);
                         break;
@@ -1361,6 +1374,9 @@ public final class DlgJnsPerawatanRalan extends javax.swing.JDialog {
 
     private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAllActionPerformed
         TCari.setText("");
+        aturFilter=true;
+        fungsi.ComboKetik.atur(CmbBayarCari,"Semua");
+        aturFilter=false;
         runBackground(() ->tampil());
 }//GEN-LAST:event_BtnAllActionPerformed
 
@@ -1643,6 +1659,8 @@ private void BtnPenjabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     private widget.Label jLabel19;
     private widget.Label jLabel3;
     private widget.Label jLabel4;
+    private widget.ComboBox CmbBayarCari;
+    private widget.Label LBayarCari;
     private widget.Label jLabel6;
     private widget.Label jLabel7;
     private widget.Label jLabel8;
@@ -1657,6 +1675,58 @@ private void BtnPenjabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     private widget.Table tbJnsPerawatan;
     // End of variables declaration//GEN-END:variables
 
+    /** RSPK: nama jenis bayar -> kd_pj untuk filter CmbBayarCari ("Semua" = tanpa filter). */
+    private final java.util.Map<String,String> kdBayarCari=new java.util.HashMap<>();
+    /** RSPK: true saat filter diatur dari kode (tanpa memuat ulang tabel). */
+    private boolean aturFilter=false;
+    /** RSPK: filter diganti saat tabel masih dimuat, muat ulang setelah selesai. */
+    private volatile boolean filterTertunda=false;
+
+    /** RSPK: muat ulang tabel karena filter berubah; perubahan selama memuat tidak hilang. */
+    private void muatFilter(){
+        if(ceksukses){
+            filterTertunda=true;
+            return;
+        }
+        runBackground(() ->{
+            do{
+                filterTertunda=false;
+                tampil();
+            }while(filterTertunda);
+        });
+    }
+
+    /** RSPK: isi pilihan filter jenis bayar dari master penjab lalu pasang listener filter. */
+    private void isiFilterTarif(){
+        kdBayarCari.clear();
+        java.util.List<String> nama=new java.util.ArrayList<>();
+        nama.add("Semua");
+        try(PreparedStatement psbayar=koneksi.prepareStatement("select penjab.kd_pj,penjab.png_jawab from penjab where penjab.status='1' order by penjab.png_jawab");
+            ResultSet rsbayar=psbayar.executeQuery()){
+            while(rsbayar.next()){
+                if(!kdBayarCari.containsKey(rsbayar.getString(2))){
+                    nama.add(rsbayar.getString(2));
+                }
+                kdBayarCari.put(rsbayar.getString(2),rsbayar.getString(1));
+            }
+        }catch(Exception e){
+            System.out.println("Notif Filter Bayar : "+e);
+        }
+        // bisa diketik: daftar menyaring jenis bayar yang mengandung teks ketikan
+        fungsi.ComboKetik.pasang(CmbBayarCari,nama,v -> muatFilter());
+        CmbBayarCari.setToolTipText("Ketik untuk mencari jenis bayar, lalu Enter / klik pilihan");
+    }
+
+    /** RSPK: syarat tambahan dari filter jenis bayar (kosong bila Semua). */
+    private String filterTarif(){
+        StringBuilder filter=new StringBuilder();
+        String kdbayar=kdBayarCari.get(fungsi.ComboKetik.nilai(CmbBayarCari));
+        if(kdbayar!=null){
+            filter.append(" and jns_perawatan.kd_pj='").append(kdbayar.replace("'","''")).append("'");
+        }
+        return filter.toString();
+    }
+
     private void tampil() {
         Valid.tabelKosong(tabMode);
         try{    
@@ -1666,7 +1736,7 @@ private void BtnPenjabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                        "from jns_perawatan inner join kategori_perawatan on jns_perawatan.kd_kategori=kategori_perawatan.kd_kategori "+
                        "inner join penjab on penjab.kd_pj=jns_perawatan.kd_pj "+
                        "inner join poliklinik on poliklinik.kd_poli=jns_perawatan.kd_poli "+
-                       "where jns_perawatan.status='1' "+(TCari.getText().trim().equals("")?"":"and (jns_perawatan.kd_jenis_prw like ? or jns_perawatan.nm_perawatan like ? "+
+                       "where jns_perawatan.status='1'"+filterTarif()+" "+(TCari.getText().trim().equals("")?"":"and (jns_perawatan.kd_jenis_prw like ? or jns_perawatan.nm_perawatan like ? "+
                        "or kategori_perawatan.nm_kategori like ? or penjab.png_jawab like ? or poliklinik.nm_poli like ?)")+"order by jns_perawatan.kd_jenis_prw");
             try {
                 if(!TCari.getText().trim().equals("")){

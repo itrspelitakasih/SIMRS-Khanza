@@ -326,7 +326,7 @@ public class DlgKodefikasiTarif extends javax.swing.JDialog {
 
         internalFrame2.setBorder(null);
         internalFrame2.setName("internalFrame2"); // NOI18N
-        internalFrame2.setLayout(new java.awt.BorderLayout(1, 1));
+        internalFrame2.setLayout(new java.awt.GridLayout(1, 2, 4, 0));
 
         ScrollAturan.setComponentPopupMenu(PopupAturan);
         ScrollAturan.setName("ScrollAturan"); // NOI18N
@@ -337,7 +337,7 @@ public class DlgKodefikasiTarif extends javax.swing.JDialog {
         tbAturan.setName("tbAturan"); // NOI18N
         ScrollAturan.setViewportView(tbAturan);
 
-        internalFrame2.add(ScrollAturan, java.awt.BorderLayout.PAGE_START);
+        internalFrame2.add(ScrollAturan);
 
         ScrollPratinjau.setComponentPopupMenu(PopupPratinjau);
         ScrollPratinjau.setName("ScrollPratinjau"); // NOI18N
@@ -347,7 +347,7 @@ public class DlgKodefikasiTarif extends javax.swing.JDialog {
         tbPratinjau.setName("tbPratinjau"); // NOI18N
         ScrollPratinjau.setViewportView(tbPratinjau);
 
-        internalFrame2.add(ScrollPratinjau, java.awt.BorderLayout.CENTER);
+        internalFrame2.add(ScrollPratinjau);
 
         internalFrame1.add(internalFrame2, java.awt.BorderLayout.CENTER);
 

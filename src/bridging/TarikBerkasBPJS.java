@@ -78,13 +78,106 @@ public final class TarikBerkasBPJS {
     public static final Berkas DIGITAL = new Berkas("DIGITAL", "Berkas Digital", "Berkas Digital",
         "exists(select 1 from berkas_digital_perawatan x where x.no_rawat=r.no_rawat)");
 
+    // ---- Berkas tambahan sesuai ceklist bukti kelengkapan pengajuan klaim (Tarik Berkas per tab RJ / UGD / RI)
+
+    /** Kode poli UGD (filter tab Rawat Jalan / UGD), bentuk "(...)" untuk "in". */
+    public static final String POLI_UGD = "('UGD','UGD-K','IGDK')";
+
+    /** Hasil scan di berkas digital perawatan yang nama master berkasnya memenuhi kondisi (alias master: m). */
+    private static String adaScan(String kondisi) {
+        return "exists(select 1 from berkas_digital_perawatan x inner join master_berkas_digital m on m.kode=x.kode where x.no_rawat=r.no_rawat and (" + kondisi + "))";
+    }
+    private static final String SCAN_RUJUKAN = "upper(m.nama) like '%RUJUK%' and upper(m.nama) not like '%KELUAR%'";
+    private static final String SCAN_PENGANTAR = "upper(m.nama) like '%PENGANTAR%'";
+    private static final String SCAN_RUJUK_KELUAR = "upper(m.nama) like '%RUJUK%KELUAR%'";
+    private static final String SCAN_RAHARJA = "upper(m.nama) like '%RAHARJA%'";
+    private static final String SCAN_KEMATIAN = "upper(m.nama) like '%KEMATIAN%' or upper(m.nama) like '%MENINGGAL%'";
+
+    public static final Berkas BUKTI_RJ = new Berkas("BUKTI_RJ", "Bukti Pelayanan (RJTL)", "Bukti RJTL", "1=1");
+    public static final Berkas BUKTI_UGD = new Berkas("BUKTI_UGD", "Bukti Pelayanan (UGD)", "Bukti UGD", "1=1");
+    public static final Berkas BUKTI_RI = new Berkas("BUKTI_RI", "Bukti Pelayanan (RITL)", "Bukti RITL", "1=1");
+    public static final Berkas RUJUKAN = new Berkas("RUJUKAN", "Lembar Rujukan / Surat Kontrol", "Rujukan/Kontrol",
+        "(" + KONTROL.sqlAda + " or " + adaScan(SCAN_RUJUKAN) + ")");
+    public static final Berkas PENGANTAR_UGD = new Berkas("PENGANTAR_UGD", "Surat Pengantar Pasien UGD", "Pengantar UGD", adaScan(SCAN_PENGANTAR));
+    public static final Berkas PENGANTAR_RI = new Berkas("PENGANTAR_RI", "Surat Pengantar Dirawat", "Pengantar Rawat",
+        "(" + SPRI.sqlAda + " or exists(select 1 from permintaan_ranap x where x.no_rawat=r.no_rawat) or " + adaScan(SCAN_PENGANTAR) + ")");
+    public static final Berkas PA = new Berkas("PA", "Patologi Anatomi", "PA",
+        "exists(select 1 from detail_periksa_labpa x where x.no_rawat=r.no_rawat)");
+    public static final Berkas KEMATIAN = new Berkas("KEMATIAN", "Surat Kematian", "Srt.Kematian",
+        "(exists(select 1 from pasien_mati x where x.no_rkm_medis=r.no_rkm_medis and x.tanggal>=r.tgl_registrasi) or " + adaScan(SCAN_KEMATIAN) + ")");
+    public static final Berkas RUJUK_KELUAR = new Berkas("RUJUK_KELUAR", "Surat Rujukan Keluar", "Rujuk Keluar",
+        "(exists(select 1 from bridging_rujukan_bpjs x inner join bridging_sep s on s.no_sep=x.no_sep where s.no_rawat=r.no_rawat) or " +
+        "exists(select 1 from rujuk x where x.no_rawat=r.no_rawat) or " + adaScan(SCAN_RUJUK_KELUAR) + ")");
+    public static final Berkas RAHARJA = new Berkas("RAHARJA", "Surat Jaminan Jasa Raharja", "Jasa Raharja", adaScan(SCAN_RAHARJA));
+
+    /** Berkas digital per tab, tanpa scan yang sudah punya kolom sendiri di tab itu. */
+    private static final String LAIN_RJ = SCAN_RUJUKAN, LAIN_UGD = SCAN_PENGANTAR,
+        LAIN_RI = SCAN_PENGANTAR + " or " + SCAN_RUJUK_KELUAR + " or " + SCAN_RAHARJA + " or " + SCAN_KEMATIAN;
+    private static Berkas digitalLain(String kode, String kecuali) {
+        return new Berkas(kode, "Berkas Digital Lain", "Berkas Digital",
+            "exists(select 1 from berkas_digital_perawatan x left join master_berkas_digital m on m.kode=x.kode where x.no_rawat=r.no_rawat and not ifnull(" + kecuali + ",false))");
+    }
+    public static final Berkas DIGITAL_RJ = digitalLain("DIGITAL_RJ", LAIN_RJ);
+    public static final Berkas DIGITAL_UGD = digitalLain("DIGITAL_UGD", LAIN_UGD);
+    public static final Berkas DIGITAL_RI = digitalLain("DIGITAL_RI", LAIN_RI);
+
+    /** Jenis tab Tarik Berkas (= indeks tab). */
+    public static final int RJ = 0, UGD = 1, RI = 2;
+
+    /** Daftar untuk Kelengkapan Berkas RME (panel & laporan): tetap seperti semula. */
     private static final List<Berkas> RALAN = Collections.unmodifiableList(Arrays.asList(
         SEP, KONTROL, TRIASE, ASESMEN, RESUME_RJ, CPPT_RJ, BILLING, LAB, RAD, EKG, OPERASI, DIGITAL));
     private static final List<Berkas> RANAP = Collections.unmodifiableList(Arrays.asList(
         SEP, SPRI, TRIASE, ASESMEN, RESUME_RI, CPPT_RI, BILLING, LAB, RAD, EKG, OPERASI, DIGITAL));
 
-    /** Daftar berkas wajib klaim, urut sesuai nomor file saat disimpan. */
+    /** Daftar berkas Kelengkapan RME (ralan / ranap). */
     public static List<Berkas> daftar(boolean ranap) { return ranap ? RANAP : RALAN; }
+
+    private static List<List<Berkas>> klaim;
+
+    /**
+     * Daftar berkas klaim Tarik Berkas per jenis (RJ / UGD / RI), urut ceklist kelengkapan pengajuan klaim
+     * lalu berkas pendukung lain; urutan ini juga nomor file saat disimpan. Dibuat sekali (cek tabel USG).
+     */
+    public static synchronized List<Berkas> daftar(int jenis) {
+        if (klaim == null) {
+            Berkas usg = usg();
+            klaim = Arrays.asList(
+                Collections.unmodifiableList(Arrays.asList(
+                    SEP, BUKTI_RJ, RUJUKAN, RESUME_RJ, BILLING, LAB, PA, RAD, usg, EKG, CPPT_RJ, OPERASI, DIGITAL_RJ)),
+                Collections.unmodifiableList(Arrays.asList(
+                    SEP, BUKTI_UGD, TRIASE, BILLING, LAB, PA, RAD, usg, EKG, PENGANTAR_UGD, ASESMEN, RESUME_RJ, CPPT_RJ, OPERASI, DIGITAL_UGD)),
+                Collections.unmodifiableList(Arrays.asList(
+                    SEP, PENGANTAR_RI, BUKTI_RI, LAB, PA, RAD, usg, EKG, RESUME_RI, BILLING, OPERASI,
+                    KEMATIAN, RUJUK_KELUAR, RAHARJA, TRIASE, ASESMEN, CPPT_RI, DIGITAL_RI)));
+        }
+        return klaim.get(jenis == UGD || jenis == RI ? jenis : RJ);
+    }
+
+    // ---- USG: hasil_pemeriksaan_usg + varian (abdomen, gynecologi, ...) yang tabel & report-nya tersedia
+    private static final List<String[]> USG_VARIAN = new ArrayList<>(); // {tabel, report, folder gambar, judul}
+
+    private static Berkas usg() {
+        List<String> tabel = new ArrayList<>();
+        try (PreparedStatement ps = kon().prepareStatement("select table_name from information_schema.tables where table_schema=database() " +
+                "and table_name like 'hasil\\_pemeriksaan\\_usg%' and table_name not like '%\\_gambar' order by table_name");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) tabel.add(rs.getString(1).toLowerCase(Locale.ROOT));
+        } catch (Exception e) {
+            System.out.println("Notif Tarik Berkas USG : " + e);
+            tabel.add("hasil_pemeriksaan_usg");
+        }
+        StringBuilder ada = new StringBuilder();
+        for (String t : tabel) {
+            String varian = t.equals("hasil_pemeriksaan_usg") ? "" : t.substring("hasil_pemeriksaan_usg_".length());
+            String nama = varian.isEmpty() ? "" : Character.toUpperCase(varian.charAt(0)) + varian.substring(1);
+            String report = "rptCetakHasilPemeriksaanUSG" + nama + ".jasper";
+            if (!t.matches("[a-z0-9_]+") || !new File("./report/" + report).isFile()) continue;
+            USG_VARIAN.add(new String[]{t, report, "hasilpemeriksaanusg" + varian, nama.isEmpty() ? "USG" : "USG " + nama});
+            ada.append(ada.length() == 0 ? "" : " or ").append("exists(select 1 from ").append(t).append(" x where x.no_rawat=r.no_rawat)");
+        }
+        return new Berkas("USG", "USG", "USG", ada.length() == 0 ? "false" : "(" + ada + ")");
+    }
 
     /** Satu dokumen hasil: report Jasper, PDF jadi, atau file dari server web (url). */
     public static final class Dok {
@@ -131,6 +224,19 @@ public final class TarikBerkasBPJS {
             case "EKG": return ekg(noRawat);
             case "OPERASI": return operasi(noRawat);
             case "DIGITAL": return berkasDigital(noRawat);
+            case "BUKTI_RJ": case "BUKTI_UGD": return buktiPelayananRalan(noRawat);
+            case "BUKTI_RI": return buktiPelayananRanap(noRawat);
+            case "RUJUKAN": return gabungDok(suratKontrol(noRawat), scan(noRawat, SCAN_RUJUKAN, "Rujukan"));
+            case "PENGANTAR_UGD": return scan(noRawat, SCAN_PENGANTAR, "Surat Pengantar");
+            case "PENGANTAR_RI": return gabungDok(spri(noRawat), permintaanRanap(noRawat), scan(noRawat, SCAN_PENGANTAR, "Surat Pengantar"));
+            case "PA": return patologiAnatomi(noRawat);
+            case "USG": return usg(noRawat);
+            case "KEMATIAN": return gabungDok(suratKematian(noRawat), scan(noRawat, SCAN_KEMATIAN, "Surat Kematian"));
+            case "RUJUK_KELUAR": return gabungDok(rujukanKeluar(noRawat), scan(noRawat, SCAN_RUJUK_KELUAR, "Rujukan Keluar"));
+            case "RAHARJA": return scan(noRawat, SCAN_RAHARJA, "Jasa Raharja");
+            case "DIGITAL_RJ": return scan(noRawat, "not ifnull(" + LAIN_RJ + ",false)", "Berkas Digital");
+            case "DIGITAL_UGD": return scan(noRawat, "not ifnull(" + LAIN_UGD + ",false)", "Berkas Digital");
+            case "DIGITAL_RI": return scan(noRawat, "not ifnull(" + LAIN_RI + ",false)", "Berkas Digital");
             default: return new ArrayList<>();
         }
     }
@@ -622,6 +728,258 @@ public final class TarikBerkasBPJS {
         return hasil;
     }
 
+    @SafeVarargs
+    private static List<Dok> gabungDok(List<Dok>... daftar) {
+        List<Dok> hasil = new ArrayList<>();
+        for (List<Dok> d : daftar) hasil.addAll(d);
+        return hasil;
+    }
+
+    // ---- Hasil scan berkas digital perawatan yang nama master berkasnya memenuhi kondisi (alias master: m)
+    private static List<Dok> scan(String noRawat, String kondisi, String awalan) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        int i = 1;
+        for (String[] s : baris("select b.lokasi_file,ifnull(m.nama,b.kode) from berkas_digital_perawatan b left join master_berkas_digital m on m.kode=b.kode " +
+                "where b.no_rawat=? and (" + kondisi + ") order by m.nama,b.lokasi_file", 2, noRawat)) {
+            hasil.add(Dok.web(awalan + " " + (i++) + " " + s[1], urlWeb("berkasrawat", s[0])));
+        }
+        return hasil;
+    }
+
+    // ---- Surat jaminan & bukti pelayanan rawat jalan / UGD (DlgReg, rptBuktiPelayananRalan)
+    private static List<Dok> buktiPelayananRalan(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        hasil.add(Dok.jasper("Bukti Pelayanan", isiQuery("rptBuktiPelayananRalan.jasper", paramRS(),
+            "select reg_periksa.no_reg,reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.kd_dokter,dokter.nm_dokter,reg_periksa.no_rkm_medis," +
+            "pasien.nm_pasien,pasien.jk,concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,poliklinik.nm_poli,reg_periksa.p_jawab,reg_periksa.almt_pj," +
+            "reg_periksa.hubunganpj,reg_periksa.biaya_reg,reg_periksa.stts_daftar,penjab.png_jawab,pasien.no_peserta,pasien.tgl_lahir " +
+            "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
+            "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.no_rawat=?", noRawat)));
+        return hasil;
+    }
+
+    // ---- Bukti pelayanan rawat inap (RITL): data kunjungan, kamar, DPJP, diagnosa & prosedur sebagai PDF
+    private static List<Dok> buktiPelayananRanap(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        List<String[]> kunjungan = baris("select reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,DATE_FORMAT(pasien.tgl_lahir,'%d-%m-%Y'),pasien.no_peserta," +
+            "concat(pasien.alamat,', ',ifnull(kelurahan.nm_kel,''),', ',ifnull(kecamatan.nm_kec,''),', ',ifnull(kabupaten.nm_kab,'')),penjab.png_jawab,dokter.nm_dokter," +
+            "reg_periksa.p_jawab,reg_periksa.hubunganpj,ifnull((select no_sep from bridging_sep where bridging_sep.no_rawat=reg_periksa.no_rawat order by jnspelayanan,tglsep desc limit 1),'') " +
+            "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join penjab on reg_periksa.kd_pj=penjab.kd_pj " +
+            "inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter left join kelurahan on pasien.kd_kel=kelurahan.kd_kel " +
+            "left join kecamatan on pasien.kd_kec=kecamatan.kd_kec left join kabupaten on pasien.kd_kab=kabupaten.kd_kab where reg_periksa.no_rawat=?", 11, noRawat);
+        if (kunjungan.isEmpty()) return hasil;
+        String[] k = kunjungan.get(0);
+        StringBuilder kamar = new StringBuilder();
+        String masuk = "", keluar = "", caraPulang = "";
+        for (String[] km : baris("select kamar_inap.tgl_masuk,kamar_inap.jam_masuk,kamar_inap.tgl_keluar,kamar_inap.jam_keluar,kamar_inap.stts_pulang," +
+                "concat(kamar_inap.kd_kamar,' ',bangsal.nm_bangsal,' (',kamar.kelas,')') from kamar_inap inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar " +
+                "inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal where kamar_inap.no_rawat=? order by kamar_inap.tgl_masuk,kamar_inap.jam_masuk", 6, noRawat)) {
+            if (masuk.isEmpty()) masuk = tgl3(km[0]) + " " + km[1];
+            if (!km[2].isEmpty() && !km[2].startsWith("0000")) keluar = tgl3(km[2]) + " " + km[3];
+            caraPulang = km[4];
+            kamar.append(kamar.length() == 0 ? "" : "<br/>").append(h(km[5]));
+        }
+        StringBuilder dpjp = new StringBuilder(h(k[7]));
+        for (String[] d : baris("select dokter.nm_dokter from dpjp_ranap inner join dokter on dpjp_ranap.kd_dokter=dokter.kd_dokter where dpjp_ranap.no_rawat=? and dokter.nm_dokter<>?", 1, noRawat, k[7])) {
+            dpjp.append("<br/>").append(h(d[0]));
+        }
+        StringBuilder diagnosa = new StringBuilder();
+        for (String[] d : baris("select diagnosa_pasien.kd_penyakit,penyakit.nm_penyakit from diagnosa_pasien inner join penyakit on diagnosa_pasien.kd_penyakit=penyakit.kd_penyakit " +
+                "where diagnosa_pasien.no_rawat=? and diagnosa_pasien.status='Ranap' order by diagnosa_pasien.prioritas", 2, noRawat)) {
+            diagnosa.append(diagnosa.length() == 0 ? "" : "<br/>").append(h(d[0])).append(" - ").append(h(d[1]));
+        }
+        StringBuilder prosedur = new StringBuilder();
+        for (String[] d : baris("select prosedur_pasien.kode,icd9.deskripsi_panjang from prosedur_pasien inner join icd9 on prosedur_pasien.kode=icd9.kode " +
+                "where prosedur_pasien.no_rawat=? and prosedur_pasien.status='Ranap' order by prosedur_pasien.prioritas", 2, noRawat)) {
+            prosedur.append(prosedur.length() == 0 ? "" : "<br/>").append(h(d[0])).append(" - ").append(h(d[1]));
+        }
+        String id = "<table class='id'>" +
+            baris2("No.Rawat", h(noRawat), "No.SEP", h(k[10])) +
+            baris2("Nama Pasien", "<b>" + h(k[1]) + "</b> (" + h(k[2]) + ")", "No.RM", h(k[0])) +
+            baris2("Tgl.Lahir", h(k[3]), "No.Kartu", h(k[4])) +
+            baris2("Alamat", h(k[5]), "Cara Bayar", h(k[6])) + "</table>";
+        String isi = "<table class='data'>" +
+            "<tr><td style='width:25%'>Tanggal Masuk</td><td>" + h(masuk) + "</td></tr>" +
+            "<tr><td>Tanggal Keluar</td><td>" + h(keluar) + "</td></tr>" +
+            "<tr><td>Ruang / Kamar (Kelas)</td><td>" + kamar + "</td></tr>" +
+            "<tr><td>Cara Pulang</td><td>" + h(caraPulang) + "</td></tr>" +
+            "<tr><td>Dokter Penanggung Jawab</td><td>" + dpjp + "</td></tr>" +
+            "<tr><td>Diagnosa (ICD-10)</td><td>" + diagnosa + "</td></tr>" +
+            "<tr><td>Tindakan / Prosedur (ICD-9-CM)</td><td>" + prosedur + "</td></tr>" +
+            "<tr><td>Penanggung Jawab Pasien</td><td>" + h(k[8]) + (k[9].isEmpty() ? "" : " (" + h(k[9]) + ")") + "</td></tr></table><br/><br/>" +
+            "<table><tr><td style='width:50%;text-align:center'>Pasien / Keluarga</td><td style='text-align:center'>" + h(akses.getkabupatenrs()) + ", " + h(keluar.length() >= 10 ? keluar.substring(0, 10) : "") +
+            "<br/>Petugas " + h(akses.getnamars()) + "</td></tr><tr><td style='height:60px'></td><td></td></tr>" +
+            "<tr><td style='text-align:center'>( " + h(k[8].isEmpty() ? k[1] : k[8]) + " )</td><td style='text-align:center'>( ................................ )</td></tr></table>";
+        hasil.add(Dok.pdf("Bukti Pelayanan", htmlKePdf("SURAT JAMINAN DAN BUKTI PELAYANAN RAWAT INAP", id, isi, false)));
+        return hasil;
+    }
+
+    private static String baris2(String l1, String v1, String l2, String v2) {
+        return "<tr><td style='width:15%'>" + l1 + "</td><td style='width:40%'>: " + v1 + "</td><td style='width:12%'>" + l2 + "</td><td>: " + v2 + "</td></tr>";
+    }
+
+    // ---- Surat permintaan rawat inap (DlgPermintaanRanap.BtnSuratPermintaan)
+    private static List<Dok> permintaanRanap(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        for (String[] s : baris("select reg_periksa.kd_dokter,dokter.nm_dokter,DATE_FORMAT(permintaan_ranap.tanggal,'%d-%m-%Y') from permintaan_ranap " +
+                "inner join reg_periksa on permintaan_ranap.no_rawat=reg_periksa.no_rawat inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter " +
+                "where permintaan_ranap.no_rawat=?", 3, noRawat)) {
+            Map<String, Object> p = paramRS();
+            p.put("finger", finger(s[1], s[0], s[2]));
+            hasil.add(Dok.jasper("Surat Permintaan Rawat Inap", isiQuery("rptSuratPermintaanRawatInap.jasper", p,
+                "select permintaan_ranap.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,reg_periksa.umurdaftar,reg_periksa.sttsumur," +
+                "pasien.no_tlp,penjab.png_jawab,poliklinik.nm_poli,dokter.nm_dokter,permintaan_ranap.tanggal,permintaan_ranap.kd_kamar,kamar.kd_bangsal," +
+                "bangsal.nm_bangsal,kamar.trf_kamar,permintaan_ranap.diagnosa,permintaan_ranap.alasan,permintaan_ranap.catatan,reg_periksa.kd_dokter from permintaan_ranap " +
+                "inner join reg_periksa on permintaan_ranap.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
+                "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter " +
+                "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli inner join kamar on permintaan_ranap.kd_kamar=kamar.kd_kamar " +
+                "inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal where reg_periksa.no_rawat=?", noRawat)));
+        }
+        return hasil;
+    }
+
+    // ---- Laboratorium Patologi Anatomi per waktu periksa (DlgCariPeriksaLabPA, rptPeriksaLabPA)
+    private static List<Dok> patologiAnatomi(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        for (String[] w : baris("select distinct tgl_periksa,jam from detail_periksa_labpa where no_rawat=? order by tgl_periksa,jam", 2, noRawat)) {
+            Map<String, Object> p = paramRS();
+            List<String[]> kepala = baris("select reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,pasien.umur,ifnull(petugas.nama,''),DATE_FORMAT(periksa_lab.tgl_periksa,'%d-%m-%Y'),periksa_lab.nip," +
+                "periksa_lab.dokter_perujuk,periksa_lab.kd_dokter,concat(pasien.alamat,', ',ifnull(kelurahan.nm_kel,''),', ',ifnull(kecamatan.nm_kec,''),', ',ifnull(kabupaten.nm_kab,''))," +
+                "ifnull(dokter.nm_dokter,''),DATE_FORMAT(pasien.tgl_lahir,'%d-%m-%Y') from periksa_lab inner join reg_periksa on periksa_lab.no_rawat=reg_periksa.no_rawat " +
+                "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis left join petugas on periksa_lab.nip=petugas.nip left join dokter on periksa_lab.kd_dokter=dokter.kd_dokter " +
+                "left join kelurahan on pasien.kd_kel=kelurahan.kd_kel left join kecamatan on pasien.kd_kec=kecamatan.kd_kec left join kabupaten on pasien.kd_kab=kabupaten.kd_kab " +
+                "where periksa_lab.kategori='PA' and periksa_lab.no_rawat=? and periksa_lab.tgl_periksa=? and periksa_lab.jam=? limit 1", 12, noRawat, w[0], w[1]);
+            if (kepala.isEmpty()) continue;
+            String[] k = kepala.get(0);
+            String[] kamar = kamarAtauPoli(noRawat);
+            p.put("noperiksa", noRawat);
+            p.put("norm", k[0]);
+            p.put("namapasien", k[1]);
+            p.put("jkel", k[2]);
+            p.put("umur", k[3]);
+            p.put("lahir", k[11]);
+            p.put("pengirim", cari("select dokter.nm_dokter from dokter where dokter.kd_dokter=?", k[7]));
+            p.put("tanggal", k[5]);
+            p.put("penjab", k[10]);
+            p.put("petugas", k[4]);
+            p.put("jam", w[1]);
+            p.put("alamat", k[9]);
+            p.put("kamar", kamar[0]);
+            p.put("namakamar", kamar[1]);
+            p.put("finger", finger(k[10], k[8], k[5]));
+            p.put("finger2", finger(k[4], k[6], k[5]));
+            SEQUEL.queryu("delete from temporary_lab");
+            int i = 0;
+            for (String[] d : baris("select jns_perawatan_lab.nm_perawatan,detail_periksa_labpa.diagnosa_klinik,detail_periksa_labpa.makroskopik,detail_periksa_labpa.mikroskopik," +
+                    "detail_periksa_labpa.kesimpulan,detail_periksa_labpa.kesan from detail_periksa_labpa inner join jns_perawatan_lab on detail_periksa_labpa.kd_jenis_prw=jns_perawatan_lab.kd_jenis_prw " +
+                    "where detail_periksa_labpa.no_rawat=? and detail_periksa_labpa.tgl_periksa=? and detail_periksa_labpa.jam=?", 6, noRawat, w[0], w[1])) {
+                simpanTemporary("temporary_lab", i++, null, d[0].replaceAll("'", ""), d[1].replaceAll("'", ""), d[2].replaceAll("'", ""),
+                    d[3].replaceAll("'", ""), d[4].replaceAll("'", ""), d[5].replaceAll("'", ""));
+            }
+            String report = "rptPeriksaLabPA.jasper";
+            for (String[] pm : baris("select noorder,DATE_FORMAT(tgl_permintaan,'%d-%m-%Y'),jam_permintaan from permintaan_labpa where no_rawat=? and tgl_hasil=? and jam_hasil=?", 3, noRawat, w[0], w[1])) {
+                p.put("nopermintaan", pm[0]);
+                p.put("tanggalpermintaan", pm[1]);
+                p.put("jampermintaan", pm[2]);
+                report = "rptPeriksaLabPermintaanPA.jasper";
+            }
+            hasil.add(Dok.jasper("Patologi Anatomi " + tgl3(w[0]) + " " + jamFile(w[1]), isi(report, p)));
+        }
+        return hasil;
+    }
+
+    // ---- Hasil pemeriksaan USG + varian, beserta gambar (RMHasilPemeriksaanUSG*)
+    private static List<Dok> usg(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        daftar(RJ); // pastikan varian USG sudah dibaca
+        Exception gagal = null;
+        for (String[] v : USG_VARIAN) {
+            // satu varian gagal (mis. kolom report tidak sama dengan tabel) tidak menggagalkan varian lain
+            try {
+                for (String[] s : baris("select x.kd_dokter,dokter.nm_dokter,x.tanggal from " + v[0] + " x inner join dokter on x.kd_dokter=dokter.kd_dokter where x.no_rawat=?", 3, noRawat)) {
+                    Map<String, Object> p = paramRS();
+                    p.put("finger", finger(s[1], s[0], tgl3(s[2])));
+                    hasil.add(Dok.jasper("Hasil " + v[3], isiQuery(v[1], p,
+                        "select reg_periksa.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,dokter.nm_dokter,x.* from reg_periksa " +
+                        "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join " + v[0] + " x on reg_periksa.no_rawat=x.no_rawat " +
+                        "inner join dokter on x.kd_dokter=dokter.kd_dokter where x.no_rawat=?", noRawat)));
+                }
+            } catch (Exception e) {
+                System.out.println("Notif Tarik Berkas " + v[3] + " : " + e);
+                gagal = new Exception(v[3] + ": " + e.getMessage(), e);
+            }
+            try {
+                int g = 1;
+                for (String[] gb : baris("select photo from " + v[0] + "_gambar where no_rawat=?", 1, noRawat)) {
+                    if (!gb[0].trim().isEmpty() && !gb[0].trim().equals("-")) hasil.add(Dok.web(v[3] + " Gambar " + (g++), urlWeb(v[2], gb[0])));
+                }
+            } catch (Exception e) {
+                System.out.println("Notif Tarik Berkas gambar " + v[3] + " : " + e);
+            }
+        }
+        if (hasil.isEmpty() && gagal != null) throw gagal;
+        return hasil;
+    }
+
+    // ---- Surat kematian (DlgPasienMati.MnCetakSuratMati)
+    private static List<Dok> suratKematian(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        for (String[] s : baris("select pasien_mati.no_rkm_medis,pasien_mati.kd_dokter,dokter.nm_dokter,DATE_FORMAT(pasien_mati.tanggal,'%d-%m-%Y') from pasien_mati " +
+                "inner join reg_periksa on reg_periksa.no_rkm_medis=pasien_mati.no_rkm_medis inner join dokter on pasien_mati.kd_dokter=dokter.kd_dokter " +
+                "where reg_periksa.no_rawat=? and pasien_mati.tanggal>=reg_periksa.tgl_registrasi", 4, noRawat)) {
+            Map<String, Object> p = paramRS();
+            p.put("finger", finger(s[2], s[1], s[3]));
+            hasil.add(Dok.jasper("Surat Kematian", isiQuery("rptSuratKematian.jasper", p,
+                "select date_format(pasien_mati.tanggal,'%d-%m-%Y') as tanggal,pasien_mati.jam,pasien_mati.no_rkm_medis,pasien.nm_pasien," +
+                "pasien.jk,pasien.tmp_lahir,pasien.tgl_lahir,pasien.gol_darah,pasien.stts_nikah,pasien.umur,pasien.alamat," +
+                "pasien.agama,pasien_mati.keterangan,pasien_mati.temp_meninggal,pasien_mati.icd1,pasien_mati.icd2," +
+                "pasien_mati.icd3,pasien_mati.icd4,pasien_mati.kd_dokter,dokter.nm_dokter " +
+                "from pasien_mati inner join pasien on pasien_mati.no_rkm_medis=pasien.no_rkm_medis " +
+                "inner join dokter on pasien_mati.kd_dokter=dokter.kd_dokter where pasien_mati.no_rkm_medis=?", s[0])));
+        }
+        return hasil;
+    }
+
+    // ---- Surat rujukan keluar: rujukan VClaim (BPJSRujukanKeluar.MnSuratRujukan) & rujukan RS (DlgRujuk.MnSuratRujukan)
+    private static List<Dok> rujukanKeluar(String noRawat) throws Exception {
+        List<Dok> hasil = new ArrayList<>();
+        for (String[] s : baris("select x.no_rujukan from bridging_rujukan_bpjs x inner join bridging_sep s on s.no_sep=x.no_sep where s.no_rawat=? order by x.tglRujukan", 1, noRawat)) {
+            Map<String, Object> p = paramRS("select gambar.bpjs from gambar");
+            p.put("norujuk", s[0]);
+            hasil.add(Dok.jasper("Rujukan Keluar VClaim " + s[0], isi("rptBridgingRujukanBPJS.jasper", p)));
+        }
+        List<String[]> rujuk = baris("select rujuk.no_rujuk,rujuk.keterangan_diagnosa,rujuk.kd_dokter,dokter.nm_dokter,rujuk.tgl_rujuk from rujuk " +
+            "inner join dokter on rujuk.kd_dokter=dokter.kd_dokter where rujuk.no_rawat=? order by rujuk.tgl_rujuk,rujuk.jam", 5, noRawat);
+        if (rujuk.isEmpty()) return hasil;
+        String terapi = "";
+        for (String[] o : baris("select databarang.nama_brng from detail_pemberian_obat inner join databarang on detail_pemberian_obat.kode_brng=databarang.kode_brng " +
+                "where detail_pemberian_obat.no_rawat=? group by databarang.nama_brng", 1, noRawat)) {
+            terapi = terapi.isEmpty() ? o[0] : terapi + ", " + o[0];
+        }
+        String tindakan = "";
+        String[][] cekTindakan = {{"rawat_inap_dr", "rawat inap"}, {"periksa_lab", "pemeriksaan laboratorium"},
+            {"periksa_radiologi", "pemeriksaan radiologi"}, {"operasi", "operasi"}};
+        for (String[] t : cekTindakan) {
+            if (!cari("select count(no_rawat) from " + t[0] + " where no_rawat=?", noRawat).equals("0")) tindakan = tindakan.isEmpty() ? t[1] : tindakan + ", " + t[1];
+        }
+        for (String[] s : rujuk) {
+            Map<String, Object> p = paramRS();
+            p.put("html", "Demikianlah riwayat perawatan selama di " + akses.getnamars() + " dengan diagnosa akhir " + s[1] + ". Atas kerjasamanya kami ucapkan terima kasih");
+            p.put("diagnosa", s[1]);
+            p.put("tindakan", tindakan);
+            p.put("terpi", terapi);
+            p.put("no_rawat", noRawat);
+            p.put("finger", finger(s[3], s[2], s[4]));
+            hasil.add(Dok.jasper("Surat Rujukan " + s[0], isiQuery("rptSuratRujukan.jasper", p,
+                "select rujuk.rujuk_ke,rujuk.no_rujuk,reg_periksa.no_rawat,pasien.alamat,dokter.nm_dokter," +
+                "reg_periksa.no_rkm_medis,pasien.jk,pasien.keluarga,pasien.namakeluarga,pasien.tgl_lahir,pasien.nm_pasien," +
+                "reg_periksa.almt_pj,pasien.umur,reg_periksa.tgl_registrasi,rujuk.tgl_rujuk from reg_periksa " +
+                "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join rujuk on reg_periksa.no_rawat=rujuk.no_rawat " +
+                "inner join dokter on rujuk.kd_dokter=dokter.kd_dokter where reg_periksa.no_rawat=? and rujuk.no_rujuk=?", noRawat, s[0])));
+        }
+        return hasil;
+    }
+
     // ---- CPPT dari pemeriksaan_ralan (+ pemeriksaan_ranap) sebagai PDF
     private static List<Dok> cppt(String noRawat, boolean ranap) throws Exception {
         List<Dok> hasil = new ArrayList<>();
@@ -851,10 +1209,15 @@ public final class TarikBerkasBPJS {
 
     /** Nama folder bawaan: NAMA PASIEN - RM xxx - SEP xxx - RJ/RI tanggal. */
     public static String namaFolder(String nama, String noRm, String noSep, boolean ranap, String tanggal) {
+        return namaFolder(nama, noRm, noSep, ranap ? RI : RJ, tanggal);
+    }
+
+    /** Nama folder bawaan: NAMA PASIEN - RM xxx - SEP xxx - RJ/UGD/RI tanggal. */
+    public static String namaFolder(String nama, String noRm, String noSep, int jenis, String tanggal) {
         StringBuilder b = new StringBuilder(nama == null ? "" : nama.trim().toUpperCase(Locale.ROOT));
         b.append(" - RM ").append(noRm);
         if (noSep != null && !noSep.trim().isEmpty()) b.append(" - SEP ").append(noSep.trim());
-        b.append(" - ").append(ranap ? "RI " : "RJ ").append(tgl3(tanggal));
+        b.append(" - ").append(jenis == RI ? "RI " : (jenis == UGD ? "UGD " : "RJ ")).append(tgl3(tanggal));
         return bersih(b.toString());
     }
 
