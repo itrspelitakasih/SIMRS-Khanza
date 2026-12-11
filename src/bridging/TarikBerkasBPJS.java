@@ -280,6 +280,18 @@ public final class TarikBerkasBPJS {
         return "";
     }
 
+    /** Nama dokter dari cache/dokter.iyem, cadangan ke DB (dokter nonaktif tidak ada di cache). */
+    private static String namaDokter(String kode) {
+        String nama = sekuel.cariCacheIyem("dokter", "KodeDokter", "NamaDokter", kode);
+        return nama.isEmpty() ? cari("select nm_dokter from dokter where kd_dokter=?", kode) : nama;
+    }
+
+    /** Nama petugas dari cache/petugas.iyem, cadangan ke DB. */
+    private static String namaPetugas(String kode) {
+        String nama = sekuel.cariCacheIyem("petugas", "NIP", "NamaPetugas", kode);
+        return nama.isEmpty() ? cari("select nama from petugas where nip=?", kode) : nama;
+    }
+
     private static List<String[]> baris(String sql, int kolom, String... arg) throws Exception {
         List<String[]> hasil = new ArrayList<>();
         try (PreparedStatement ps = kon().prepareStatement(sql)) {
@@ -545,7 +557,7 @@ public final class TarikBerkasBPJS {
                     p.put("namapasien", rs.getString("nm_pasien"));
                     p.put("jkel", rs.getString("jk"));
                     p.put("umur", rs.getString("umur"));
-                    p.put("pengirim", cari("select dokter.nm_dokter from dokter where dokter.kd_dokter=?", rs.getString("dokter_perujuk")));
+                    p.put("pengirim", namaDokter(rs.getString("dokter_perujuk")));
                     p.put("tanggal", rs.getString("tgl_periksa"));
                     p.put("penjab", rs.getString("nm_dokter"));
                     p.put("petugas", rs.getString("nama"));
@@ -606,8 +618,8 @@ public final class TarikBerkasBPJS {
             String[] pasien = baris("select reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,pasien.umur,DATE_FORMAT(pasien.tgl_lahir,'%d-%m-%Y'),concat(pasien.alamat,', ',ifnull(kelurahan.nm_kel,''),', ',ifnull(kecamatan.nm_kec,''),', ',ifnull(kabupaten.nm_kab,'')) " +
                 "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis left join kelurahan on pasien.kd_kel=kelurahan.kd_kel " +
                 "left join kecamatan on pasien.kd_kec=kecamatan.kd_kec left join kabupaten on pasien.kd_kab=kabupaten.kd_kab where reg_periksa.no_rawat=?", 6, noRawat).get(0);
-            String nmDokter = cari("select nm_dokter from dokter where kd_dokter=?", kdDokter);
-            String nmPetugas = cari("select nama from petugas where nip=?", nip);
+            String nmDokter = namaDokter(kdDokter);
+            String nmPetugas = namaPetugas(nip);
             String[] kamar = kamarAtauPoli(noRawat);
             String hasilBaca = "";
             for (String[] h : baris("select hasil from hasil_radiologi where no_rawat=? and tgl_periksa=? and jam=?", 1, noRawat, w[0], w[1])) {
@@ -620,7 +632,7 @@ public final class TarikBerkasBPJS {
             p.put("jkel", pasien[2]);
             p.put("umur", pasien[3]);
             p.put("lahir", pasien[4]);
-            p.put("pengirim", cari("select nm_dokter from dokter where kd_dokter=?", perujuk));
+            p.put("pengirim", namaDokter(perujuk));
             p.put("tanggal", tgl3(w[0]));
             p.put("penjab", nmDokter);
             p.put("petugas", nmPetugas);
@@ -677,7 +689,7 @@ public final class TarikBerkasBPJS {
             p.put("norawat", noRawat);
             p.put("tanggaloperasi", tanggal);
             String operator = cari("select operasi.operator1 from operasi where operasi.no_rawat=? and operasi.tgl_operasi=?", noRawat, tanggal);
-            p.put("finger", finger(cari("select nm_dokter from dokter where kd_dokter=?", operator), operator, tgl3(tanggal)));
+            p.put("finger", finger(namaDokter(operator), operator, tgl3(tanggal)));
             String tindakan = "";
             for (String[] t : baris("select paket_operasi.nm_perawatan from operasi inner join paket_operasi on paket_operasi.kode_paket=operasi.kode_paket " +
                     "where operasi.no_rawat=? and operasi.tgl_operasi=?", 1, noRawat, tanggal)) {
@@ -858,7 +870,7 @@ public final class TarikBerkasBPJS {
             p.put("jkel", k[2]);
             p.put("umur", k[3]);
             p.put("lahir", k[11]);
-            p.put("pengirim", cari("select dokter.nm_dokter from dokter where dokter.kd_dokter=?", k[7]));
+            p.put("pengirim", namaDokter(k[7]));
             p.put("tanggal", k[5]);
             p.put("penjab", k[10]);
             p.put("petugas", k[4]);

@@ -2375,6 +2375,64 @@ public final class sekuel {
         return iyem;
     }
     
+    /** RSPK: isi cache .iyem per file|kunci|nilai di memori, dibaca ulang hanya bila file berubah. */
+    private static final java.util.Map<String,Object[]> ISI_CACHE_IYEM=new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * RSPK: cari nilai di ./cache/[file].iyem (array JSON bernama sama dengan file) tanpa ke DB.
+     * Hasil "" bila file belum ada atau kode tidak ada di cache (cache hanya berisi data aktif),
+     * jadi pemanggil tetap perlu jalan cadangan ke DB.
+     */
+    @SuppressWarnings("unchecked")
+    public static String cariCacheIyem(String file,String kunci,String nilai,String kode){
+        if(kode==null||kode.trim().equals("")){
+            return "";
+        }
+        File berkas=new File("./cache/"+file+".iyem");
+        long waktu=berkas.lastModified();
+        if(waktu==0L){
+            return "";
+        }
+        String id=file+"|"+kunci+"|"+nilai;
+        Object[] simpan=ISI_CACHE_IYEM.get(id);
+        if(simpan==null||((Long)simpan[0])!=waktu){
+            java.util.Map<String,String> isi=new java.util.HashMap<>();
+            // FileReader (charset default, Cp1252) seperti penulis cache; readTree(File) memaksa UTF-8 dan gagal di nama ber-’
+            try (FileReader baca=new FileReader(berkas)) {
+                JsonNode daftar=new ObjectMapper().readTree(baca).path(file);
+                if(daftar.isArray()){
+                    for(JsonNode baris:daftar){
+                        isi.putIfAbsent(baris.path(kunci).asText().toLowerCase(),baris.path(nilai).asText());
+                    }
+                }
+            } catch (Exception ex) {
+                System.out.println("Notifikasi : "+ex);
+            }
+            simpan=new Object[]{waktu,isi};
+            ISI_CACHE_IYEM.put(id,simpan);
+        }
+        String hasil=((java.util.Map<String,String>)simpan[1]).get(kode.trim().toLowerCase());
+        return hasil==null?"":hasil;
+    }
+
+    /** RSPK: nama poli dari cache/poli.iyem, cadangan ke DB. */
+    public String CariPoli(String kode) {
+        String iyem=cariCacheIyem("poli","KodeUnit","NamaUnit",kode);
+        if(iyem.equals("")){
+            iyem=cariIsi("select poliklinik.nm_poli from poliklinik where poliklinik.kd_poli=?",kode);
+        }
+        return iyem;
+    }
+
+    /** RSPK: nama cara bayar dari cache/penjab.iyem, cadangan ke DB. */
+    public String CariPenjab(String kode) {
+        String iyem=cariCacheIyem("penjab","KodeAsuransi","NamaAsuransi",kode);
+        if(iyem.equals("")){
+            iyem=cariIsi("select penjab.png_jawab from penjab where penjab.kd_pj=?",kode);
+        }
+        return iyem;
+    }
+
     public String CariKodePropinsi(String nama) {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root;

@@ -200,6 +200,17 @@ public class ChatNotifier {
         if(kode.equals("Admin Utama")){
             return kode;
         }
+        // cache .iyem dulu, urutan sama dengan query di bawah: pegawai, dokter, petugas
+        String n=fungsi.sekuel.cariCacheIyem("pegawai","NIP","Nama",kode);
+        if(n.isEmpty()){
+            n=fungsi.sekuel.cariCacheIyem("dokter","KodeDokter","NamaDokter",kode);
+        }
+        if(n.isEmpty()){
+            n=fungsi.sekuel.cariCacheIyem("petugas","NIP","NamaPetugas",kode);
+        }
+        if(!n.isEmpty()){
+            return n;
+        }
         try (PreparedStatement ps=koneksi.prepareStatement(
                 "select ifnull((select nama from pegawai where nik=?),ifnull((select nm_dokter from dokter where kd_dokter=?),"+
                 "(select nama from petugas where nip=?)))")){
@@ -340,14 +351,17 @@ public class ChatNotifier {
      * catat tanggal pertama memakai notifikasi, dan bersihkan tanda dilihat lebih dari 7 hari.
      */
     private static boolean siapkanUser(Connection koneksi,String kode){
-        boolean adalahDokter=false;
-        try (PreparedStatement ps=koneksi.prepareStatement("select count(*) from dokter where kd_dokter=?")){
-            ps.setString(1,kode);
-            try (ResultSet rs=ps.executeQuery()){
-                adalahDokter=rs.next()&&rs.getInt(1)>0;
+        boolean adalahDokter=!fungsi.sekuel.cariCacheIyem("dokter","KodeDokter","NamaDokter",kode).isEmpty();
+        if(!adalahDokter){
+            // tidak ada di cache (dokter nonaktif / cache belum ada) -> cek DB
+            try (PreparedStatement ps=koneksi.prepareStatement("select count(*) from dokter where kd_dokter=?")){
+                ps.setString(1,kode);
+                try (ResultSet rs=ps.executeQuery()){
+                    adalahDokter=rs.next()&&rs.getInt(1)>0;
+                }
+            } catch (Exception e) {
+                System.out.println("Notifikasi : "+e);
             }
-        } catch (Exception e) {
-            System.out.println("Notifikasi : "+e);
         }
         try (PreparedStatement ps=koneksi.prepareStatement(
                 "delete from notif_dilihat where kode_user=? and tgl<date_sub(curdate(),interval 7 day)")){

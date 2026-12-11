@@ -606,11 +606,46 @@ public class DlgChat extends javax.swing.JDialog {
         return namaUser.getOrDefault(kode,kode);
     }
 
-    private void bacaNama(String sql){
-        try (PreparedStatement ps=koneksi.prepareStatement(sql);ResultSet rs=ps.executeQuery()){
-            while(rs.next()){
-                if(rs.getString(1)!=null&&rs.getString(2)!=null){
-                    namaUser.put(rs.getString(1),rs.getString(2));
+    /**
+     * Nama user dari cache .iyem (pegawai, dokter, petugas); yang tidak ada di cache
+     * (mis. pegawai keluar / dokter nonaktif) diambil dalam satu query gabungan.
+     */
+    private void isiNamaUser(List<String> kodeUser){
+        List<String> kurang=new ArrayList<>();
+        for(String kode:kodeUser){
+            String n=fungsi.sekuel.cariCacheIyem("dokter","KodeDokter","NamaDokter",kode);
+            if(n.isEmpty()){
+                n=fungsi.sekuel.cariCacheIyem("petugas","NIP","NamaPetugas",kode);
+            }
+            if(n.isEmpty()){
+                n=fungsi.sekuel.cariCacheIyem("pegawai","NIP","Nama",kode);
+            }
+            if(n.isEmpty()){
+                kurang.add(kode);
+            }else{
+                namaUser.put(kode,n);
+            }
+        }
+        if(kurang.isEmpty()){
+            return;
+        }
+        String tanda=String.join(",",Collections.nCopies(kurang.size(),"?"));
+        // prioritas sama seperti dulu: dokter > petugas > pegawai (put terakhir menang)
+        try (PreparedStatement ps=koneksi.prepareStatement(
+                "select kd_dokter,nm_dokter,3 from dokter where kd_dokter in ("+tanda+") union all "+
+                "select nip,nama,2 from petugas where nip in ("+tanda+") union all "+
+                "select nik,nama,1 from pegawai where nik in ("+tanda+") order by 3")){
+            int i=1;
+            for(int k=0;k<3;k++){
+                for(String kode:kurang){
+                    ps.setString(i++,kode);
+                }
+            }
+            try (ResultSet rs=ps.executeQuery()){
+                while(rs.next()){
+                    if(rs.getString(1)!=null&&rs.getString(2)!=null){
+                        namaUser.put(rs.getString(1),rs.getString(2));
+                    }
                 }
             }
         } catch (Exception e) {
@@ -621,24 +656,27 @@ public class DlgChat extends javax.swing.JDialog {
     /** Daftar semua user Khanza (kecuali diri sendiri) urut nama, untuk memulai chat pribadi. */
     private void isiUser(){
         namaUser.clear();
-        bacaNama("select nik,nama from pegawai");
-        bacaNama("select nip,nama from petugas");
-        bacaNama("select kd_dokter,nm_dokter from dokter");
         namaUser.put("Admin Utama","Admin Utama");
+
+        List<String> kodeUser=new ArrayList<>();
+        try (PreparedStatement ps=koneksi.prepareStatement("select AES_DECRYPT(user.id_user,'nur') from user");ResultSet rs=ps.executeQuery()){
+            while(rs.next()){
+                String kode=rs.getString(1);
+                if(kode!=null&&!kode.equals(kodeSaya)){
+                    kodeUser.add(kode);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notifikasi Chat : "+e);
+        }
+        isiNamaUser(kodeUser);
 
         List<String[]> daftar=new ArrayList<>();
         if(!kodeSaya.equals("Admin Utama")){
             daftar.add(new String[]{"Admin Utama","Admin Utama"});
         }
-        try (PreparedStatement ps=koneksi.prepareStatement("select AES_DECRYPT(user.id_user,'nur') from user");ResultSet rs=ps.executeQuery()){
-            while(rs.next()){
-                String kode=rs.getString(1);
-                if(kode!=null&&!kode.equals(kodeSaya)){
-                    daftar.add(new String[]{kode,nama(kode)});
-                }
-            }
-        } catch (Exception e) {
-            System.out.println("Notifikasi Chat : "+e);
+        for(String kode:kodeUser){
+            daftar.add(new String[]{kode,nama(kode)});
         }
         daftar.sort((a,b) -> a[1].compareToIgnoreCase(b[1]));
 

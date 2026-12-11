@@ -11,10 +11,19 @@ Fitur Baru:
 - Rawat Inap: tambah pilihan Nota BPJS (susunan perincian seperti
   Nota Umum dengan tampilan nota ranap Khanza) serta isian nama
   Direktur di popup nota (default dr. F.V Slamet Sugiyanto).
+- Label barcode permintaan Laboratorium (Lab, Mikrobiologi, Patologi
+  Anatomi) ukuran baru 50x30 mm, menampilkan NIK pasien serta Poli
+  (rawat jalan) atau Kamar (rawat inap) saat permintaan dibuat.
 
 Perbaikan:
 - Ukuran QR/barcode verifikasi di nota Rawat Jalan & Rawat Inap
   diperkecil agar lebih rapi saat dicetak.
+- Popup Cetak Nota Rawat Jalan: kotak "Akan Dicetak" tidak lagi
+  terpotong.
+- Lebih cepat: nama dokter, petugas, pegawai, poli dan cara bayar
+  diambil dari data tersimpan di komputer (cache) pada Chat,
+  Tarik Berkas BPJS, MCU, Status Satu Sehat dan Setup User, sehingga
+  lebih sedikit menunggu server.
 
 Versi 202612.17 (09-12-2026)
 ----------------------------------------

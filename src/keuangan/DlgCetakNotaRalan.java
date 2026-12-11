@@ -40,6 +40,16 @@ public final class DlgCetakNotaRalan extends javax.swing.JDialog {
         ChkNotaKwitansi.addItemListener(perbaruiRingkas);
         ChkKwitansiPiutang.addItemListener(perbaruiRingkas);
 
+        // panelKanan null layout: isi diatur ulang mengikuti ukuran panel agar kotak ringkasan
+        // tidak tembus garis panel bila font/LAF klien lebih besar
+        panelKanan.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                aturPanelKanan();
+            }
+        });
+        aturPanelKanan(); // ukuran sudah ada dari pack() di initComponents
+
         getRootPane().registerKeyboardAction(
             e -> dispose(),
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
@@ -88,7 +98,7 @@ public final class DlgCetakNotaRalan extends javax.swing.JDialog {
 
         internalFrame1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)), "::[ Cetak Nota & Kwitansi Rawat Jalan ]::", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 12), new java.awt.Color(50, 50, 50))); // NOI18N
         internalFrame1.setName("internalFrame1"); // NOI18N
-        internalFrame1.setPreferredSize(new java.awt.Dimension(600, 355));
+        internalFrame1.setPreferredSize(new java.awt.Dimension(600, 385));
         internalFrame1.setLayout(new java.awt.BorderLayout(1, 1));
 
         panelAtas.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(230, 238, 228)));
@@ -311,6 +321,23 @@ public final class DlgCetakNotaRalan extends javax.swing.JDialog {
         disetujui = false;
         dispose();
     }//GEN-LAST:event_BtnBatalActionPerformed
+
+    /** Lebar No. Nota, tombol reset & kotak ringkasan mengikuti ukuran panelKanan (margin 14 kiri-kanan). */
+    private void aturPanelKanan() {
+        int lebar = panelKanan.getWidth();
+        int tinggi = panelKanan.getHeight();
+        if (lebar <= 0 || tinggi <= 0) {
+            return;
+        }
+        int kanan = lebar - 14;
+        BtnResetNo.setBounds(kanan - 32, 46, 32, 26);
+        TNoNota.setBounds(14, 46, Math.max(80, kanan - 32 - 4 - 14), 26);
+        LblKeterangan.setBounds(14, 78, kanan - 14, 34);
+        int tinggiRingkas = Math.max(60, tinggi - panelKanan.getInsets().bottom - 8 - 118);
+        panelRingkas.setBounds(14, 118, kanan - 14, tinggiRingkas);
+        LblRingkasJudul.setBounds(10, 8, kanan - 14 - 20, 18);
+        LblRingkasIsi.setBounds(12, 28, kanan - 14 - 24, tinggiRingkas - 28 - 6);
+    }
 
     private void perbaruiRingkasan() {
         List<String> nama = new ArrayList<>();
