@@ -24,6 +24,8 @@ Perbaikan:
   diambil dari data tersimpan di komputer (cache) pada Chat,
   Tarik Berkas BPJS, MCU, Status Satu Sehat dan Setup User, sehingga
   lebih sedikit menunggu server.
+- Pembuatan aplikasi kini memastikan program cocok dengan Java 15
+  di komputer klien (mencegah error saat fitur dibuka).
 
 Versi 202612.17 (09-12-2026)
 ----------------------------------------
