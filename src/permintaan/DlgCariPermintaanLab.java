@@ -2062,6 +2062,7 @@ private void tbLabRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
                     param.put("nama",Sequel.cariIsi("select pasien.nm_pasien from pasien where pasien.no_rkm_medis=? ",norm));
                     param.put("alamat",Sequel.cariIsi("select date_format(tgl_lahir,'%d/%m/%Y') from pasien where no_rkm_medis=?",norm));
                     param.put("norm",norm);
+                    param.put("noktp",Sequel.cariIsi("select pasien.no_ktp from pasien where pasien.no_rkm_medis=?",norm));
                     param.put("parameter","%"+TCari.getText().trim()+"%");     
                     param.put("namars",akses.getnamars());
                     param.put("alamatrs",akses.getalamatrs());
@@ -2070,7 +2071,8 @@ private void tbLabRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());   
                     Valid.MyReportqry("rptBarcodePermintaanLab.jasper","report","::[ Barcode No.Permintaan Lab ]::",
-                            "select noorder from permintaan_lab where no_rawat='"+NoRawat+"'",param); 
+                            "select p.noorder,p.status,if(p.status='ralan',poliklinik.nm_poli,ifnull((select bangsal.nm_bangsal from kamar_inap inner join kamar on kamar.kd_kamar=kamar_inap.kd_kamar inner join bangsal on bangsal.kd_bangsal=kamar.kd_bangsal where kamar_inap.no_rawat=p.no_rawat order by concat(kamar_inap.tgl_masuk,' ',kamar_inap.jam_masuk)<=concat(p.tgl_permintaan,' ',p.jam_permintaan) desc,kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1),'')) as ruang "+
+                            "from permintaan_lab p inner join reg_periksa on reg_periksa.no_rawat=p.no_rawat inner join poliklinik on poliklinik.kd_poli=reg_periksa.kd_poli where p.no_rawat='"+NoRawat+"'",param); 
                     TeksKosong();
                     this.setCursor(Cursor.getDefaultCursor());
                 } 
@@ -2089,6 +2091,7 @@ private void tbLabRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
                     param.put("nama",Sequel.cariIsi("select pasien.nm_pasien from pasien where pasien.no_rkm_medis=? ",norm));
                     param.put("alamat",Sequel.cariIsi("select date_format(tgl_lahir,'%d/%m/%Y') from pasien where no_rkm_medis=?",norm));
                     param.put("norm",norm);
+                    param.put("noktp",Sequel.cariIsi("select pasien.no_ktp from pasien where pasien.no_rkm_medis=?",norm));
                     param.put("parameter","%"+TCari.getText().trim()+"%");     
                     param.put("namars",akses.getnamars());
                     param.put("alamatrs",akses.getalamatrs());
@@ -2097,7 +2100,8 @@ private void tbLabRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
                     param.put("kontakrs",akses.getkontakrs());
                     param.put("emailrs",akses.getemailrs());   
                     Valid.MyReportqry("rptBarcodePermintaanLab.jasper","report","::[ Barcode No.Permintaan Lab ]::",
-                            "select noorder from permintaan_lab where no_rawat='"+NoRawat+"'",param); 
+                            "select p.noorder,p.status,if(p.status='ralan',poliklinik.nm_poli,ifnull((select bangsal.nm_bangsal from kamar_inap inner join kamar on kamar.kd_kamar=kamar_inap.kd_kamar inner join bangsal on bangsal.kd_bangsal=kamar.kd_bangsal where kamar_inap.no_rawat=p.no_rawat order by concat(kamar_inap.tgl_masuk,' ',kamar_inap.jam_masuk)<=concat(p.tgl_permintaan,' ',p.jam_permintaan) desc,kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1),'')) as ruang "+
+                            "from permintaan_lab p inner join reg_periksa on reg_periksa.no_rawat=p.no_rawat inner join poliklinik on poliklinik.kd_poli=reg_periksa.kd_poli where p.no_rawat='"+NoRawat+"'",param); 
                     TeksKosong();
                     this.setCursor(Cursor.getDefaultCursor());
                 } 

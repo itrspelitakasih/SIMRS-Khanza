@@ -2,6 +2,7 @@ package setting;
 
 import fungsi.akses;
 import fungsi.koneksiDB;
+import fungsi.sekuel;
 import java.awt.Component;
 import java.security.SecureRandom;
 import java.sql.Connection;
@@ -83,7 +84,9 @@ public final class UserAkun {
 
     /** true bila id_user adalah kode dokter atau NIP petugas (bukan user manual). */
     public static boolean terhubungPegawai(String idUser) {
-        return ada("select kd_dokter from dokter where kd_dokter=?", idUser)
+        return !sekuel.cariCacheIyem("dokter", "KodeDokter", "NamaDokter", idUser).isEmpty()
+                || !sekuel.cariCacheIyem("petugas", "NIP", "NamaPetugas", idUser).isEmpty()
+                || ada("select kd_dokter from dokter where kd_dokter=?", idUser)
                 || ada("select nip from petugas where nip=?", idUser);
     }
 
@@ -170,7 +173,13 @@ public final class UserAkun {
 
     /** WA pemberitahuan keamanan saat user mengubah password-nya sendiri (tanpa password). */
     public static void kirimPasswordDiubah(String idUser) {
-        String nama = cari("select nm_dokter from dokter where kd_dokter=?", idUser);
+        String nama = sekuel.cariCacheIyem("dokter", "KodeDokter", "NamaDokter", idUser);
+        if (nama.isEmpty()) {
+            nama = sekuel.cariCacheIyem("petugas", "NIP", "NamaPetugas", idUser);
+        }
+        if (nama.isEmpty()) {
+            nama = cari("select nm_dokter from dokter where kd_dokter=?", idUser);
+        }
         if (nama.isEmpty()) {
             nama = cari("select nama from petugas where nip=?", idUser);
         }
