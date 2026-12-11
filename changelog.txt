@@ -30,6 +30,10 @@ Perbaikan:
   dicatat hanya macet saat aplikasi sedang dipakai.
 - Peluncur baru untuk Ubuntu dengan Java 25:
   jalankan-simrs-khanza-jdk25.sh (tanpa peringatan JavaFX).
+- Nota BPJS Rawat Inap: tulisan "Administrasi" di bawah nama
+  petugas pada tanda tangan dihapus.
+- Semua nota Rawat Inap: ada jarak antara baris "Biaya Perawatan"
+  dan rincian kamar perawatan di bawahnya.
 
 Versi 202612.17 (09-12-2026)
 ----------------------------------------

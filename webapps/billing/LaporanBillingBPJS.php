@@ -1,0 +1,1217 @@
+<?php
+include '../conf/conf.php';
+include '../phpqrcode/qrlib.php';
+include_once 'qrnota.php';
+
+// ===================== PENGATURAN NOTA BPJS =====================
+// Tampilkan blok tanda tangan (Direktur & Nama Admin seperti ringkasan halaman 1) di bawah Grand Total
+$TAMPILKAN_TTD = true;
+
+// Pemetaan tindakan (dicocokkan dengan nama tindakan) ke kelompok nota (sama seperti Nota Umum).
+// Kelompok: EKG, USG, OBAT (masuk Obat-obatan & Alkes), AWAL (Lain-lain bagian atas),
+//           PERAWATAN (di bawah "Biaya Perawatan", tampil "n hari @ tarif"), AKHIR (Lain-lain bagian bawah)
+// Label null = pakai nama tindakan apa adanya. Tindakan yang tidak cocok masuk PELAYANAN MEDIS.
+$PETA_TINDAKAN = array(
+    array('/\b(EKG|ECG)\b/i',        'EKG',       null),
+    array('/USG/i',                  'USG',       null),
+    array('/SP\s*O2/i',              'MEDIS',     'SPO2'), // RSPK 20261209: SPO2 = tindakan
+    array('/^BHP\b/i',               'OBAT',      null),
+    array('/Biaya Pendaftaran/i',    'AWAL',      'Pendaftaran UGD'),
+    array('/Penggunaan Ruang UGD/i', 'AWAL',      'Biaya Penggunaan UGD'),
+    array('/^Jasa Perawatan/i',      'PERAWATAN', null),
+    array('/Biaya Administrasi/i',   'AKHIR',     null),
+);
+// Kode kategori_perawatan yang selalu masuk Lain-lain bagian bawah (mis. KP026 = Administrasi)
+$KATEGORI_AKHIR = array('KP026');
+// Kwitansi / Ringkasan dicetak sebagai halaman pertama sebelum nota perincian
+$TAMPILKAN_KWITANSI = true;
+$KOTA_KWITANSI      = 'Sangatta';      // kota pada "Sangatta, 04 Oktober 2026"
+$KODE_KWITANSI      = 'RSPK';          // No. Kwitansi: urut/RSPK/bulan romawi/tahun
+$JABATAN_KWITANSI   = 'Administrasi';  // jabatan di bawah nama petugas
+$AN_KWITANSI        = 'a/n ';          // awalan nama pada "Pembayaran Biaya Rawat Inap Pasien ..."
+$TTD_KANAN_KWITANSI = '( Pasien / Keluarga )';
+$UANG_MUKA_KWITANSI = true;            // tampilkan Uang Muka (deposit) & Total Yang Dibayar
+// Nama kelompok di Rincian kwitansi
+$POLA_MATERAI = '/m[ae]t[ae]rai/i';
+$LABEL_RINCIAN = array(
+    'LABORATORIUM' => 'Laboratorium',
+    'EKG' => 'EKG',
+    'USG' => 'USG',
+    'RADIOLOGI' => 'Radiologi',
+    'OBAT-OBATAN & ALKES' => 'Obat-obatan & Alkes',
+    'OBAT, ALKES & BHP OPERASI' => 'Obat, Alkes & BHP Operasi',
+    'PELAYANAN MEDIS' => 'Pelayanan Medis',
+    'LAIN-LAIN' => 'Lain-lain'
+);
+// ================================================================
+
+function angkaNota($teks)
+{
+    $s = trim(strip_tags((string)$teks));
+    if ($s === '') {
+        return 0;
+    }
+    $negatif = (strpos($s, '-') !== false);
+    $s = preg_replace('/[^0-9.,]/', '', $s);
+    $titik = strrpos($s, '.');
+    $koma  = strrpos($s, ',');
+    if (($titik !== false) && ($koma !== false)) {
+        $desimal = max($titik, $koma);
+        $s = preg_replace('/[^0-9]/', '', substr($s, 0, $desimal)) . '.' . preg_replace('/[^0-9]/', '', substr($s, $desimal + 1));
+    } else if (($titik !== false) || ($koma !== false)) {
+        $pemisah = ($titik !== false) ? '.' : ',';
+        $bagian  = explode($pemisah, $s);
+        if ((count($bagian) > 2) || (strlen(end($bagian)) == 3)) {
+            $s = str_replace($pemisah, '', $s);
+        } else {
+            $s = str_replace($pemisah, '.', $s);
+        }
+    }
+    $nilai = (float)$s;
+    return $negatif ? -$nilai : $nilai;
+}
+
+function rpNota($nilai)
+{
+    return number_format(round($nilai), 0, ",", ".");
+}
+
+function tglNota($tgl)
+{
+    if (empty($tgl) || ($tgl == '0000-00-00') || ($tgl == '9999-12-31')) {
+        return '';
+    }
+    return date('d/m/Y', strtotime($tgl));
+}
+
+function qtyNota($nilai)
+{
+    $nilai = (float)$nilai;
+    return ($nilai == floor($nilai)) ? number_format($nilai, 0, ",", ".") : number_format($nilai, 2, ",", ".");
+}
+
+function isiNota($teks)
+{
+    $teks = trim((string)$teks);
+    if (!preg_match('//u', $teks)) {
+        if (function_exists('mb_convert_encoding')) {
+            $teks = mb_convert_encoding($teks, 'UTF-8', 'Windows-1252');
+        } else if (function_exists('iconv')) {
+            $teks = iconv('Windows-1252', 'UTF-8//IGNORE', $teks);
+        } else {
+            $teks = utf8_encode($teks);
+        }
+    }
+    $teks = str_replace("`", "\xE2\x80\x99", $teks);
+    return htmlspecialchars($teks, ENT_QUOTES, 'UTF-8');
+}
+
+function dokterTindakan($nama, $dokter)
+{
+    if (preg_match('/^Jasa Tim /i', $nama)) {
+        return $dokter;
+    }
+    static $cache = array();
+    if (!preg_match('/(visit|konsul)/i', $nama)) {
+        return "";
+    }
+    if (!preg_match('/\b(dr\.?\s*.+)$/i', $nama, $m)) {
+        return $dokter;
+    }
+    $sebut = trim($m[1]);
+    if (!isset($cache[$sebut])) {
+        $inti  = trim(preg_replace('/^dr\.?\s*/i', '', explode(',', $sebut)[0]));
+        $hasil = ($inti != "") ? getOne("select nm_dokter from dokter where nm_dokter like '%" . addslashes($inti) . "%' order by status desc limit 1") : "";
+        $cache[$sebut] = ($hasil != "") ? $hasil : $sebut;
+    }
+    return $cache[$sebut];
+}
+
+function petaTindakan($nama, $kdkategori)
+{
+    global $PETA_TINDAKAN, $KATEGORI_AKHIR;
+    foreach ($PETA_TINDAKAN as $i => $peta) {
+        if (preg_match($peta[0], $nama)) {
+            return array($peta[1], ($peta[2] === null) ? $nama : $peta[2], $i);
+        }
+    }
+    if (in_array($kdkategori, $KATEGORI_AKHIR)) {
+        return array('AKHIR', $nama, 100);
+    }
+    return array('MEDIS', $nama, 999);
+}
+
+function keluarkanMaterai(&$daftar, &$materai)
+{
+    global $POLA_MATERAI;
+    foreach ($daftar as $i => $b) {
+        if (!preg_match($POLA_MATERAI, $b[1])) continue;
+        $nama  = ucwords(strtolower(trim(preg_replace('/^\s*Retur\s+/i', '', $b[1]))));
+        $kunci = strtoupper($nama);
+        if (!isset($materai[$kunci])) $materai[$kunci] = array($nama, 0);
+        $materai[$kunci][1] += (float)$b[4];
+        unset($daftar[$i]);
+    }
+    $daftar = array_values($daftar);
+}
+
+function urutkanTanggal($baris)
+{
+    foreach ($baris as $i => $b) {
+        $baris[$i][6] = $i;
+    }
+    usort($baris, function ($a, $b) {
+        if ($a[0] != $b[0]) return strcmp($a[0], $b[0]);
+        if ($a[5] != $b[5]) return $a[5] - $b[5];
+        $n = strcasecmp(trim($a[1]), trim($b[1]));
+        if ($n != 0) return $n;
+        return $a[6] - $b[6];
+    });
+    return $baris;
+}
+
+function golonganObat($nama)
+{
+    static $peta = null;
+    if ($peta === null) {
+        $peta = array();
+        $h = bukaquery("select nama_brng,kdjns from databarang");
+        while ($r = mysqli_fetch_array($h)) $peta[kunciNama($r['nama_brng'])] = $r['kdjns'];
+    }
+    $n = trim(preg_replace('/^Retur\s+/i', '', trim($nama)));
+    $j = isset($peta[kunciNama($n)]) ? $peta[kunciNama($n)] : "";
+    if ($j == "J013") return 1;
+    if (($j == "J027") || ($j == "J028")) return 2;
+    if (($j == "J011") || ($j == "J012")) return 3;
+    if ($j == "") {
+        if (preg_match('/\binfus\b|\bRL\b|NaCl|Ringer|Dextrose|\bD5|\bD10/i', $n)) return 1;
+        if (preg_match('/^BHP\b|Alkes|Spuit|Kassa|Handscoen|Infus Set|Abocath|IV Cath|Kateter|Catheter|Plester/i', $n)) return 2;
+        if (preg_match('/\binj(eksi)?\b|\bamp(ul)?\b|\bvial\b/i', $n)) return 3;
+    }
+    return 4;
+}
+
+function urutkanObat($baris)
+{
+    foreach ($baris as $i => $b) {
+        $baris[$i][6] = $i;
+    }
+    usort($baris, function ($a, $b) {
+        if ($a[0] != $b[0]) return strcmp($a[0], $b[0]);
+        $ga = golonganObat($a[1]);
+        $gb = golonganObat($b[1]);
+        if ($ga != $gb) return $ga - $gb;
+        if ($a[5] != $b[5]) return $a[5] - $b[5];
+        $n = strcasecmp(trim($a[1]), trim($b[1]));
+        if ($n != 0) return $n;
+        return $a[6] - $b[6];
+    });
+    return $baris;
+}
+
+function urutanMedis($nama)
+{
+    $pola = array(
+        '/visit|konsul/i',
+        '/SP\s*O2/i',
+        '/^\s*Jasa\s+Perawatan/i',
+        '/^\s*Observasi/i',
+        '/^\s*Injeksi/i',
+        '/\binfus/i',
+        '/nebul/i',
+        '/Ganti\s*Verban/i',
+        '/^\s*WT\b|Wound/i'
+    );
+    foreach ($pola as $i => $p) {
+        if (preg_match($p, $nama)) return $i;
+    }
+    return count($pola);
+}
+
+function urutkanMedis($baris)
+{
+    foreach ($baris as $i => $b) {
+        $baris[$i][6] = $i;
+    }
+    usort($baris, function ($a, $b) {
+        if ($a[0] != $b[0]) return strcmp($a[0], $b[0]);
+        $ua = urutanMedis($a[1]);
+        $ub = urutanMedis($b[1]);
+        if ($ua != $ub) return $ua - $ub;
+        $n = strcasecmp(trim($a[1]), trim($b[1]));
+        if ($n != 0) return $n;
+        return $a[6] - $b[6];
+    });
+    return $baris;
+}
+
+function tambahRekap(&$rekap, $nama, $jml, $total, $urut, $namaasli)
+{
+    if (!isset($rekap[$nama])) {
+        $rekap[$nama] = array(0, 0, $urut, array());
+    }
+    $rekap[$nama][0] += $jml;
+    $rekap[$nama][1] += $total;
+    $rekap[$nama][3][kunciNama($namaasli)] = true;
+}
+
+function buangNamaDokter($nama)
+{
+    static $cache = array();
+    if (!preg_match('/^(.*) \(([^()]*)\)?$/', $nama, $m) || (trim($m[2]) == "")) {
+        return $nama;
+    }
+    if (!isset($cache[$m[2]])) {
+        $cache[$m[2]] = (getOne("select count(kd_dokter) from dokter where nm_dokter like '" . addslashes($m[2]) . "%'") > 0);
+    }
+    return $cache[$m[2]] ? $m[1] : $nama;
+}
+
+function kunciNama($nama)
+{
+    return strtolower(trim(str_replace("`", "'", $nama)));
+}
+
+function rekapDariBilling(&$rekap, $billingtindakan)
+{
+    foreach ($rekap as $label => $v) {
+        $jml = 0;
+        $total = 0;
+        $ada = false;
+        foreach ($v[3] as $kunci => $x) {
+            if (isset($billingtindakan[$kunci])) {
+                $jml   += $billingtindakan[$kunci][0];
+                $total += $billingtindakan[$kunci][1];
+                $ada    = true;
+            }
+        }
+        if ($ada && ($total != 0)) {
+            $rekap[$label][0] = $jml;
+            $rekap[$label][1] = $total;
+        } else {
+            unset($rekap[$label]);
+        }
+    }
+}
+
+function terbilangNota($x)
+{
+    $x    = (int)round(abs($x));
+    $abil = array("", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas");
+    if ($x < 12)          return $abil[$x];
+    if ($x < 20)          return terbilangNota($x - 10) . " Belas";
+    if ($x < 100)         return trim(terbilangNota(intdiv($x, 10)) . " Puluh " . terbilangNota($x % 10));
+    if ($x < 200)         return trim("Seratus " . terbilangNota($x - 100));
+    if ($x < 1000)        return trim(terbilangNota(intdiv($x, 100)) . " Ratus " . terbilangNota($x % 100));
+    if ($x < 2000)        return trim("Seribu " . terbilangNota($x - 1000));
+    if ($x < 1000000)     return trim(terbilangNota(intdiv($x, 1000)) . " Ribu " . terbilangNota($x % 1000));
+    if ($x < 1000000000)  return trim(terbilangNota(intdiv($x, 1000000)) . " Juta " . terbilangNota($x % 1000000));
+    return trim(terbilangNota(intdiv($x, 1000000000)) . " Milyar " . terbilangNota($x % 1000000000));
+}
+
+function namaKwitansi($p)
+{
+    $nama = preg_replace_callback('/\S+/', function ($m) {
+        return preg_match('/^[A-Za-z]{1,3}\.$/', $m[0]) ? strtoupper($m[0]) : ucfirst(strtolower($m[0]));
+    }, trim($p['nm_pasien']));
+    if (preg_match('/^(An|Tn|Ny|Nn|By|Sdr|Sdri)\.?\s/i', $nama)) {
+        return $nama;
+    }
+    if (($p['sttsumur'] != 'Th') || ((int)$p['umurdaftar'] < 17)) {
+        $sapaan = "An.";
+    } else if ($p['jk'] == 'L') {
+        $sapaan = "Tn.";
+    } else {
+        $sapaan = in_array(strtoupper($p['stts_nikah']), array('MENIKAH', 'JANDA')) ? "Ny." : "Nn.";
+    }
+    return $sapaan . " " . $nama;
+}
+
+function tglPanjangNota($tgl)
+{
+    $bulan = array(1 => "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember");
+    $t = strtotime($tgl);
+    return date('d', $t) . " " . $bulan[(int)date('n', $t)] . " " . date('Y', $t);
+}
+
+function urutkanRekap(&$rekap)
+{
+    uasort($rekap, function ($a, $b) {
+        return $a[2] - $b[2];
+    });
+}
+?>
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Billing Rawat Inap BPJS</title>
+    <style type="text/css">
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        body {
+            font-family: Tahoma, Arial, Helvetica, sans-serif;
+            font-size: 9pt;
+            color: #000;
+            background: #fff;
+            margin: 0;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        /* Halaman 1: Ringkasan / Kwitansi (seperti Nota Umum) */
+        .halaman-kwitansi {
+            page-break-after: always;
+            break-after: page;
+            font-family: 'Arial Narrow', Arial, Helvetica, sans-serif;
+            font-size: 11pt;
+        }
+
+        .halaman-kwitansi table {
+            font-size: 11pt;
+        }
+
+        .kop td {
+            vertical-align: top;
+            padding: 0 2px;
+        }
+
+        .kop .rs {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .kop .alamat {
+            font-size: 10px;
+            line-height: 15px;
+        }
+
+        .kop .identitas td {
+            font-size: 11pt;
+            padding: 1px 2px;
+        }
+
+        .garis-kop {
+            border-top: 3px solid #000;
+            border-bottom: 1px solid #000;
+            height: 2px;
+            margin: 18px 0 22px 0;
+        }
+
+        .garis-bawah {
+            border-bottom: 1px solid #000;
+        }
+
+        .kwitansi {
+            width: 100%;
+            font-size: 11pt;
+        }
+
+        .kwitansi td {
+            padding: 3px 2px;
+            vertical-align: top;
+        }
+
+        .kwitansi .rincian-nilai {
+            text-align: right;
+        }
+
+        .kwitansi .total td {
+            font-weight: bold;
+        }
+
+        .kwitansi .total .rincian-nilai {
+            border-bottom: 3px double #000;
+        }
+
+        .kwitansi .bayar {
+            border-bottom: 1px solid #000;
+        }
+
+        .kwitansi .ttd-nama {
+            text-decoration: underline;
+        }
+
+        /* Halaman 2: Nota Perincian (tampilan nota ranap bawaan Khanza, susunan Nota Umum) */
+        .nota-khanza {
+            width: 100%;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 8.5pt;
+            color: #111;
+        }
+
+        .nota-khanza td {
+            padding: 1px 2px;
+            line-height: 1.3;
+            vertical-align: top;
+        }
+
+        .kop-khanza .rs-nama {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .kop-khanza .rs-info {
+            font-size: 8pt;
+            color: #000;
+        }
+
+        .kop-khanza .carabayar {
+            font-size: 10pt;
+            font-weight: bold;
+            color: #000;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .judul-billing {
+            text-align: center;
+            font-size: 9pt;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #333;
+            padding: 2px 0 4px 0;
+        }
+
+        .identitas-khanza td {
+            font-size: 8.5pt;
+            padding: 1px 2px;
+        }
+
+        .rincian-khanza {
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .rincian-khanza td {
+            padding: 1px 2px;
+            line-height: 1.25;
+            vertical-align: top;
+            white-space: nowrap;
+            font-size: 8.5pt;
+        }
+
+        .garis-atas {
+            border-top: 1px solid #000;
+        }
+
+        .judul-kategori td {
+            font-weight: bold;
+            padding-top: 8px;
+            color: #000;
+        }
+
+        .kanan {
+            text-align: right;
+        }
+
+        .tengah {
+            text-align: center;
+        }
+
+        .spasi td {
+            height: 6px;
+        }
+
+        .subtotal-label {
+            font-weight: bold;
+            padding-top: 3px;
+        }
+
+        .subtotal-nilai {
+            font-weight: bold;
+            text-align: right;
+            border-top: 1px solid #000;
+            padding-top: 3px;
+        }
+
+        .grandtotal-nilai {
+            font-weight: bold;
+            text-align: right;
+            border-top: 1px solid #000;
+            border-bottom: 3px double #000;
+            padding-top: 4px;
+        }
+
+        .ttd-bpjs {
+            width: 100%;
+            margin-top: 14px;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 8.5pt;
+        }
+
+        .ttd-bpjs td {
+            text-align: center;
+            vertical-align: top;
+            padding: 1px 4px;
+        }
+
+        .ttd-bpjs .ttd-nama {
+            text-decoration: underline;
+            font-weight: normal;
+        }
+
+        .nb-khanza {
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 8pt;
+            color: #000;
+            margin-top: 10px;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="text/javascript">
+        window.onload = function() {
+            window.print();
+        }
+    </script>
+
+    <?php
+    $usere      = trim(isset($_GET['usere'])) ? trim($_GET['usere']) : NULL;
+    $passwordte = trim(isset($_GET['passwordte'])) ? trim($_GET['passwordte']) : NULL;
+    if ((USERHYBRIDWEB == $usere) && (PASHYBRIDWEB == $passwordte)) {
+        $petugas        = validTeks4(str_replace("_", " ", $_GET['petugas']), 20);
+        $tanggal        = validTeks4(str_replace("_", " ", $_GET['tanggal']), 20);
+        $norawat        = isset($_GET['norawat']) ? validTeks4($_GET['norawat'], 20) : "";
+        if ($norawat == "") {
+            $nonota     = str_replace(": ", "", getOne("select temp2 from temporary_bayar_ranap where temp1='No.Nota'"));
+            $norawat    = getOne("select no_rawat from nota_inap where no_nota='" . addslashes($nonota) . "'");
+        }
+        $PNG_TEMP_DIR   = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'temp' . DIRECTORY_SEPARATOR;
+        $PNG_WEB_DIR    = 'temp/';
+        if (!file_exists($PNG_TEMP_DIR)) mkdir($PNG_TEMP_DIR);
+
+        if (($norawat != "") && (getOne("select count(no_rawat) from reg_periksa where no_rawat='" . addslashes($norawat) . "'") > 0)) {
+            $nr          = addslashes($norawat);
+            $daftarrawat = array($nr);
+            $hasilbayi   = bukaquery("select no_rawat2 from ranap_gabung where no_rawat='$nr'");
+            while ($bayi = mysqli_fetch_array($hasilbayi)) {
+                $daftarrawat[] = addslashes($bayi['no_rawat2']);
+            }
+            $inrawat     = "'" . implode("','", $daftarrawat) . "'";
+
+            $setting     = mysqli_fetch_array(bukaquery("select setting.nama_instansi,setting.alamat_instansi,setting.kabupaten,setting.propinsi,setting.kontak,setting.email,setting.logo from setting"));
+            $setnota     = mysqli_fetch_array(bukaquery("select tampilkan_administrasi_di_billingranap,tampilkan_ppnobat_ranap from set_nota"));
+            $pasien      = mysqli_fetch_array(bukaquery("select pasien.no_rkm_medis,pasien.nm_pasien,pasien.alamat,pasien.jk,pasien.stts_nikah,reg_periksa.umurdaftar,reg_periksa.sttsumur,reg_periksa.biaya_reg,reg_periksa.kd_pj from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where reg_periksa.no_rawat='$nr'"));
+            $carabayar   = getOne("select png_jawab from penjab where kd_pj='" . addslashes($pasien['kd_pj']) . "'");
+            $kamarakhir  = mysqli_fetch_array(bukaquery("select kamar.kelas,kamar.kd_kamar,bangsal.nm_bangsal from kamar_inap inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal where kamar_inap.no_rawat='$nr' order by kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1"));
+            $kelas       = "-";
+            $kamarinfo   = "-";
+            if ($kamarakhir) {
+                $nokamar   = preg_replace('/^[A-Za-z]+/', '', $kamarakhir['kd_kamar']);
+                $kelas     = trim(str_replace("Kelas", "", $kamarakhir['kelas'])) . " / " . (($nokamar != "") ? $nokamar : $kamarakhir['kd_kamar']);
+                $kamarinfo = $kamarakhir['kd_kamar'] . ", " . $kamarakhir['nm_bangsal'] . " (" . $kamarakhir['kelas'] . ")";
+            }
+
+            $rmtemp      = trim(str_replace(":", "", getOne("select temp2 from temporary_bayar_ranap where temp1 in ('No.R.M.','No.R.M. Ibu') limit 1")));
+            $pakaitemp   = ($rmtemp == $pasien['no_rkm_medis']);
+
+            $lab = array();
+            $ekg = array();
+            $usg = array();
+            $radiologi = array();
+            $obat = array();
+            $obatok = array();
+            $medis = array();
+            $awal = array();
+            $perawatan = array();
+            $akhir = array();
+
+            // ---------- LABORATORIUM ----------
+            $hasil = bukaquery(
+                "select periksa_lab.tgl_periksa as tgl,jns_perawatan_lab.nm_perawatan as nama,count(periksa_lab.kd_jenis_prw) as jml," .
+                    "sum(periksa_lab.biaya)+ifnull((select sum(detail_periksa_lab.biaya_item) from detail_periksa_lab where detail_periksa_lab.no_rawat=periksa_lab.no_rawat " .
+                    "and detail_periksa_lab.kd_jenis_prw=periksa_lab.kd_jenis_prw and detail_periksa_lab.tgl_periksa=periksa_lab.tgl_periksa),0) as total " .
+                    "from periksa_lab inner join jns_perawatan_lab on periksa_lab.kd_jenis_prw=jns_perawatan_lab.kd_jenis_prw " .
+                    "where periksa_lab.no_rawat in ($inrawat) group by periksa_lab.no_rawat,periksa_lab.tgl_periksa,periksa_lab.kd_jenis_prw " .
+                    "order by periksa_lab.tgl_periksa,min(periksa_lab.jam),jns_perawatan_lab.nm_perawatan"
+            );
+            while ($r = mysqli_fetch_array($hasil)) {
+                $lab[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 0);
+            }
+
+            // ---------- RADIOLOGI (EKG & USG dipisah) ----------
+            $hasil = bukaquery(
+                "select periksa_radiologi.tgl_periksa as tgl,jns_perawatan_radiologi.nm_perawatan as nama,count(periksa_radiologi.kd_jenis_prw) as jml," .
+                    "sum(periksa_radiologi.biaya) as total from periksa_radiologi inner join jns_perawatan_radiologi on periksa_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw " .
+                    "where periksa_radiologi.no_rawat in ($inrawat) group by periksa_radiologi.no_rawat,periksa_radiologi.tgl_periksa,periksa_radiologi.kd_jenis_prw " .
+                    "order by periksa_radiologi.tgl_periksa,min(periksa_radiologi.jam),jns_perawatan_radiologi.nm_perawatan"
+            );
+            while ($r = mysqli_fetch_array($hasil)) {
+                if (preg_match('/\b(EKG|ECG)\b/i', $r['nama'])) {
+                    $ekg[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 0);
+                } else if (stripos($r['nama'], 'USG') !== false) {
+                    $usg[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 0);
+                } else {
+                    $radiologi[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 0);
+                }
+            }
+
+            // ---------- OBAT & BHP ----------
+            $ttlobat = 0;
+            $hasil = bukaquery(
+                "select detail_pemberian_obat.tgl_perawatan as tgl,databarang.nama_brng as nama,sum(detail_pemberian_obat.jml) as jml,sum(detail_pemberian_obat.total) as total,if(detail_pemberian_obat.kd_bangsal='OK01',1,0) as depook " .
+                    "from detail_pemberian_obat inner join databarang on detail_pemberian_obat.kode_brng=databarang.kode_brng where detail_pemberian_obat.no_rawat in ($inrawat) " .
+                    "group by detail_pemberian_obat.tgl_perawatan,depook,detail_pemberian_obat.kode_brng order by detail_pemberian_obat.tgl_perawatan,min(detail_pemberian_obat.jam),databarang.nama_brng"
+            );
+            while ($r = mysqli_fetch_array($hasil)) {
+                if ($r['depook'] == 1) {
+                    $obatok[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 2);
+                } else {
+                    $obat[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 2);
+                }
+                $ttlobat += $r['total'];
+            }
+            $hasil = bukaquery(
+                "select date(beri_obat_operasi.tanggal) as tgl,obatbhp_ok.nm_obat as nama,sum(beri_obat_operasi.jumlah) as jml,sum(beri_obat_operasi.hargasatuan*beri_obat_operasi.jumlah) as total " .
+                    "from beri_obat_operasi inner join obatbhp_ok on beri_obat_operasi.kd_obat=obatbhp_ok.kd_obat where beri_obat_operasi.no_rawat in ($inrawat) " .
+                    "group by date(beri_obat_operasi.tanggal),beri_obat_operasi.kd_obat order by tgl,nama"
+            );
+            while ($r = mysqli_fetch_array($hasil)) {
+                $obatok[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 3);
+            }
+            $hasil = bukaquery(
+                "select resep_pulang.tanggal as tgl,databarang.nama_brng as nama,sum(resep_pulang.jml_barang) as jml,sum(resep_pulang.total) as total " .
+                    "from resep_pulang inner join databarang on resep_pulang.kode_brng=databarang.kode_brng where resep_pulang.no_rawat in ($inrawat) " .
+                    "group by resep_pulang.tanggal,resep_pulang.kode_brng order by resep_pulang.tanggal,min(resep_pulang.jam),databarang.nama_brng"
+            );
+            while ($r = mysqli_fetch_array($hasil)) {
+                $obat[] = array($r['tgl'], $r['nama'], qtyNota($r['jml']), "", $r['total'], 4);
+            }
+            $ttlretur = 0;
+            foreach ($daftarrawat as $rw) {
+                $hasil = bukaquery(
+                    "select returjual.tgl_retur as tgl,databarang.nama_brng as nama,sum(detreturjual.jml_retur) as jml,sum(detreturjual.subtotal) as total,if(returjual.kd_bangsal='OK01',1,0) as depook " .
+                        "from detreturjual inner join databarang on detreturjual.kode_brng=databarang.kode_brng inner join returjual on returjual.no_retur_jual=detreturjual.no_retur_jual " .
+                        "where returjual.no_retur_jual like '%" . $rw . "%' group by returjual.tgl_retur,depook,databarang.kode_brng order by returjual.tgl_retur,databarang.nama_brng"
+                );
+                while ($r = mysqli_fetch_array($hasil)) {
+                    if ($r['depook'] == 1) {
+                        $obatok[] = array($r['tgl'], "Retur " . $r['nama'], qtyNota(-1 * $r['jml']), "", -1 * $r['total'], 5);
+                    } else {
+                        $obat[] = array($r['tgl'], "Retur " . $r['nama'], qtyNota(-1 * $r['jml']), "", -1 * $r['total'], 5);
+                    }
+                    $ttlretur -= $r['total'];
+                }
+            }
+            $obatlangsung = getOne("select ifnull(sum(besar_tagihan),0) from tagihan_obat_langsung where no_rawat in ($inrawat)");
+            if ($obatlangsung > 0) {
+                $obat[] = array("9999-12-31", "Obat & BHP Langsung", "1", "", $obatlangsung, 6);
+            }
+            if (($setnota['tampilkan_ppnobat_ranap'] == "Yes") && (($ttlobat + $ttlretur) > 0)) {
+                $obat[] = array("9999-12-31", "PPN Obat", "", "", round(($ttlobat + $ttlretur) * 0.11), 7);
+            }
+
+            // ---------- TINDAKAN & OPERASI ----------
+            $hasil = bukaquery(
+                "select * from (" .
+                    "select rawat_jl_dr.tgl_perawatan as tgl,min(rawat_jl_dr.jam_rawat) as jam,1 as urut,jns_perawatan.nm_perawatan as nama,jns_perawatan.kd_kategori as kategori,dokter.nm_dokter as dokter,count(*) as jml,sum(rawat_jl_dr.biaya_rawat) as total " .
+                    "from rawat_jl_dr inner join jns_perawatan on rawat_jl_dr.kd_jenis_prw=jns_perawatan.kd_jenis_prw inner join dokter on rawat_jl_dr.kd_dokter=dokter.kd_dokter " .
+                    "where rawat_jl_dr.no_rawat in ($inrawat) group by rawat_jl_dr.tgl_perawatan,rawat_jl_dr.kd_jenis_prw,rawat_jl_dr.kd_dokter " .
+                    "union all " .
+                    "select rawat_jl_drpr.tgl_perawatan,min(rawat_jl_drpr.jam_rawat),1,jns_perawatan.nm_perawatan,jns_perawatan.kd_kategori,dokter.nm_dokter,count(*),sum(rawat_jl_drpr.biaya_rawat) " .
+                    "from rawat_jl_drpr inner join jns_perawatan on rawat_jl_drpr.kd_jenis_prw=jns_perawatan.kd_jenis_prw inner join dokter on rawat_jl_drpr.kd_dokter=dokter.kd_dokter " .
+                    "where rawat_jl_drpr.no_rawat in ($inrawat) group by rawat_jl_drpr.tgl_perawatan,rawat_jl_drpr.kd_jenis_prw,rawat_jl_drpr.kd_dokter " .
+                    "union all " .
+                    "select rawat_jl_pr.tgl_perawatan,min(rawat_jl_pr.jam_rawat),1,jns_perawatan.nm_perawatan,jns_perawatan.kd_kategori,'',count(*),sum(rawat_jl_pr.biaya_rawat) " .
+                    "from rawat_jl_pr inner join jns_perawatan on rawat_jl_pr.kd_jenis_prw=jns_perawatan.kd_jenis_prw " .
+                    "where rawat_jl_pr.no_rawat in ($inrawat) group by rawat_jl_pr.tgl_perawatan,rawat_jl_pr.kd_jenis_prw " .
+                    "union all " .
+                    "select rawat_inap_dr.tgl_perawatan,min(rawat_inap_dr.jam_rawat),2,jns_perawatan_inap.nm_perawatan,jns_perawatan_inap.kd_kategori,dokter.nm_dokter,count(*),sum(rawat_inap_dr.biaya_rawat) " .
+                    "from rawat_inap_dr inner join jns_perawatan_inap on rawat_inap_dr.kd_jenis_prw=jns_perawatan_inap.kd_jenis_prw inner join dokter on rawat_inap_dr.kd_dokter=dokter.kd_dokter " .
+                    "where rawat_inap_dr.no_rawat in ($inrawat) group by rawat_inap_dr.tgl_perawatan,rawat_inap_dr.kd_jenis_prw,rawat_inap_dr.kd_dokter " .
+                    "union all " .
+                    "select rawat_inap_drpr.tgl_perawatan,min(rawat_inap_drpr.jam_rawat),2,jns_perawatan_inap.nm_perawatan,jns_perawatan_inap.kd_kategori,dokter.nm_dokter,count(*),sum(rawat_inap_drpr.biaya_rawat) " .
+                    "from rawat_inap_drpr inner join jns_perawatan_inap on rawat_inap_drpr.kd_jenis_prw=jns_perawatan_inap.kd_jenis_prw inner join dokter on rawat_inap_drpr.kd_dokter=dokter.kd_dokter " .
+                    "where rawat_inap_drpr.no_rawat in ($inrawat) group by rawat_inap_drpr.tgl_perawatan,rawat_inap_drpr.kd_jenis_prw,rawat_inap_drpr.kd_dokter " .
+                    "union all " .
+                    "select rawat_inap_pr.tgl_perawatan,min(rawat_inap_pr.jam_rawat),2,jns_perawatan_inap.nm_perawatan,jns_perawatan_inap.kd_kategori,'',count(*),sum(rawat_inap_pr.biaya_rawat) " .
+                    "from rawat_inap_pr inner join jns_perawatan_inap on rawat_inap_pr.kd_jenis_prw=jns_perawatan_inap.kd_jenis_prw " .
+                    "where rawat_inap_pr.no_rawat in ($inrawat) group by rawat_inap_pr.tgl_perawatan,rawat_inap_pr.kd_jenis_prw " .
+                    "union all " .
+                    "select date(operasi.tgl_operasi),min(time(operasi.tgl_operasi)),3,'Jasa Tim Bedah','',ifnull(dokter.nm_dokter,''),count(*),sum(" .
+                    "operasi.biayaoperator1+operasi.biayaoperator2+operasi.biayaoperator3+operasi.biayaasisten_operator1+operasi.biayaasisten_operator2+operasi.biayaasisten_operator3+operasi.biayainstrumen+operasi.biayadokter_anak+operasi.biayaperawaat_resusitas+operasi.biayabidan+operasi.biayabidan2+operasi.biayabidan3+operasi.biayaperawat_luar+operasi.biaya_omloop+operasi.biaya_omloop2+operasi.biaya_omloop3+operasi.biaya_omloop4+operasi.biaya_omloop5+operasi.biaya_dokter_pjanak+operasi.biaya_dokter_umum) " .
+                    "from operasi left join dokter on operasi.operator1=dokter.kd_dokter where operasi.no_rawat in ($inrawat) " .
+                    "group by date(operasi.tgl_operasi),operasi.operator1 having sum(operasi.biayaoperator1+operasi.biayaoperator2+operasi.biayaoperator3+operasi.biayaasisten_operator1+operasi.biayaasisten_operator2+operasi.biayaasisten_operator3+operasi.biayainstrumen+operasi.biayadokter_anak+operasi.biayaperawaat_resusitas+operasi.biayabidan+operasi.biayabidan2+operasi.biayabidan3+operasi.biayaperawat_luar+operasi.biaya_omloop+operasi.biaya_omloop2+operasi.biaya_omloop3+operasi.biaya_omloop4+operasi.biaya_omloop5+operasi.biaya_dokter_pjanak+operasi.biaya_dokter_umum)<>0 " .
+                    "union all " .
+                    "select date(operasi.tgl_operasi),addtime(min(time(operasi.tgl_operasi)),'00:00:01'),3,'Jasa Tim Anestesi','',ifnull(dokter.nm_dokter,''),count(*),sum(operasi.biayadokter_anestesi+operasi.biayaasisten_anestesi+operasi.biayaasisten_anestesi2) " .
+                    "from operasi left join dokter on operasi.dokter_anestesi=dokter.kd_dokter where operasi.no_rawat in ($inrawat) " .
+                    "group by date(operasi.tgl_operasi),operasi.dokter_anestesi having sum(operasi.biayadokter_anestesi+operasi.biayaasisten_anestesi+operasi.biayaasisten_anestesi2)<>0 " .
+                    ") as tindakan order by tgl,jam,urut,nama"
+            );
+            $rekapawal = array();
+            $rekapperawatan = array();
+            $rekapakhir = array();
+            $posmedis = array();
+            while ($r = mysqli_fetch_array($hasil)) {
+                list($kelompok, $label, $urutpeta) = petaTindakan($r['nama'], $r['kategori']);
+                $r['dokter'] = dokterTindakan($r['nama'], $r['dokter']);
+                switch ($kelompok) {
+                    case 'EKG':
+                        $ekg[] = array($r['tgl'], $label, qtyNota($r['jml']), "", $r['total'], 1);
+                        break;
+                    case 'USG':
+                        $usg[] = array($r['tgl'], $label, qtyNota($r['jml']), "", $r['total'], 1);
+                        break;
+                    case 'OBAT':
+                        $obat[] = array($r['tgl'], $label, qtyNota($r['jml']), "", $r['total'], 1);
+                        break;
+                    case 'AWAL':
+                        tambahRekap($rekapawal, $label, $r['jml'], $r['total'], $urutpeta, $r['nama']);
+                        break;
+                    case 'PERAWATAN':
+                        tambahRekap($rekapperawatan, $label, $r['jml'], $r['total'], $urutpeta, $r['nama']);
+                        break;
+                    case 'AKHIR':
+                        tambahRekap($rekapakhir, $label, $r['jml'], $r['total'], $urutpeta, $r['nama']);
+                        break;
+                    default:
+                        $kunci = $r['tgl'] . "|" . $label;
+                        if (isset($posmedis[$kunci])) {
+                            $p = $posmedis[$kunci];
+                            $medis[$p][2] += $r['jml'];
+                            $medis[$p][4] += $r['total'];
+                            if ($medis[$p][3] !== $r['dokter']) $medis[$p][3] = "";
+                        } else {
+                            $posmedis[$kunci] = count($medis);
+                            $medis[] = array($r['tgl'], $label, $r['jml'], $r['dokter'], $r['total'], 0);
+                        }
+                }
+            }
+            foreach ($medis as $i => $b) {
+                $medis[$i][2] = qtyNota($b[2]);
+            }
+            $lab  = urutkanTanggal($lab);
+            $radiologi = urutkanTanggal($radiologi);
+            $ekg  = urutkanTanggal($ekg);
+            $usg  = urutkanTanggal($usg);
+            $obat = urutkanObat($obat);
+            $obatok = urutkanObat($obatok);
+            urutkanRekap($rekapawal);
+            urutkanRekap($rekapperawatan);
+            urutkanRekap($rekapakhir);
+
+            // ---------- LAIN-LAIN ----------
+            $barisbilling = array();
+            $billingtersimpan = (getOne("select count(no_rawat) from billing where no_rawat='$nr'") > 0);
+            if ($billingtersimpan) {
+                $hasil = bukaquery("select no,nm_perawatan,biaya,jumlah,totalbiaya,status from billing where no_rawat='$nr' order by noindex");
+                while ($r = mysqli_fetch_array($hasil)) {
+                    $barisbilling[] = array('no' => $r['no'], 'nm_perawatan' => $r['nm_perawatan'], 'biaya' => $r['biaya'], 'jumlah' => $r['jumlah'], 'totalbiaya' => $r['totalbiaya'], 'status' => $r['status']);
+                }
+            } else if ($pakaitemp) {
+                $hasil = bukaquery("select temp1,temp2,temp4,temp5,temp7,temp8 from temporary_bayar_ranap where temp8<>'Tagihan' order by no");
+                while ($r = mysqli_fetch_array($hasil)) {
+                    $barisbilling[] = array('no' => $r['temp1'], 'nm_perawatan' => $r['temp2'], 'biaya' => angkaNota($r['temp4']), 'jumlah' => angkaNota($r['temp5']), 'totalbiaya' => angkaNota($r['temp7']), 'status' => $r['temp8']);
+                }
+            }
+            $pakaibilling = (count($barisbilling) > 0);
+            if ($pakaibilling) {
+                $billingtindakan = array();
+                foreach ($barisbilling as $r) {
+                    if (!in_array($r['status'], array('Ralan Dokter', 'Ralan Dokter Paramedis', 'Ralan Paramedis', 'Ranap Dokter', 'Ranap Dokter Paramedis', 'Ranap Paramedis'))) {
+                        continue;
+                    }
+                    $k = kunciNama(buangNamaDokter($r['nm_perawatan']));
+                    if (!isset($billingtindakan[$k])) $billingtindakan[$k] = array(0, 0);
+                    $billingtindakan[$k][0] += $r['jumlah'];
+                    $billingtindakan[$k][1] += $r['totalbiaya'];
+                }
+                rekapDariBilling($rekapawal, $billingtindakan);
+                rekapDariBilling($rekapperawatan, $billingtindakan);
+                rekapDariBilling($rekapakhir, $billingtindakan);
+            }
+
+            $namakamar = array();
+            $hasil = bukaquery(
+                "select kamar_inap.kd_kamar,bangsal.nm_bangsal,kamar_inap.trf_kamar,kamar_inap.lama,kamar_inap.ttl_biaya,kamar_inap.tgl_masuk," .
+                    "if(kamar_inap.tgl_keluar='0000-00-00',current_date(),kamar_inap.tgl_keluar) as tgl_keluar from kamar_inap " .
+                    "inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal " .
+                    "where kamar_inap.no_rawat='$nr' order by kamar_inap.tgl_masuk,kamar_inap.jam_masuk"
+            );
+            $jmlkamar = mysqli_num_rows($hasil);
+            $tglmasuk = "";
+            $tglkeluar = "";
+            while ($r = mysqli_fetch_array($hasil)) {
+                if (($tglmasuk == "") || ($r['tgl_masuk'] < $tglmasuk)) $tglmasuk = $r['tgl_masuk'];
+                if ($r['tgl_keluar'] > $tglkeluar) $tglkeluar = $r['tgl_keluar'];
+                $namakamar[kunciNama($r['kd_kamar'] . ", " . $r['nm_bangsal'])] = $r['nm_bangsal'];
+                if (!$pakaibilling) {
+                    $perawatan[] = array("indent", "Kamar Perawatan & Pelayanan Gizi" . (($jmlkamar > 1) ? " (" . $r['nm_bangsal'] . ")" : ""), qtyNota($r['lama']), "hari @ " . rpNota($r['trf_kamar']), $r['ttl_biaya']);
+                    $sekali = bukaquery("select nama_biaya,besar_biaya from biaya_sekali where kd_kamar='" . addslashes($r['kd_kamar']) . "' order by nama_biaya");
+                    while ($s = mysqli_fetch_array($sekali)) {
+                        $perawatan[] = array("indent", $s['nama_biaya'], "", "", $s['besar_biaya']);
+                    }
+                    $harian = bukaquery("select nama_biaya,besar_biaya,jml from biaya_harian where kd_kamar='" . addslashes($r['kd_kamar']) . "' order by nama_biaya");
+                    while ($h = mysqli_fetch_array($harian)) {
+                        $perawatan[] = array("indent", $h['nama_biaya'], qtyNota($h['jml'] * $r['lama']), "hari @ " . rpNota($h['besar_biaya']), $h['jml'] * $h['besar_biaya'] * $r['lama']);
+                    }
+                }
+            }
+
+            $registrasi = array();
+            $tambahan = array();
+            $penutup = array();
+            if ($pakaibilling) {
+                foreach ($barisbilling as $r) {
+                    if (!in_array($r['status'], array('Registrasi', 'Kamar', 'Harian', 'Tambahan', 'Potongan', 'Service')) || ($r['totalbiaya'] == 0)) {
+                        continue;
+                    }
+                    $nama = trim(str_replace("`", "'", $r['nm_perawatan']));
+                    switch ($r['status']) {
+                        case 'Registrasi':
+                            $registrasi[] = array("", "Pendaftaran", "", "", $r['totalbiaya']);
+                            break;
+                        case 'Kamar':
+                        case 'Harian':
+                            $dasar = trim(str_replace(array(" (Ibu)", " (Bayi)"), "", $nama));
+                            if (($r['status'] == 'Kamar') && isset($namakamar[kunciNama($dasar)])) {
+                                $label = "Kamar Perawatan & Pelayanan Gizi" . (($jmlkamar > 1) ? " (" . $namakamar[kunciNama($dasar)] . ")" : "");
+                                if ($nama != $dasar) $label .= " " . trim(substr($nama, strlen($dasar)));
+                                $perawatan[] = array("indent", $label, qtyNota($r['jumlah']), "hari @ " . rpNota($r['biaya']), $r['totalbiaya']);
+                            } else if ($r['status'] == 'Harian') {
+                                $perawatan[] = array("indent", $nama, qtyNota($r['jumlah']), "hari @ " . rpNota($r['biaya']), $r['totalbiaya']);
+                            } else {
+                                $perawatan[] = array("indent", $nama, "", "", $r['totalbiaya']);
+                            }
+                            break;
+                        case 'Service':
+                            $penutup[] = array("", trim($r['no']), "", "", $r['totalbiaya']);
+                            break;
+                        case 'Potongan':
+                            $penutup[] = array("", $nama, "", "", $r['totalbiaya']);
+                            break;
+                        default:
+                            $tambahan[] = array("", $nama, "", "", $r['totalbiaya']);
+                    }
+                }
+            } else {
+                if (($setnota['tampilkan_administrasi_di_billingranap'] == "Yes") && ($pasien['biaya_reg'] > 0)) {
+                    $registrasi[] = array("", "Pendaftaran", "", "", $pasien['biaya_reg']);
+                }
+                $hasil = bukaquery("select nama_biaya,besar_biaya from tambahan_biaya where no_rawat in ($inrawat)");
+                while ($r = mysqli_fetch_array($hasil)) {
+                    $tambahan[] = array("", trim($r['nama_biaya']), "", "", $r['besar_biaya']);
+                }
+                if ($pakaitemp) {
+                    $hasil = bukaquery("select temp1,temp7 from temporary_bayar_ranap where temp8='Service' order by no");
+                    while ($t = mysqli_fetch_array($hasil)) {
+                        if (angkaNota($t['temp7']) != 0) $penutup[] = array("", trim($t['temp1']), "", "", angkaNota($t['temp7']));
+                    }
+                }
+                $hasil = bukaquery("select nama_pengurangan,besar_pengurangan from pengurangan_biaya where no_rawat in ($inrawat)");
+                while ($r = mysqli_fetch_array($hasil)) {
+                    $penutup[] = array("", trim($r['nama_pengurangan']), "", "", -1 * $r['besar_pengurangan']);
+                }
+            }
+
+            foreach ($rekapperawatan as $nama => $v) {
+                $perawatan[] = array("indent", $nama, qtyNota($v[0]), "hari @ " . rpNota(($v[0] != 0) ? $v[1] / $v[0] : 0), $v[1]);
+            }
+            if (count($perawatan) > 0) {
+                foreach ($rekapakhir as $nama => $v) {
+                    if (preg_match('/\bAdmin(istrasi)?\b/i', $nama)) {
+                        $perawatan[] = array("indent", $nama, "", "", $v[1]);
+                        unset($rekapakhir[$nama]);
+                    }
+                }
+                foreach ($tambahan as $i => $b) {
+                    if (preg_match('/\bAdmin(istrasi)?\b/i', $b[1])) {
+                        $perawatan[] = array("indent", $b[1], "", "", $b[4]);
+                        unset($tambahan[$i]);
+                    }
+                }
+                $tambahan = array_values($tambahan);
+            }
+            $hasil = bukaquery("select date(operasi.tgl_operasi) as tgl,sum(operasi.biayaalat+operasi.biayasewaok+operasi.akomodasi+operasi.bagian_rs+operasi.biayasarpras) as total from operasi " .
+                "where operasi.no_rawat in ($inrawat) group by date(operasi.tgl_operasi) order by tgl");
+            while ($r = mysqli_fetch_array($hasil)) {
+                if ($r['total'] != 0) $perawatan[] = array("indent", "Biaya Sewa Kamar Operasi Tgl " . tglNota($r['tgl']), "", "", $r['total']);
+            }
+
+            $lain = $registrasi;
+            foreach ($rekapawal as $nama => $v) {
+                $lain[] = array("", $nama, "", "", $v[1]);
+            }
+            $lain = array_merge($lain, $tambahan);
+            if (count($perawatan) > 0) {
+                $lain[] = array("judul", "Biaya Perawatan" . (($tglmasuk != "") ? " " . tglNota($tglmasuk) . " - " . tglNota($tglkeluar) : "") . " :", "", "", 0);
+                $lain   = array_merge($lain, $perawatan);
+            }
+            foreach ($rekapakhir as $nama => $v) {
+                $lain[] = array("", $nama, "", "", $v[1]);
+            }
+            $materai = array();
+            keluarkanMaterai($obat, $materai);
+            keluarkanMaterai($obatok, $materai);
+            foreach ($materai as $m) {
+                if (round($m[1]) != 0) $lain[] = array("", $m[0], "", "", $m[1]);
+            }
+            $lain = array_merge($lain, $penutup);
+
+            $bhpok = array();
+            foreach ($obatok as $b) {
+                if (!isset($bhpok[$b[0]])) $bhpok[$b[0]] = 0;
+                $bhpok[$b[0]] += (float)$b[4];
+            }
+            foreach ($bhpok as $tgl => $ttl) {
+                if ($ttl != 0) $obat[] = array($tgl, "BHP Operasi", "1", "", $ttl, 9, 0, false, true);
+            }
+            $obatok = array();
+            $obat = urutkanObat($obat);
+            $medis = urutkanMedis($medis);
+            foreach ($medis as $i => $b) {
+                if (preg_match('/^Jasa Tim /', $b[1])) $medis[$i][2] = "";
+            }
+
+            // ---------- Susun kategori & Grand Total ----------
+            $kategori = array();
+            if (count($lab) > 0)       $kategori[] = array("LABORATORIUM", $lab);
+            if (count($ekg) > 0)       $kategori[] = array("EKG", $ekg);
+            if (count($usg) > 0)       $kategori[] = array("USG", $usg);
+            if (count($radiologi) > 0) $kategori[] = array("RADIOLOGI", $radiologi);
+            if (count($obat) > 0)      $kategori[] = array("OBAT-OBATAN & ALKES", $obat);
+            if (count($medis) > 0)     $kategori[] = array("PELAYANAN MEDIS", $medis);
+
+            $grandtotal = 0;
+            foreach ($kategori as $k) foreach ($k[1] as $b) $grandtotal += (float)$b[4];
+            foreach ($lain as $b) $grandtotal += (float)$b[4];
+
+            $totalacuan = null;
+            if ($billingtersimpan) {
+                $totalacuan = getOne("select ifnull(sum(totalbiaya),0) from billing where no_rawat='$nr' and status<>'Tagihan'");
+            } else if ($pakaitemp) {
+                $totaltagihan = getOne("select temp7 from temporary_bayar_ranap where temp1='TOTAL TAGIHAN' limit 1");
+                if (trim(strip_tags($totaltagihan)) != '') {
+                    $totalacuan = angkaNota($totaltagihan);
+                }
+            }
+            if ($totalacuan !== null) {
+                $selisih = round($totalacuan - $grandtotal);
+                if (abs($selisih) >= 1) {
+                    $lain[] = array("", "Penyesuaian Tagihan", "", "", $selisih);
+                    $grandtotal += $selisih;
+                }
+            }
+            if (count($lain) > 0) $kategori[] = array("LAIN-LAIN", $lain);
+
+            // ---------- Info Kwitansi, Petugas & QR ----------
+            $nota   = mysqli_fetch_array(bukaquery("select tanggal,jam from nota_inap where no_rawat='$nr'"));
+            $tglkw  = ($nota && !empty($nota['tanggal'])) ? $nota['tanggal'] : date('Y-m-d');
+            $jamkw  = ($nota && !empty($nota['jam'])) ? $nota['jam'] : date('H:i:s');
+            $kdpj   = addslashes($pasien['kd_pj']);
+            $urutkw = getOne("select count(nota_inap.no_rawat) from nota_inap inner join reg_periksa on nota_inap.no_rawat=reg_periksa.no_rawat " .
+                "where reg_periksa.kd_pj='$kdpj' and nota_inap.tanggal between '" . date('Y-m-01', strtotime($tglkw)) . "' and '$tglkw' " .
+                "and concat(nota_inap.tanggal,' ',nota_inap.jam)<='$tglkw $jamkw'");
+            if (!$nota) $urutkw++;
+            $romawi = array(1 => "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII");
+            $nokw   = str_pad(max(1, $urutkw), 3, "0", STR_PAD_LEFT) . "/" . $KODE_KWITANSI . "/" . $romawi[(int)date('n', strtotime($tglkw))] . "/" . date('Y', strtotime($tglkw));
+            $nokwinput = isset($_GET['nokw']) ? trim(substr($_GET['nokw'], 0, 50)) : "";
+            if ($nokwinput != "") $nokw = $nokwinput;
+
+            $namapasien  = namaKwitansi($pasien);
+            $namapetugas = getOne("select petugas.nama from petugas where petugas.nip='" . addslashes($petugas) . "'");
+            if ($namapetugas == "") $namapetugas = "Admin Utama";
+
+            $imgqr = "";
+            if (tokenQRNota() !== "") {
+                $fileqr = $PNG_TEMP_DIR . 'kw.png';
+                qrNotaPng("Ditandatangani secara elektronik oleh " . $namapetugas . "\n" . tglNota($tglkw), $fileqr, 'L', 3, 1);
+                $imgqr = "<img width='" . UKURAN_QR_NOTA . "' height='" . UKURAN_QR_NOTA . "' src='" . $PNG_WEB_DIR . basename($fileqr) . "'/>";
+            }
+
+            // ===================== Halaman 1: RINGKASAN / KWITANSI =====================
+            if ($TAMPILKAN_KWITANSI) {
+                $cetakKopKw = function ($identitas) use ($setting) {
+                    $baris = "";
+                    foreach ($identitas as $i => $d) {
+                        $baris .= "<tr><td" . (($i == 0) ? " width='80'" : "") . ">" . $d[0] . "</td><td>: " . isiNota($d[1]) . "</td></tr>";
+                    }
+                    echo "
+                        <table width='100%' class='kop' border='0'>
+                            <tr>
+                                <td width='15%' rowspan='4'><img width='80' height='80' src='data:image/jpeg;base64," . base64_encode($setting['logo']) . "'/></td>
+                                <td width='45%' class='rs'>" . isiNota(strtoupper($setting['nama_instansi'])) . "</td>
+                                <td width='40%' rowspan='4'>
+                                    <table class='identitas' border='0'>" . $baris . "</table>
+                                </td>
+                            </tr>
+                            <tr><td class='alamat'>" . isiNota($setting['alamat_instansi']) . ", " . isiNota($setting['kabupaten']) . "</td></tr>
+                            <tr><td class='alamat'>Telp : " . isiNota($setting['kontak']) . "</td></tr>
+                            <tr><td class='alamat'>Email : " . isiNota($setting['email']) . "</td></tr>
+                        </table>
+                        <div class='garis-kop'></div>";
+                };
+
+                $barisqr = ($imgqr !== "")
+                    ? "<tr><td colspan='3' style='height:" . (UKURAN_QR_NOTA + 4) . "px;padding:2px'>" . $imgqr . "</td><td colspan='2'>&nbsp;</td></tr>"
+                    : "<tr><td colspan='5' style='height:70px'>&nbsp;</td></tr>";
+
+                echo "<div class='halaman-kwitansi'>";
+                $cetakKopKw(array(array("No. Kwitansi", $nokw), array("Tanggal", tglNota($tglkw)), array("No. RM", $pasien['no_rkm_medis'])));
+                echo "
+                    <table class='kwitansi' border='0'>
+                        <col width='16%'/><col width='26%'/><col width='16%'/><col width='20%'/><col width='22%'/>
+                        <tr><td colspan='5'>Terima dari : " . isiNota($namapasien) . "</td></tr>
+                        <tr><td colspan='5'>Terbilang &nbsp;&nbsp;: # " . terbilangNota($grandtotal) . " Rupiah #</td></tr>
+                        <tr><td colspan='5'>&nbsp;</td></tr>
+                        <tr>
+                            <td colspan='3'>Pembayaran Biaya Rawat Inap Pasien " . isiNota($AN_KWITANSI . $namapasien) . "</td>
+                            <td class='bayar'>Rp<span style='float:right'>" . rpNota($grandtotal) . "</span></td>
+                            <td></td>
+                        </tr>
+                        <tr><td colspan='5'>&nbsp;</td></tr>
+                        <tr><td colspan='5' class='garis-bawah'>&nbsp;</td></tr>
+                        <tr><td colspan='5'>Rincian :</td></tr>";
+                foreach ($kategori as $k) {
+                    $subtotal = 0;
+                    foreach ($k[1] as $b) $subtotal += (float)$b[4];
+                    $judul = isset($LABEL_RINCIAN[$k[0]]) ? $LABEL_RINCIAN[$k[0]] : $k[0];
+                    echo "<tr><td colspan='2'>" . isiNota($judul) . "</td><td class='rincian-nilai'>" . rpNota($subtotal) . "</td><td colspan='2'></td></tr>";
+                }
+                $uangmuka = array();
+                $ttluangmuka = 0;
+                if ($UANG_MUKA_KWITANSI) {
+                    $hasil = bukaquery("select date(tgl_deposit) as tgl,sum(besar_deposit) as besar from deposit where no_rawat='$nr' group by date(tgl_deposit) order by tgl");
+                    while ($d = mysqli_fetch_array($hasil)) {
+                        if ($d['besar'] == 0) continue;
+                        $uangmuka[]   = $d;
+                        $ttluangmuka += $d['besar'];
+                    }
+                }
+                $adauangmuka = (count($uangmuka) > 0);
+                echo "
+                        <tr><td colspan='5' class='garis-bawah'>&nbsp;</td></tr>
+                        <tr class='total'><td></td><td>Total</td><td class='rincian-nilai'" . ($adauangmuka ? " style='border-bottom:0'" : "") . ">" . rpNota($grandtotal) . "</td><td colspan='2'></td></tr>";
+                if ($adauangmuka) {
+                    foreach ($uangmuka as $d) {
+                        echo "<tr><td></td><td>Uang Muka Tgl " . tglNota($d['tgl']) . "</td><td class='rincian-nilai'>" . rpNota($d['besar']) . "</td><td colspan='2'></td></tr>";
+                    }
+                    echo "<tr class='total'><td></td><td>Total Yang Dibayar</td><td class='rincian-nilai'>" . rpNota($grandtotal - $ttluangmuka) . "</td><td colspan='2'></td></tr>";
+                }
+                echo "
+                        <tr><td colspan='5'>&nbsp;</td></tr>
+                        <tr><td colspan='5'>" . isiNota($KOTA_KWITANSI) . ", " . tglPanjangNota($tglkw) . "</td></tr>
+                        " . $barisqr . "
+                        <tr><td colspan='3' class='ttd-nama'>" . isiNota($namapetugas) . "</td><td colspan='2' class='ttd-nama'>" . isiNota($TTD_KANAN_KWITANSI) . "</td></tr>
+                        <tr><td colspan='5'>" . isiNota($JABATAN_KWITANSI) . "</td></tr>
+                    </table>
+                    </div>";
+            }
+
+            // ===================== Halaman 2: NOTA PERINCIAN =====================
+            // Tampilan seperti nota ranap bawaan Khanza (kop, BILLING, identitas, Tahoma),
+            // susunan perincian seperti Nota Umum, bagian bawah Direktur & Nama Admin seperti ringkasan halaman 1.
+            echo "
+                <div class='nota-khanza'>
+                    <table width='100%' class='kop-khanza' border='0'>
+                        <tr>
+                            <td width='15%'>
+                                <img width='45' height='45' src='data:image/jpeg;base64," . base64_encode($setting['logo']) . "'/>
+                            </td>
+                            <td width='65%' class='tengah'>
+                                <div class='rs-nama'>" . isiNota($setting['nama_instansi']) . "</div>
+                                <div class='rs-info'>
+                                    " . isiNota($setting['alamat_instansi']) . ", " . isiNota($setting['kabupaten']) . ", " . isiNota($setting['propinsi']) . "<br/>
+                                    " . isiNota($setting['kontak']) . ", E-mail : " . isiNota($setting['email']) . "
+                                </div>
+                            </td>
+                            <td width='20%' class='carabayar'>" . isiNota($carabayar) . "</td>
+                        </tr>
+                    </table>
+                    <hr style='margin:4px 0 2px 0; border:0; border-top:1px solid #000;'/>
+                    <div class='judul-billing'>BILLING</div>
+
+                    <table width='100%' class='identitas-khanza' border='0'>
+                        <tr><td width='18%'>No.Nota</td><td>: " . isiNota($nokw) . "</td></tr>
+                        <tr><td>No.R.M.</td><td>: " . isiNota($pasien['no_rkm_medis']) . "</td></tr>
+                        <tr><td>Nama Pasien</td><td>: " . isiNota($pasien['nm_pasien']) . "</td></tr>
+                        <tr><td>Alamat Pasien</td><td>: " . isiNota($pasien['alamat']) . "</td></tr>
+                        <tr><td>Kamar / Kelas</td><td>: " . isiNota($kamarinfo) . "</td></tr>
+                        <tr><td>Tgl. Perawatan</td><td>: " . isiNota(($tglmasuk != "") ? (tglNota($tglmasuk) . " s.d. " . tglNota($tglkeluar)) : tglNota($tglkw)) . "</td></tr>
+                    </table>
+
+                    <table class='rincian-khanza' border='0'>
+                        <col width='14%'/><col width='38%'/><col width='5%'/><col width='27%'/><col width='16%'/>
+                        <tr>
+                            <td class='garis-atas garis-bawah'><b>Tanggal</b></td>
+                            <td class='garis-atas garis-bawah tengah' colspan='3'><b>Keterangan</b></td>
+                            <td class='garis-atas garis-bawah kanan'><b>Harga</b></td>
+                        </tr>";
+
+            foreach ($kategori as $k) {
+                echo "<tr class='judul-kategori'><td colspan='5'>" . isiNota($k[0]) . "</td></tr>";
+                $subtotal   = 0;
+                $tglsebelum = null;
+                foreach ($k[1] as $b) {
+                    $subtotal += (float)$b[4];
+                    if ($b[0] === "judul") {
+                        echo "<tr><td colspan='5' style='padding-bottom:6px;'>" . isiNota($b[1]) . "</td></tr>";
+                    } else if ($b[0] === "indent") {
+                        echo "<tr><td></td><td>" . isiNota($b[1]) . "</td><td class='kanan'>" . isiNota($b[2]) . "</td><td>&nbsp;" . isiNota($b[3]) . "</td><td class='kanan'>" . rpNota($b[4]) . "</td></tr>";
+                    } else if ($k[0] == "LAIN-LAIN") {
+                        echo "<tr><td colspan='4'>" . isiNota($b[1]) . "</td><td class='kanan'>" . rpNota($b[4]) . "</td></tr>";
+                    } else {
+                        $tgltampil  = ($b[0] !== $tglsebelum) ? tglNota($b[0]) : "";
+                        $tglsebelum = $b[0];
+                        echo "<tr><td>" . $tgltampil . "</td><td>" . (!empty($b[8]) ? "<b>" . isiNota($b[1]) . "</b>" : isiNota($b[1])) . "</td><td class='kanan'>" . isiNota($b[2]) . "</td><td>&nbsp;" . isiNota($b[3]) . "</td><td class='kanan'>" . rpNota($b[4]) . "</td></tr>";
+                    }
+                }
+                echo "<tr class='spasi'><td colspan='5'></td></tr>
+                          <tr><td colspan='3'></td><td class='subtotal-label'>Sub Total</td><td class='subtotal-nilai'>" . rpNota($subtotal) . "</td></tr>";
+            }
+
+            echo "<tr class='spasi'><td colspan='5'></td></tr>
+                      <tr><td colspan='3'></td><td class='subtotal-label'>Grand Total</td><td class='grandtotal-nilai'>" . rpNota($grandtotal) . "</td></tr>
+                    </table>";
+
+            // Bagian bawah nota: Kiri = Direktur (diisi dari popup nota), Kanan = Nama Admin (tanpa QR/barcode)
+            if ($TAMPILKAN_TTD) {
+                $namadirektur = isset($_GET['direktur']) ? trim(substr($_GET['direktur'], 0, 100)) : "";
+                if ($namadirektur === "") $namadirektur = "dr. F.V Slamet Sugiyanto";
+                $teksDirektur = "<span class='ttd-nama'>" . isiNota($namadirektur) . "</span>";
+                $tinggiTtd = 55;
+                echo "
+                    <table class='ttd-bpjs' border='0'>
+                        <tr>
+                            <td width='40%'>Mengetahui,<br/>Direktur</td>
+                            <td width='20%'>&nbsp;</td>
+                            <td width='40%'>" . isiNota($KOTA_KWITANSI) . ", " . tglPanjangNota($tglkw) . "<br/>" . isiNota($JABATAN_KWITANSI) . "</td>
+                        </tr>
+                        <tr>
+                            <td style='height:" . $tinggiTtd . "px;'>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td style='height:" . $tinggiTtd . "px;'>&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td>" . $teksDirektur . "</td>
+                            <td>&nbsp;</td>
+                            <td><span class='ttd-nama'>" . isiNota($namapetugas) . "</span></td>
+                        </tr>
+                    </table>
+                    <div class='nb-khanza'>NB : Mohon maaf apabila ada tagihan yang belum tertagihkan dalam perincian ini akan ditagihkan kemudian, dan apabila berlebih akan dikembalikan.</div>";
+            }
+            echo "</div>";
+        } else {
+            echo "<font color='333333' size='1' face='Tahoma'><b>Data Billing masih kosong !</b></font>";
+        }
+    } else {
+        exit(header("Location:../index.php"));
+    }
+    ?>
+
+</body>
+
+</html>
