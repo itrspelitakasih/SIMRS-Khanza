@@ -2331,63 +2331,57 @@ public class DlgBilingRalan extends javax.swing.JDialog {
 
                     sisip.simpan();
 
-                    i = 0;
-                    try{
-                          biaya = (String)JOptionPane.showInputDialog(null,"Silahkan pilih nota yang mau dicetak!","Nota",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Nota", "Kwitansi", "Nota & Kwitansi","Kwitansi Piutang"},"Nota");
-                          switch (biaya) {
-                                case "Nota":
-                                      i=1;
-                                      break;
-                                case "Kwitansi":
-                                      i=2;
-                                      break;
-                                case "Nota & Kwitansi":
-                                      i=3;
-                                      break;
-                                case "Kwitansi Piutang":
-                                      i=4;
-                                      break;
-                          }
-                    }catch(Exception e){
-                          i=0;
-                    }            
+                    kd_pj = Sequel.cariIsi("select reg_periksa.kd_pj from reg_periksa where reg_periksa.no_rawat=?", TNoRw.getText());
+                    String noNotaOtomatis = Sequel.cariIsi("select count(reg_periksa.no_rawat) from reg_periksa " +
+                            "where reg_periksa.kd_pj='" + kd_pj + "' and reg_periksa.tgl_registrasi like '%" + Valid.SetTgl(DTPTgl.getSelectedItem() + "").substring(0, 7) + "%'")
+                            + "/RJ/" + kd_pj + "/" + Valid.SetTgl(DTPTgl.getSelectedItem() + "").substring(5, 7) + "/" + Valid.SetTgl(DTPTgl.getSelectedItem() + "").substring(0, 4);
 
-                    if(i>0){                       
-                        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                        kd_pj=Sequel.cariIsi("select reg_periksa.kd_pj from reg_periksa where reg_periksa.no_rawat=?",TNoRw.getText());
-                        String qrnota=qrNotaRalan(); // RSPK: QR verifikasi nota ralan
-                        switch (i) {
-                            case 1:
-                                Valid.panggilUrl("billing/LaporanBilling.php?petugas="+akses.getkode().replaceAll(" ","_")+"&norawat="+TNoRw.getText()+"&tanggal="+DTPTgl.getSelectedItem().toString().replaceAll(" ","_")+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                break;
-                            case 2:
-                                if(piutang>0){
-                                    Valid.panggilUrl("billing/LaporanBilling7.php?petugas="+akses.getkode().replaceAll(" ","_")+"&nonota="+Sequel.cariIsi("select count(reg_periksa.no_rawat) from reg_periksa "+
-                                            "where reg_periksa.kd_pj='"+kd_pj+"' and reg_periksa.tgl_registrasi like '%"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,7)+"%'")+"/RJ/"+kd_pj+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(5,7)+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,4)+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                }else if(piutang<=0){
-                                    Valid.panggilUrl("billing/LaporanBilling5.php?petugas="+akses.getkode().replaceAll(" ","_")+"&nonota="+Sequel.cariIsi("select count(reg_periksa.no_rawat) from reg_periksa "+
-                                            "where reg_periksa.kd_pj='"+kd_pj+"' and reg_periksa.tgl_registrasi like '%"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,7)+"%'")+"/RJ/"+kd_pj+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(5,7)+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,4)+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                }   break;
-                            case 3:
-                                Valid.panggilUrl("billing/LaporanBilling.php?petugas="+akses.getkode().replaceAll(" ","_")+"&norawat="+TNoRw.getText()+"&tanggal="+DTPTgl.getSelectedItem().toString().replaceAll(" ","_")+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                if(piutang>0){
-                                    Valid.panggilUrl("billing/LaporanBilling7.php?petugas="+akses.getkode().replaceAll(" ","_")+"&nonota="+Sequel.cariIsi("select count(reg_periksa.no_rawat) from reg_periksa "+
-                                            "where reg_periksa.kd_pj='"+kd_pj+"' and reg_periksa.tgl_registrasi like '%"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,7)+"%'")+"/RJ/"+kd_pj+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(5,7)+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,4)+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                }else if(piutang<=0){
-                                    Valid.panggilUrl("billing/LaporanBilling5.php?petugas="+akses.getkode().replaceAll(" ","_")+"&nonota="+Sequel.cariIsi("select count(reg_periksa.no_rawat) from reg_periksa "+
-                                            "where reg_periksa.kd_pj='"+kd_pj+"' and reg_periksa.tgl_registrasi like '%"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,7)+"%'")+"/RJ/"+kd_pj+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(5,7)+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,4)+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                }   break;
-                            case 4:
-                                if(piutang>0){
-                                    Valid.panggilUrl("billing/LaporanBilling10.php?petugas="+akses.getkode().replaceAll(" ","_")+"&nonota="+Sequel.cariIsi("select count(reg_periksa.no_rawat) from reg_periksa "+
-                                            "where reg_periksa.kd_pj='"+kd_pj+"' and reg_periksa.tgl_registrasi like '%"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,7)+"%'")+"/RJ/"+kd_pj+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(5,7)+"/"+Valid.SetTgl(DTPTgl.getSelectedItem()+"").substring(0,4)+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB()+qrnota);
-                                }else{
-                                    JOptionPane.showMessageDialog(null,"Nilai Piutang masih kosong...!!!");
-                                }   break;
-                            default:
-                                break;
+                    DlgCetakNotaRalan dlgCetak = new DlgCetakNotaRalan(null, true);
+                    if (dlgCetak.tampil(TNoRw.getText(), TNoRM.getText(), TPasien.getText(), noNotaOtomatis, internalFrame1)) {
+                        String nokwasli = dlgCetak.getNoNota();
+                        String nokw = nokwasli;
+                        try {
+                            nokw = java.net.URLEncoder.encode(nokwasli, "UTF-8");
+                        } catch (Exception e) {
+                            System.out.println("Notif No. Nota Ralan : " + e);
                         }
-                        this.setCursor(Cursor.getDefaultCursor());
+                        java.util.List<Integer> daftarNota = dlgCetak.getPilihan();
+                        if (!daftarNota.isEmpty()) {
+                            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                            String qrnota = qrNotaRalan(); // RSPK: QR verifikasi nota ralan
+                            for (int kodeNota : daftarNota) {
+                                switch (kodeNota) {
+                                    case DlgCetakNotaRalan.NOTA:
+                                        Valid.panggilUrl("billing/LaporanBilling.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&norawat=" + TNoRw.getText() + "&tanggal=" + DTPTgl.getSelectedItem().toString().replaceAll(" ", "_") + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        break;
+                                    case DlgCetakNotaRalan.KWITANSI:
+                                        if (piutang > 0) {
+                                            Valid.panggilUrl("billing/LaporanBilling7.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&nonota=" + nokw + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        } else if (piutang <= 0) {
+                                            Valid.panggilUrl("billing/LaporanBilling5.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&nonota=" + nokw + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        }
+                                        break;
+                                    case DlgCetakNotaRalan.NOTA_DAN_KWITANSI:
+                                        Valid.panggilUrl("billing/LaporanBilling.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&norawat=" + TNoRw.getText() + "&tanggal=" + DTPTgl.getSelectedItem().toString().replaceAll(" ", "_") + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        if (piutang > 0) {
+                                            Valid.panggilUrl("billing/LaporanBilling7.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&nonota=" + nokw + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        } else if (piutang <= 0) {
+                                            Valid.panggilUrl("billing/LaporanBilling5.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&nonota=" + nokw + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        }
+                                        break;
+                                    case DlgCetakNotaRalan.KWITANSI_PIUTANG:
+                                        if (piutang > 0) {
+                                            Valid.panggilUrl("billing/LaporanBilling10.php?petugas=" + akses.getkode().replaceAll(" ", "_") + "&nonota=" + nokw + "&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + qrnota);
+                                        } else {
+                                            JOptionPane.showMessageDialog(null, "Nilai Piutang masih kosong...!!!");
+                                        }
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
+                            this.setCursor(Cursor.getDefaultCursor());
+                        }
                     }
                     
                     this.setCursor(Cursor.getDefaultCursor());

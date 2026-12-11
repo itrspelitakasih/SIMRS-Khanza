@@ -1,6 +1,21 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.18 (11-12-2026)
+----------------------------------------
+Fitur Baru:
+- Popup cetak nota Rawat Inap & Rawat Jalan baru (DlgCetakNotaRanap &
+  DlgCetakNotaRalan): pilihan jenis nota berupa checklist di sebelah
+  kiri (bisa cetak lebih dari satu nota sekaligus) dan konfirmasi
+  Nomor Nota/Kwitansi di sebelah kanan.
+- Rawat Inap: tambah pilihan Nota BPJS (susunan perincian seperti
+  Nota Umum dengan tampilan nota ranap Khanza) serta isian nama
+  Direktur di popup nota (default dr. F.V Slamet Sugiyanto).
+
+Perbaikan:
+- Ukuran QR/barcode verifikasi di nota Rawat Jalan & Rawat Inap
+  diperkecil agar lebih rapi saat dicetak.
+
 Versi 202612.17 (09-12-2026)
 ----------------------------------------
 Fitur Baru:
