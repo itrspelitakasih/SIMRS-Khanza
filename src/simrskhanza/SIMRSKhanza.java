@@ -26,12 +26,14 @@ public class SIMRSKhanza {
     public static void main(String[] args) {
         widget.FontUI.pasangDefault(); // RSPK: font UI Tahoma terpusat (lihat widget.FontUI)
         GoWAService.startQueueWorker();
-        fungsi.PemantauFreeze.mulai();
         WidgetUtilities.invokeLater(() -> {
            frmUtama utama=frmUtama.getInstance();
            utama.isWall();
            utama.setVisible(true);
-        }); 
+           // RSPK: pemantau freeze mulai setelah jendela utama tampil; pembuatan ±1.300 tombol menu
+           // di initKhanza (±2 detik, sekali saat buka aplikasi) tidak dicatat sebagai freeze
+           fungsi.PemantauFreeze.mulai();
+        });
     }
     
 }

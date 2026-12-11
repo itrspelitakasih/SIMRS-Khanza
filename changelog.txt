@@ -26,6 +26,10 @@ Perbaikan:
   lebih sedikit menunggu server.
 - Pembuatan aplikasi kini memastikan program cocok dengan Java 15
   di komputer klien (mencegah error saat fitur dibuka).
+- Log "FREEZE" tidak lagi muncul saat aplikasi baru dibuka; yang
+  dicatat hanya macet saat aplikasi sedang dipakai.
+- Peluncur baru untuk Ubuntu dengan Java 25:
+  jalankan-simrs-khanza-jdk25.sh (tanpa peringatan JavaFX).
 
 Versi 202612.17 (09-12-2026)
 ----------------------------------------
