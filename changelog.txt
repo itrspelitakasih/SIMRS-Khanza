@@ -20,6 +20,9 @@ Perbaikan:
   perusahaan dobel disatukan (PT KBE, POLRI, RS Pelita Kasih), dan
   Instansi Pasien lama dibetulkan sesuai jenis bayar perusahaan pada
   kunjungan terakhir (lewat skrip SQL di server).
+- Paket update kini ikut menyegarkan cache klien yang datanya berubah
+  (kali ini daftar perusahaan), dibuat ulang dari database server
+  saat aplikasi pertama dibuka.
 
 Versi 202612.19 (13-12-2026)
 ----------------------------------------
