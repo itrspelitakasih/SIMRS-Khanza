@@ -524,15 +524,21 @@ public class DlgPasien extends javax.swing.JDialog {
         TTelpKeluarga.setDocument(new batasInput((byte)30).getKata(TTelpKeluarga));
         TTelpWali.setDocument(new batasInput((byte)30).getKata(TTelpWali));
         TAnakKe.setDocument(new batasInput((byte)3).getOnlyAngka(TAnakKe));
+        // RSPK: anak ke hanya untuk pasien anak karyawan (penanggung jawab AYAH/IBU)
+        CmbKeluarga.addItemListener(e->{ if(e.getStateChange()==java.awt.event.ItemEvent.SELECTED) aturAnakKe(); });
         // RSPK: baris tanggungan perusahaan di bawah blok TNI/POLRI, naik bila TNI/POLRI tidak ditampilkan
-        chkPerusahaan.setVisible(tampilkanperusahaan);
+        LblPerusahaan.setVisible(tampilkanperusahaan);
         LblAnakKe.setVisible(tampilkanperusahaan);
         TAnakKe.setVisible(tampilkanperusahaan);
+        LblMess.setVisible(tampilkanperusahaan);
+        CmbMess.setVisible(tampilkanperusahaan);
         LblInfoPerusahaan.setVisible(tampilkanperusahaan);
         if(!tampilkantni.equals("Yes")){
-            chkPerusahaan.setLocation(chkPerusahaan.getX(),407);
+            LblPerusahaan.setLocation(LblPerusahaan.getX(),407);
             LblAnakKe.setLocation(LblAnakKe.getX(),407);
             TAnakKe.setLocation(TAnakKe.getX(),407);
+            LblMess.setLocation(LblMess.getX(),407);
+            CmbMess.setLocation(CmbMess.getX(),407);
             LblInfoPerusahaan.setLocation(LblInfoPerusahaan.getX(),407);
         }
         TNoPeserta.setDocument(new batasInput((byte)25).getKata(TNoPeserta));
@@ -906,9 +912,11 @@ public class DlgPasien extends javax.swing.JDialog {
         TTelpKeluarga = new widget.TextBox();
         LblTelpWali = new widget.Label();
         TTelpWali = new widget.TextBox();
-        chkPerusahaan = new widget.CekBox();
+        LblPerusahaan = new widget.Label();
         LblAnakKe = new widget.Label();
         TAnakKe = new widget.TextBox();
+        LblMess = new widget.Label();
+        CmbMess = new widget.ComboBox();
         LblInfoPerusahaan = new widget.Label();
         ChkAlamatPJ = new widget.CekBox();
         CmbKeluarga = new widget.ComboBox();
@@ -3469,12 +3477,12 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(TTelpWali);
         TTelpWali.setBounds(496, 372, 183, 23);
 
-        chkPerusahaan.setText("Tanggungan Perusahaan :");
-        chkPerusahaan.setToolTipText("Pasien tanggungan perusahaan (perusahaan = Instansi Pasien)");
-        chkPerusahaan.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        chkPerusahaan.setName("chkPerusahaan"); // NOI18N
-        FormInput.add(chkPerusahaan);
-        chkPerusahaan.setBounds(4, 552, 160, 23);
+        LblPerusahaan.setText("Tanggungan Perusahaan :");
+        LblPerusahaan.setToolTipText("Tersimpan otomatis bila Anak ke atau Mess diisi (perusahaan = Instansi Pasien)");
+        LblPerusahaan.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        LblPerusahaan.setName("LblPerusahaan"); // NOI18N
+        FormInput.add(LblPerusahaan);
+        LblPerusahaan.setBounds(4, 552, 160, 23);
 
         LblAnakKe.setText("Anak ke -");
         LblAnakKe.setName("LblAnakKe"); // NOI18N
@@ -3487,11 +3495,22 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(TAnakKe);
         TAnakKe.setBounds(229, 552, 45, 23);
 
+        LblMess.setText("Mess :");
+        LblMess.setName("LblMess"); // NOI18N
+        FormInput.add(LblMess);
+        LblMess.setBounds(278, 552, 40, 23);
+
+        CmbMess.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "-", "MESS", "NON MESS" }));
+        CmbMess.setToolTipText("Karyawan tinggal di mess / tidak (untuk invoice perusahaan)");
+        CmbMess.setName("CmbMess"); // NOI18N
+        FormInput.add(CmbMess);
+        CmbMess.setBounds(322, 552, 95, 23);
+
         LblInfoPerusahaan.setText("(perusahaan sesuai Instansi Pasien)");
         LblInfoPerusahaan.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         LblInfoPerusahaan.setName("LblInfoPerusahaan"); // NOI18N
         FormInput.add(LblInfoPerusahaan);
-        LblInfoPerusahaan.setBounds(282, 552, 250, 23);
+        LblInfoPerusahaan.setBounds(421, 552, 250, 23);
 
         ChkAlamatPJ.setBorder(null);
         ChkAlamatPJ.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
@@ -10364,9 +10383,11 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
     private widget.TextBox TTelpKeluarga;
     private widget.Label LblTelpWali;
     private widget.TextBox TTelpWali;
-    private widget.CekBox chkPerusahaan;
+    private widget.Label LblPerusahaan;
     private widget.Label LblAnakKe;
     private widget.TextBox TAnakKe;
+    private widget.Label LblMess;
+    private widget.ComboBox CmbMess;
     private widget.Label LblInfoPerusahaan;
     private widget.TextBox NamaPasienDipilih;
     private widget.TextBox NmIbu;
@@ -11150,10 +11171,11 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
         NIP.setText("");
         TTelpKeluarga.setText("");
         TTelpWali.setText("");
-        chkPerusahaan.setSelected(false);
         TAnakKe.setText("");
+        CmbMess.setSelectedIndex(0);
         EMail.setText("");
         CmbKeluarga.setSelectedItem("DIRI SENDIRI");
+        aturAnakKe();
         DTPLahir.setDate(new Date());
         DTPDaftar.setDate(new Date());
         chkPolri.setSelected(false);
@@ -11211,16 +11233,32 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
         // RSPK: tanggungan perusahaan (tabel pasien_perusahaan)
         if(tampilkanperusahaan){
             String anak=fungsi.PasienPerusahaan.ambil(TNo.getText());
-            chkPerusahaan.setSelected(anak!=null);
             TAnakKe.setText(anak==null?"":anak);
+            String mess=fungsi.PasienPerusahaan.ambilMess(TNo.getText());
+            CmbMess.setSelectedItem(mess.equals("")?"-":mess);
+            aturAnakKe();
         }
+    }
+
+    // RSPK: isian Anak ke hanya aktif bila penanggung jawab AYAH/IBU (pasien anak karyawan);
+    // DIRI SENDIRI/SUAMI/ISTRI dll. dikosongkan dan dikunci. Mess tetap bisa diisi.
+    private void aturAnakKe(){
+        Object pj=CmbKeluarga.getSelectedItem();
+        boolean anak="AYAH".equals(pj)||"IBU".equals(pj);
+        if(!anak){
+            TAnakKe.setText("");
+        }
+        TAnakKe.setEnabled(anak);
     }
 
     // RSPK: simpan telp keluarga/wali dan tanggungan perusahaan
     private void simpanDataTambahan(){
         fungsi.KontakKeluarga.simpanPasien(TNo.getText(),TTelpKeluarga.getText(),TTelpWali.getText());
         if(tampilkanperusahaan){
-            fungsi.PasienPerusahaan.simpan(TNo.getText(),chkPerusahaan.isSelected(),TAnakKe.getText());
+            // baris pasien_perusahaan otomatis: disimpan bila Anak ke atau Mess terisi, dihapus bila keduanya kosong
+            String mess=CmbMess.getSelectedItem().toString();
+            boolean tanggungan=!TAnakKe.getText().trim().equals("")||!(mess.equals("-")||mess.trim().equals(""));
+            fungsi.PasienPerusahaan.simpan(TNo.getText(),tanggungan,TAnakKe.getText(),mess);
         }
     }
 
