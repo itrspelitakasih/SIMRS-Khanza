@@ -1331,6 +1331,7 @@ public class frmUtama extends javax.swing.JFrame {
 
     private frmUtama() {
         super();
+        fungsi.SegarkanCache.jalankan(); // RSPK: hapus cache yang didaftarkan paket update (segarkan-cache.txt)
         initComponents();
         initKhanza();
         initKhanza2();
