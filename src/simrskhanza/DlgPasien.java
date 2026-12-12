@@ -6322,6 +6322,7 @@ private void DTPLahirItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST
 private void KdpnjKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KdpnjKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
            Sequel.cariIsi("select penjab.png_jawab from penjab where penjab.kd_pj=?",nmpnj,Kdpnj.getText());
+           isiPerusahaanDariPenjab();
         }else if(evt.getKeyCode()==KeyEvent.VK_UP){
             BtnPenjabActionPerformed(null);
         }else{
@@ -6339,6 +6340,7 @@ private void BtnPenjabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                     if(penjab.getTable().getSelectedRow()!= -1){
                         Kdpnj.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),1).toString());
                         nmpnj.setText(penjab.getTable().getValueAt(penjab.getTable().getSelectedRow(),2).toString());
+                        isiPerusahaanDariPenjab();
                         if(tampilkantni.equals("Yes")){
                             if(nmpnj.getText().toLowerCase().contains("tni")){
                                 chkTNI.setSelected(true);
@@ -11237,6 +11239,15 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
             String mess=fungsi.PasienPerusahaan.ambilMess(TNo.getText());
             CmbMess.setSelectedItem(mess.equals("")?"-":mess);
             aturAnakKe();
+        }
+    }
+
+    // RSPK: jenis bayar perusahaan -> Instansi Pasien otomatis (pasangan di master Jenis Bayar)
+    private void isiPerusahaanDariPenjab(){
+        String[] pp=fungsi.PenjabPerusahaan.ambil(Kdpnj.getText());
+        if(pp!=null){
+            kdperusahaan.setText(pp[0]);
+            nmperusahaan.setText(pp[1]);
         }
     }
 

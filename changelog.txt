@@ -1,6 +1,26 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.20 (13-12-2026)
+----------------------------------------
+Fitur Baru:
+- Master Jenis Bayar: isian Perusahaan Pasien (pasangan jenis bayar
+  perusahaan dengan Instansi Pasien); kosongkan untuk asuransi/umum.
+- Registrasi: Instansi Pasien otomatis disamakan dengan perusahaan
+  pasangan jenis bayar saat Simpan.
+- Data Pasien: Instansi Pasien terisi otomatis saat memilih jenis
+  bayar perusahaan.
+- Registrasi: peringatan saat Simpan bila jenis bayar perusahaan
+  berbeda dengan Instansi Pasien, bila jenis bayar asuransi dipakai
+  pasien karyawan perusahaan (PT), dan bila Instansi Pasien masih
+  kosong.
+
+Perbaikan:
+- Master perusahaan pasien: 39 perusahaan baru dari jenis bayar,
+  perusahaan dobel disatukan (PT KBE, POLRI, RS Pelita Kasih), dan
+  Instansi Pasien lama dibetulkan sesuai jenis bayar perusahaan pada
+  kunjungan terakhir (lewat skrip SQL di server).
+
 Versi 202612.19 (13-12-2026)
 ----------------------------------------
 Fitur Baru:
