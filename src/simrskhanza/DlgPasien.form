@@ -4303,12 +4303,12 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="widget.CekBox" name="chkPerusahaan">
+                        <Component class="widget.Label" name="LblPerusahaan">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="Tanggungan Perusahaan :"/>
-                            <Property name="toolTipText" type="java.lang.String" value="Pasien tanggungan perusahaan (perusahaan = Instansi Pasien)"/>
+                            <Property name="toolTipText" type="java.lang.String" value="Tersimpan otomatis bila Anak ke atau Mess diisi (perusahaan = Instansi Pasien)"/>
                             <Property name="horizontalAlignment" type="int" value="4"/>
-                            <Property name="name" type="java.lang.String" value="chkPerusahaan" noResource="true"/>
+                            <Property name="name" type="java.lang.String" value="LblPerusahaan" noResource="true"/>
                           </Properties>
                           <Constraints>
                             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -4341,6 +4341,35 @@
                             </Constraint>
                           </Constraints>
                         </Component>
+                        <Component class="widget.Label" name="LblMess">
+                          <Properties>
+                            <Property name="text" type="java.lang.String" value="Mess :"/>
+                            <Property name="name" type="java.lang.String" value="LblMess" noResource="true"/>
+                          </Properties>
+                          <Constraints>
+                            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+                              <AbsoluteConstraints x="278" y="552" width="40" height="23"/>
+                            </Constraint>
+                          </Constraints>
+                        </Component>
+                        <Component class="widget.ComboBox" name="CmbMess">
+                          <Properties>
+                            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+                              <StringArray count="3">
+                                <StringItem index="0" value="-"/>
+                                <StringItem index="1" value="MESS"/>
+                                <StringItem index="2" value="NON MESS"/>
+                              </StringArray>
+                            </Property>
+                            <Property name="toolTipText" type="java.lang.String" value="Karyawan tinggal di mess / tidak (untuk invoice perusahaan)"/>
+                            <Property name="name" type="java.lang.String" value="CmbMess" noResource="true"/>
+                          </Properties>
+                          <Constraints>
+                            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+                              <AbsoluteConstraints x="322" y="552" width="95" height="23"/>
+                            </Constraint>
+                          </Constraints>
+                        </Component>
                         <Component class="widget.Label" name="LblInfoPerusahaan">
                           <Properties>
                             <Property name="text" type="java.lang.String" value="(perusahaan sesuai Instansi Pasien)"/>
@@ -4349,7 +4378,7 @@
                           </Properties>
                           <Constraints>
                             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                              <AbsoluteConstraints x="282" y="552" width="250" height="23"/>
+                              <AbsoluteConstraints x="421" y="552" width="250" height="23"/>
                             </Constraint>
                           </Constraints>
                         </Component>

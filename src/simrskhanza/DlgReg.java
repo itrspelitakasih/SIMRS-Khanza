@@ -18556,6 +18556,11 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         if(telp.length()<10||telp.length()>14||telp.matches("0+")){
             kurang.append("- No.Telp/HP belum lengkap (10-14 digit), tercatat : ").append(NoTelp.getText().trim().equals("")?"(kosong)":NoTelp.getText().trim()).append("\n");
         }
+        // RSPK: anak karyawan tanggungan perusahaan wajib ada "Anak ke" (dipakai di Invoice Rawat Jalan)
+        String perusahaanAnak=fungsi.PasienPerusahaan.anakKeBelumDiisi(TNoRM.getText());
+        if(perusahaanAnak!=null){
+            kurang.append("- Anak ke- belum diisi (pasien anak karyawan ").append(perusahaanAnak).append(")\n");
+        }
         if(kurang.length()==0){
             return true;
         }

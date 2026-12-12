@@ -26,6 +26,7 @@ public final class PasienPerusahaan {
         "CREATE TABLE IF NOT EXISTS pasien_perusahaan ("+
         "no_rkm_medis varchar(15) NOT NULL,"+
         "anak_ke varchar(3) NOT NULL DEFAULT '',"+
+        "mess varchar(10) NOT NULL DEFAULT '',"+
         "PRIMARY KEY (no_rkm_medis),"+
         "CONSTRAINT pasien_perusahaan_ibfk_1 FOREIGN KEY (no_rkm_medis) REFERENCES pasien (no_rkm_medis) ON DELETE CASCADE ON UPDATE CASCADE"+
         ") ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
@@ -40,6 +41,14 @@ public final class PasienPerusahaan {
                         st.execute(DDL_SETTING);
                         st.execute(DDL);
                         ok = true;
+                        // kolom mess (Mess/Non Mess) menyusul untuk tabel yang dibuat sebelum 202612.19
+                        boolean adaMess;
+                        try (ResultSet rs = st.executeQuery("show columns from pasien_perusahaan like 'mess'")) {
+                            adaMess = rs.next();
+                        }
+                        if (!adaMess) {
+                            st.execute("alter table pasien_perusahaan add column mess varchar(10) NOT NULL DEFAULT '' after anak_ke");
+                        }
                     } catch (Exception e) {
                         System.out.println("Notif Pasien Perusahaan : gagal membuat tabel - " + e.getMessage());
                         try (Statement st = c.createStatement();
@@ -73,6 +82,35 @@ public final class PasienPerusahaan {
         return "Yes".equals(pengaturan());
     }
 
+    /**
+     * Untuk peringatan di Registrasi: nama perusahaan bila pasien anak karyawan (penanggung jawab AYAH/IBU,
+     * Instansi Pasien terisi) tetapi "Anak ke" belum diisi; null bila tidak perlu diperingatkan
+     * atau isian tanggungan perusahaan tidak ditampilkan (Set RM). Satu query.
+     */
+    public static String anakKeBelumDiisi(String noRm) {
+        if (noRm == null || noRm.trim().equals("") || !aktif()) return null;
+        try (PreparedStatement ps = koneksiDB.condb().prepareStatement(
+                "select ifnull(p.keluarga,''),ifnull(p.perusahaan_pasien,''),ifnull(pp.nama_perusahaan,p.perusahaan_pasien),"+
+                "ifnull(ppr.anak_ke,''),(select s.tampilkan_perusahaan from set_pasien_perusahaan s limit 1) "+
+                "from pasien p left join perusahaan_pasien pp on pp.kode_perusahaan=p.perusahaan_pasien "+
+                "left join pasien_perusahaan ppr on ppr.no_rkm_medis=p.no_rkm_medis where p.no_rkm_medis=?")) {
+            ps.setString(1, noRm);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    String keluarga = rs.getString(1).trim(), kode = rs.getString(2).trim();
+                    boolean anak = keluarga.equals("AYAH") || keluarga.equals("IBU");
+                    boolean adaPerusahaan = !kode.equals("") && !kode.equals("-");
+                    if ("Yes".equals(rs.getString(5)) && anak && adaPerusahaan && rs.getString(4).trim().equals("")) {
+                        return rs.getString(3);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notif Pasien Perusahaan : " + e.getMessage());
+        }
+        return null;
+    }
+
     /** null = bukan tanggungan perusahaan; selain itu isi "anak ke" (boleh kosong). */
     public static String ambil(String noRm) {
         if (noRm == null || noRm.trim().equals("") || !aktif()) return null;
@@ -85,6 +123,40 @@ public final class PasienPerusahaan {
             System.out.println("Notif Pasien Perusahaan : " + e.getMessage());
         }
         return null;
+    }
+
+    /** Isi Mess/Non Mess ("MESS", "NON MESS" atau ""), "" bila bukan tanggungan perusahaan. */
+    public static String ambilMess(String noRm) {
+        if (noRm == null || noRm.trim().equals("") || !aktif()) return "";
+        try (PreparedStatement ps = koneksiDB.condb().prepareStatement("select mess from pasien_perusahaan where no_rkm_medis=?")) {
+            ps.setString(1, noRm);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getString(1) == null ? "" : rs.getString(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Notif Pasien Perusahaan : " + e.getMessage());
+        }
+        return "";
+    }
+
+    /** Simpan / ganti termasuk Mess/Non Mess; tanggungan=false = baris dihapus. */
+    public static void simpan(String noRm, boolean tanggungan, String anakKe, String mess) {
+        if (noRm == null || noRm.trim().equals("") || !aktif()) return;
+        if (!tanggungan) {
+            simpan(noRm, false, anakKe);
+            return;
+        }
+        String isiMess = mess == null ? "" : mess.trim();
+        if (isiMess.equals("-")) isiMess = "";
+        try (PreparedStatement ps = koneksiDB.condb().prepareStatement(
+                "insert into pasien_perusahaan (no_rkm_medis,anak_ke,mess) values (?,?,?) on duplicate key update anak_ke=values(anak_ke),mess=values(mess)")) {
+            ps.setString(1, noRm);
+            ps.setString(2, anakKe == null ? "" : anakKe.trim());
+            ps.setString(3, isiMess);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            System.out.println("Notif Pasien Perusahaan : gagal simpan - " + e.getMessage());
+        }
     }
 
     /** Simpan / ganti; tanggungan=false = baris dihapus. */
