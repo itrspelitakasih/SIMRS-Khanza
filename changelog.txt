@@ -1,6 +1,21 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.19 (13-12-2026)
+----------------------------------------
+Fitur Baru:
+- Data Pasien: isian Mess / Non Mess untuk pasien tanggungan
+  perusahaan (di samping Anak ke).
+- Registrasi: peringatan saat Simpan bila pasien anak karyawan
+  (Png. Jawab AYAH/IBU dan Instansi Pasien terisi) belum diisi
+  "Anak ke" di Data Pasien; registrasi tetap bisa disimpan.
+
+Perbaikan:
+- Data Pasien: centang "Tanggungan Perusahaan" dihapus; data
+  tanggungan tersimpan otomatis bila Anak ke atau Mess diisi.
+- Data Pasien: isian Anak ke hanya aktif bila Png. Jawab AYAH/IBU
+  (pasien anak karyawan), selain itu dikosongkan.
+
 Versi 202612.18 (11-12-2026)
 ----------------------------------------
 Fitur Baru:
@@ -14,11 +29,6 @@ Fitur Baru:
 - Label barcode permintaan Laboratorium (Lab, Mikrobiologi, Patologi
   Anatomi) ukuran baru 50x30 mm, menampilkan NIK pasien serta Poli
   (rawat jalan) atau Kamar (rawat inap) saat permintaan dibuat.
-- Data Pasien: isian Mess / Non Mess untuk pasien tanggungan
-  perusahaan (di samping Anak ke).
-- Registrasi: peringatan saat Simpan bila pasien anak karyawan
-  (Png. Jawab AYAH/IBU dan Instansi Pasien terisi) belum diisi
-  "Anak ke" di Data Pasien; registrasi tetap bisa disimpan.
 
 Perbaikan:
 - Ukuran QR/barcode verifikasi di nota Rawat Jalan & Rawat Inap
@@ -39,10 +49,6 @@ Perbaikan:
   petugas pada tanda tangan dihapus.
 - Semua nota Rawat Inap: ada jarak antara baris "Biaya Perawatan"
   dan rincian kamar perawatan di bawahnya.
-- Data Pasien: centang "Tanggungan Perusahaan" dihapus; data
-  tanggungan tersimpan otomatis bila Anak ke atau Mess diisi.
-- Data Pasien: isian Anak ke hanya aktif bila Png. Jawab AYAH/IBU
-  (pasien anak karyawan), selain itu dikosongkan.
 
 Versi 202612.17 (09-12-2026)
 ----------------------------------------
