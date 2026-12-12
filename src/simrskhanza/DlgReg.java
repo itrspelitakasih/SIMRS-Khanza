@@ -18561,14 +18561,33 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         if(perusahaanAnak!=null){
             kurang.append("- Anak ke- belum diisi (pasien anak karyawan ").append(perusahaanAnak).append(")\n");
         }
+        // RSPK: jenis bayar perusahaan berbeda dengan Instansi Pasien (pasangan di master Jenis Bayar)
+        String[] bedaPerusahaan=fungsi.PenjabPerusahaan.beda(TNoRM.getText(),kdpnj.getText());
+        if(bedaPerusahaan!=null){
+            kurang.append("- Jenis Bayar ").append(nmpnj.getText()).append(" milik ").append(bedaPerusahaan[0])
+                  .append(", tetapi Instansi Pasien tercatat ").append(bedaPerusahaan[1]).append(".\n")
+                  .append("  Bila tetap disimpan, Instansi Pasien diganti menjadi ").append(bedaPerusahaan[0]).append(".\n");
+        }
+        // RSPK: Instansi Pasien belum diisi (tidak terisi otomatis dari jenis bayar)
+        if(fungsi.PenjabPerusahaan.instansiKosong(TNoRM.getText(),kdpnj.getText())){
+            kurang.append("- Instansi Pasien (perusahaan) masih kosong.\n");
+        }
+        // RSPK: jenis bayar asuransi padahal pasien karyawan perusahaan (PT)
+        String[] asuransiPt=fungsi.PenjabPerusahaan.asuransiPadaPerusahaan(TNoRM.getText(),kdpnj.getText());
+        if(asuransiPt!=null){
+            kurang.append("- Jenis Bayar asuransi ").append(nmpnj.getText()).append(", tetapi Instansi Pasien ").append(asuransiPt[0]).append(".\n");
+            if(!asuransiPt[1].equals("")){
+                kurang.append("  Jenis bayar perusahaan ini : ").append(asuransiPt[1]).append(".\n");
+            }
+        }
         if(kurang.length()==0){
             return true;
         }
         Object[] pilihan={"Tetap Simpan","Batal"};
         return JOptionPane.showOptionDialog(null,
-            "Data pasien "+TPasien.getText()+" ("+TNoRM.getText()+") belum lengkap :\n"+kurang+
-            "\nSilahkan lengkapi di menu Data Pasien.\nTetap simpan registrasi..?",
-            "Identitas Pasien Belum Lengkap",JOptionPane.YES_NO_OPTION,JOptionPane.WARNING_MESSAGE,null,pilihan,pilihan[0])==0;
+            "Data pasien "+TPasien.getText()+" ("+TNoRM.getText()+") perlu diperiksa :\n"+kurang+
+            "\nSilahkan periksa jenis bayar atau lengkapi di menu Data Pasien.\nTetap simpan registrasi..?",
+            "Periksa Data Pasien",JOptionPane.YES_NO_OPTION,JOptionPane.WARNING_MESSAGE,null,pilihan,pilihan[0])==0;
     }
 
     private void isPas(){
@@ -19222,6 +19241,8 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         
         if(ceksukses==true){
             cachekasirralan.clearDataPasien();
+            // RSPK: Instansi Pasien disamakan dengan perusahaan pasangan jenis bayar (master Jenis Bayar)
+            fungsi.PenjabPerusahaan.samakanPasien(TNoRM.getText(),kdpnj.getText());
             UpdateUmur();
             if(!AsalRujukan.getText().equals("")){
                 Valid.autoNomer3("select ifnull(MAX(CONVERT(RIGHT(rujuk_masuk.no_rawat,4),signed)),0) from reg_periksa inner join rujuk_masuk on reg_periksa.no_rawat=rujuk_masuk.no_rawat where reg_periksa.tgl_registrasi='"+Valid.SetTgl(DTPReg.getSelectedItem()+"")+"' ","BR/"+dateformat.format(DTPReg.getDate())+"/",4,NoBalasan);

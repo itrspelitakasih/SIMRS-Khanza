@@ -67,7 +67,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
         this.setLocation(10,2);
         setSize(628,674);
 
-        Object[] row={"P","Kode Asuransi","Nama Asuransi","Perusahaan Asuransi","Alamat Asuransi","No.Telp","Attn"};
+        Object[] row={"P","Kode Asuransi","Nama Asuransi","Perusahaan Asuransi","Alamat Asuransi","No.Telp","Attn","Perusahaan Pasien"};
         tabMode=new DefaultTableModel(null,row){
              @Override public boolean isCellEditable(int rowIndex, int colIndex){
                 boolean a = false;
@@ -77,7 +77,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
                 return a;
              }
              Class[] types = new Class[] {
-                java.lang.Boolean.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
+                java.lang.Boolean.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
              };
              @Override
              public Class getColumnClass(int columnIndex) {
@@ -89,7 +89,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
         tbKamar.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbKamar.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < 8; i++) {
             TableColumn column = tbKamar.getColumnModel().getColumn(i);
             if(i==0){
                 column.setPreferredWidth(20);
@@ -105,6 +105,8 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
                 column.setPreferredWidth(100);
             }else if(i==6){
                 column.setPreferredWidth(150);
+            }else if(i==7){
+                column.setPreferredWidth(180);
             }
         }
         tbKamar.setDefaultRenderer(Object.class, new WarnaTable());
@@ -189,6 +191,11 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
         label38 = new widget.Label();
         label39 = new widget.Label();
         Attn = new widget.TextBox();
+        label40 = new widget.Label();
+        KdPerusahaanPasien = new widget.TextBox();
+        NmPerusahaanPasien = new widget.TextBox();
+        BtnPerusahaanPasien = new widget.Button();
+        label41 = new widget.Label();
         PanelAccor = new widget.PanelBiasa();
         ChkAccor = new widget.CekBox();
         FormPhoto = new widget.PanelBiasa();
@@ -483,7 +490,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
         PanelInput.add(ChkInput, java.awt.BorderLayout.PAGE_END);
 
         FormInput.setName("FormInput"); // NOI18N
-        FormInput.setPreferredSize(new java.awt.Dimension(660, 107));
+        FormInput.setPreferredSize(new java.awt.Dimension(660, 137));
         FormInput.setLayout(null);
 
         label34.setText("Alamat Asuransi :");
@@ -582,6 +589,47 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
         FormInput.add(Attn);
         Attn.setBounds(397, 40, 220, 23);
 
+        label40.setText("Perusahaan Pasien :");
+        label40.setName("label40"); // NOI18N
+        label40.setPreferredSize(new java.awt.Dimension(35, 23));
+        FormInput.add(label40);
+        label40.setBounds(0, 100, 123, 23);
+
+        KdPerusahaanPasien.setToolTipText("Perusahaan pasien pasangan jenis bayar ini (Instansi Pasien terisi otomatis saat registrasi), kosongkan untuk asuransi/umum");
+        KdPerusahaanPasien.setHighlighter(null);
+        KdPerusahaanPasien.setName("KdPerusahaanPasien"); // NOI18N
+        KdPerusahaanPasien.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                KdPerusahaanPasienKeyPressed(evt);
+            }
+        });
+        FormInput.add(KdPerusahaanPasien);
+        KdPerusahaanPasien.setBounds(127, 100, 70, 23);
+
+        NmPerusahaanPasien.setEditable(false);
+        NmPerusahaanPasien.setHighlighter(null);
+        NmPerusahaanPasien.setName("NmPerusahaanPasien"); // NOI18N
+        FormInput.add(NmPerusahaanPasien);
+        NmPerusahaanPasien.setBounds(200, 100, 210, 23);
+
+        BtnPerusahaanPasien.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
+        BtnPerusahaanPasien.setToolTipText("Pilih perusahaan pasien");
+        BtnPerusahaanPasien.setName("BtnPerusahaanPasien"); // NOI18N
+        BtnPerusahaanPasien.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnPerusahaanPasienActionPerformed(evt);
+            }
+        });
+        FormInput.add(BtnPerusahaanPasien);
+        BtnPerusahaanPasien.setBounds(413, 100, 28, 23);
+
+        label41.setText("(kosongkan untuk asuransi/umum)");
+        label41.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        label41.setName("label41"); // NOI18N
+        label41.setPreferredSize(new java.awt.Dimension(35, 23));
+        FormInput.add(label41);
+        label41.setBounds(445, 100, 172, 23);
+
         PanelInput.add(FormInput, java.awt.BorderLayout.CENTER);
 
         internalFrame1.add(PanelInput, java.awt.BorderLayout.PAGE_START);
@@ -674,7 +722,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void AlamatAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_AlamatAsuransiKeyPressed
-        Valid.pindah(evt,Attn,BtnSimpan);
+        Valid.pindah(evt,Attn,KdPerusahaanPasien);
 }//GEN-LAST:event_AlamatAsuransiKeyPressed
 
     private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
@@ -694,6 +742,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
             String kodeBaru=KdAsuransi.getText().trim();
             boolean belumAda=Sequel.cariInteger("select count(*) from penjab where kd_pj=?",kodeBaru)==0;
             Sequel.menyimpan("penjab","'"+KdAsuransi.getText()+"','"+NmAsuransi.getText()+"','"+Perusahaan.getText()+"','"+AlamatAsuransi.getText()+"','"+NoTelp.getText()+"','"+Attn.getText()+"','1'","Kode Penanggung/Askes/Asuransi");
+            simpanPerusahaanPasien(KdAsuransi.getText().trim());
             BtnCariActionPerformed(evt);
             emptTeks();
             // RSPK: jenis bayar baru langsung ditawari kodefikasi & salin tarif
@@ -758,6 +807,7 @@ public final class DlgPenanggungJawab extends javax.swing.JDialog {
             Valid.textKosong(Attn,"Attn");
         }else{
             Valid.editTable(tabMode,"penjab","kd_pj",Kd2,"png_jawab='"+NmAsuransi.getText()+"',kd_pj='"+KdAsuransi.getText()+"',nama_perusahaan='"+Perusahaan.getText()+"',alamat_asuransi='"+AlamatAsuransi.getText()+"',no_telp='"+NoTelp.getText()+"',attn='"+Attn.getText()+"'");
+            simpanPerusahaanPasien(KdAsuransi.getText().trim());
             if(tabMode.getRowCount()!=0){BtnCariActionPerformed(evt);}
             emptTeks();
         }
@@ -1136,6 +1186,44 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
         Valid.pindah(evt,NmAsuransi,Perusahaan);
     }//GEN-LAST:event_NoTelpKeyPressed
 
+    private void KdPerusahaanPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KdPerusahaanPasienKeyPressed
+        if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
+            Sequel.cariIsi("select perusahaan_pasien.nama_perusahaan from perusahaan_pasien where perusahaan_pasien.kode_perusahaan=?",NmPerusahaanPasien,KdPerusahaanPasien.getText());
+        }else if(evt.getKeyCode()==KeyEvent.VK_UP){
+            BtnPerusahaanPasienActionPerformed(null);
+        }else{
+            Valid.pindah(evt,AlamatAsuransi,BtnSimpan);
+        }
+    }//GEN-LAST:event_KdPerusahaanPasienKeyPressed
+
+    private void BtnPerusahaanPasienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPerusahaanPasienActionPerformed
+        DlgCariPerusahaan perusahaan=new DlgCariPerusahaan(null,false);
+        perusahaan.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        perusahaan.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                if(perusahaan.getTable().getSelectedRow()!= -1){
+                    KdPerusahaanPasien.setText(perusahaan.getTable().getValueAt(perusahaan.getTable().getSelectedRow(),0).toString());
+                    NmPerusahaanPasien.setText(perusahaan.getTable().getValueAt(perusahaan.getTable().getSelectedRow(),1).toString());
+                }
+                KdPerusahaanPasien.requestFocus();
+            }
+        });
+        perusahaan.getTable().addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e) {
+                if(e.getKeyCode()==KeyEvent.VK_SPACE){
+                    perusahaan.dispose();
+                }
+            }
+        });
+        perusahaan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+        perusahaan.setLocationRelativeTo(internalFrame1);
+        perusahaan.emptTeks();
+        perusahaan.isCek();
+        perusahaan.setVisible(true);
+    }//GEN-LAST:event_BtnPerusahaanPasienActionPerformed
+
     private void AttnKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_AttnKeyPressed
         Valid.pindah(evt,Perusahaan,AlamatAsuransi);
     }//GEN-LAST:event_AttnKeyPressed
@@ -1195,6 +1283,9 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private widget.TextBox AlamatAsuransi;
     private widget.TextBox Attn;
+    private widget.Button BtnPerusahaanPasien;
+    private widget.TextBox KdPerusahaanPasien;
+    private widget.TextBox NmPerusahaanPasien;
     private widget.Label Berakhir;
     private widget.Button BtnAll;
     private widget.Button BtnBatal;
@@ -1235,6 +1326,8 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private widget.Label label37;
     private widget.Label label38;
     private widget.Label label39;
+    private widget.Label label40;
+    private widget.Label label41;
     private widget.Label label9;
     private widget.panelisi panelisi1;
     private widget.panelisi panelisi3;
@@ -1245,14 +1338,15 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
         Valid.tabelKosong(tabMode);
         try{
             ps=koneksi.prepareStatement(
-                    "select penjab.kd_pj,penjab.png_jawab,penjab.nama_perusahaan,penjab.alamat_asuransi,penjab.no_telp,penjab.attn "+
-                    "from penjab where penjab.status='1' and (penjab.kd_pj like ? or penjab.png_jawab like ?) order by penjab.png_jawab ");
+                    "select penjab.kd_pj,penjab.png_jawab,penjab.nama_perusahaan,penjab.alamat_asuransi,penjab.no_telp,penjab.attn,"+
+                    (fungsi.PenjabPerusahaan.aktif()?"ifnull(pp.nama_perusahaan,'') ":"'' ")+
+                    "from penjab "+(fungsi.PenjabPerusahaan.aktif()?"left join penjab_perusahaan pm on pm.kd_pj=penjab.kd_pj left join perusahaan_pasien pp on pp.kode_perusahaan=pm.kode_perusahaan ":"")+"where penjab.status='1' and (penjab.kd_pj like ? or penjab.png_jawab like ?) order by penjab.png_jawab ");
             try{
                 ps.setString(1,"%"+TCari.getText().trim()+"%");
                 ps.setString(2,"%"+TCari.getText().trim()+"%");
                 rs=ps.executeQuery();
                 while(rs.next()){
-                    tabMode.addRow(new Object[]{false,rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6)});
+                    tabMode.addRow(new Object[]{false,rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6),rs.getString(7)});
                 }
             }catch(Exception ex){
                 System.out.println(ex);
@@ -1278,6 +1372,8 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
         AlamatAsuransi.setText("");
         Attn.setText("");
         NoTelp.setText("0");
+        KdPerusahaanPasien.setText("");
+        NmPerusahaanPasien.setText("");
         KdAsuransi.requestFocus();        
         Valid.autoNomer("penjab","A",2,KdAsuransi);
     }
@@ -1291,6 +1387,21 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
             AlamatAsuransi.setText(tbKamar.getValueAt(tbKamar.getSelectedRow(),4).toString());
             NoTelp.setText(tbKamar.getValueAt(tbKamar.getSelectedRow(),5).toString());
             Attn.setText(tbKamar.getValueAt(tbKamar.getSelectedRow(),6).toString());
+            String[] pp=fungsi.PenjabPerusahaan.ambil(KdAsuransi.getText());
+            KdPerusahaanPasien.setText(pp==null?"":pp[0]);
+            NmPerusahaanPasien.setText(pp==null?"":pp[1]);
+        }
+    }
+
+    /** RSPK: simpan pasangan jenis bayar -> perusahaan pasien (kosong = dihapus) */
+    private void simpanPerusahaanPasien(String kdPj){
+        String kode=KdPerusahaanPasien.getText().trim();
+        if(!kode.equals("")&&Sequel.cariInteger("select count(*) from perusahaan_pasien where kode_perusahaan=?",kode)==0){
+            JOptionPane.showMessageDialog(null,"Kode perusahaan pasien "+kode+" tidak ditemukan, pasangan perusahaan tidak disimpan...!!");
+            return;
+        }
+        if(Sequel.cariInteger("select count(*) from penjab where kd_pj=?",kdPj)>0){
+            fungsi.PenjabPerusahaan.simpan(kdPj,kode);
         }
     }
 
@@ -1328,7 +1439,7 @@ private void NmAsuransiKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private void isForm(){
         if(ChkInput.isSelected()==true){
             ChkInput.setVisible(false);
-            PanelInput.setPreferredSize(new Dimension(WIDTH,128));
+            PanelInput.setPreferredSize(new Dimension(WIDTH,158));
             FormInput.setVisible(true);      
             ChkInput.setVisible(true);
         }else if(ChkInput.isSelected()==false){           
