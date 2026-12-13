@@ -510,6 +510,8 @@ public final class KodefikasiTarif {
      */
     public static int[] simpan(String tujuan, String sumber, String sumberHarga, List<Aturan> aturan, List<Baris> pratinjau,
             boolean salinMapping, boolean perbaruiHarga) throws Exception {
+        // RSPK: tabel kategori radiologi dibuat sebelum transaksi (DDL = commit otomatis)
+        boolean kategoriRad = RadiologiKategori.aktif();
         Connection c = koneksiDB.condb();
         boolean autoAwal = c.getAutoCommit();
         c.setAutoCommit(false);
@@ -546,6 +548,12 @@ public final class KodefikasiTarif {
                     baru.add(r);
                 }
                 sisip(c, j.tabel, kolom, baru);
+            }
+
+            if (kategoriRad) {
+                Map<String, List<String>> radKat = new LinkedHashMap<>();
+                for (Baris b : semua) if (b.jenis == Jenis.RADIOLOGI) radKat.computeIfAbsent(b.sumber, k -> new ArrayList<>()).add(b.kode);
+                salinMappingTabel(c, "jns_perawatan_radiologi_kategori", "kd_jenis_prw", radKat);
             }
 
             if (salinMapping) {

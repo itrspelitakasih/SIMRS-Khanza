@@ -56,7 +56,7 @@ import javax.swing.table.TableColumn;
  */
 public final class DlgPermintaanRadiologi extends javax.swing.JDialog {
     private Timer timerJam;
-    private DefaultTableModel tabMode;
+    private DefaultTableModel tabMode,tabModeUSG;
     private sekuel Sequel=new sekuel();
     private validasi Valid=new validasi();
     private DlgCariDokter dokter;
@@ -118,6 +118,7 @@ public final class DlgPermintaanRadiologi extends javax.swing.JDialog {
             }
         }
         tbPemeriksaan.setDefaultRenderer(Object.class, new WarnaTable());
+        siapkanUSG();
 
         TNoRw.setDocument(new batasInput((byte)17).getKata(TNoRw));
         KodePerujuk.setDocument(new batasInput((byte)20).getKata(KodePerujuk));
@@ -185,8 +186,11 @@ public final class DlgPermintaanRadiologi extends javax.swing.JDialog {
         TCariPeriksa = new widget.TextBox();
         btnCariPeriksa = new widget.Button();
         BtnAllPeriksa = new widget.Button();
+        PanelDaftar = new widget.PanelBiasa();
         Scroll2 = new widget.ScrollPane();
         tbPemeriksaan = new widget.Table();
+        Scroll3 = new widget.ScrollPane();
+        tbUSG = new widget.Table();
 
         Penjab.setEditable(false);
         Penjab.setFocusTraversalPolicyProvider(true);
@@ -573,6 +577,10 @@ public final class DlgPermintaanRadiologi extends javax.swing.JDialog {
 
         jPanel3.add(panelisi5, java.awt.BorderLayout.PAGE_END);
 
+        PanelDaftar.setName("PanelDaftar"); // NOI18N
+        PanelDaftar.setOpaque(false);
+        PanelDaftar.setLayout(new java.awt.GridLayout(1, 2, 1, 0));
+
         Scroll2.setName("Scroll2"); // NOI18N
         Scroll2.setOpaque(true);
 
@@ -589,7 +597,22 @@ public final class DlgPermintaanRadiologi extends javax.swing.JDialog {
         });
         Scroll2.setViewportView(tbPemeriksaan);
 
-        jPanel3.add(Scroll2, java.awt.BorderLayout.CENTER);
+        PanelDaftar.add(Scroll2);
+
+        Scroll3.setName("Scroll3"); // NOI18N
+        Scroll3.setOpaque(true);
+
+        tbUSG.setName("tbUSG"); // NOI18N
+        tbUSG.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                tbUSGKeyPressed(evt);
+            }
+        });
+        Scroll3.setViewportView(tbUSG);
+
+        PanelDaftar.add(Scroll3);
+
+        jPanel3.add(PanelDaftar, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel3, java.awt.BorderLayout.CENTER);
 
@@ -705,6 +728,18 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         }
     }//GEN-LAST:event_tbPemeriksaanKeyPressed
 
+    private void tbUSGKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tbUSGKeyPressed
+        if(tbUSG.getRowCount()!=0){
+            if(evt.getKeyCode()==KeyEvent.VK_ENTER){
+                if(tbUSG.getSelectedRow()>-1){
+                    tbUSG.setValueAt(true,tbUSG.getSelectedRow(),0);
+                }
+                TCariPeriksa.setText("");
+                TCariPeriksa.requestFocus();
+            }
+        }
+    }//GEN-LAST:event_tbUSGKeyPressed
+
     private void BtnSimpanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnSimpanKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
             BtnSimpanActionPerformed(null);
@@ -720,6 +755,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                 jml++;
             }
         }
+        jml+=jumlahCentang(tbUSG);
         if(TNoRw.getText().equals("")||TNoRM.getText().equals("")||TPasien.getText().equals("")){
             Valid.textKosong(TNoRw,"Pasien");
         }else if(KodePerujuk.getText().equals("")||NmPerujuk.getText().equals("")){
@@ -728,7 +764,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
             Valid.textKosong(InformasiTambahan,"Informasi Tambahan");
         }else if(DiagnosisKlinis.getText().equals("")){
             Valid.textKosong(DiagnosisKlinis,"Diagnosis Klinis");
-        }else if(tabMode.getRowCount()==0){
+        }else if(tabMode.getRowCount()+tabModeUSG.getRowCount()==0){
             Valid.textKosong(TCariPeriksa,"Data Permintaan");
         }else if(jml==0){
             Valid.textKosong(TCariPeriksa,"Data Permintaan");
@@ -813,11 +849,12 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                 jml++;
             }
         }
+        jml+=jumlahCentang(tbUSG);
         if(TNoRw.getText().equals("")||TNoRM.getText().equals("")||TPasien.getText().equals("")){
             Valid.textKosong(TNoRw,"Pasien");
         }else if(KodePerujuk.getText().equals("")||NmPerujuk.getText().equals("")){
             Valid.textKosong(KodePerujuk,"Dokter Pengirim");
-        }else if(tabMode.getRowCount()==0){
+        }else if(tabMode.getRowCount()+tabModeUSG.getRowCount()==0){
             Valid.textKosong(TCariPeriksa,"Data Permintaan");
         }else if(jml==0){
             Valid.textKosong(TCariPeriksa,"Data Permintaan");
@@ -832,6 +869,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                     });
                 }                
             }
+            cetakUSG();
             
             Map<String, Object> param = new HashMap<>();
             param.put("noperiksa",TNoPermintaan.getText());
@@ -984,9 +1022,11 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
     private widget.TextBox Jk;
     private widget.TextBox KodePerujuk;
     private widget.TextBox NmPerujuk;
+    private widget.PanelBiasa PanelDaftar;
     private widget.PanelBiasa PanelInput;
     private widget.TextBox Penjab;
     private widget.ScrollPane Scroll2;
+    private widget.ScrollPane Scroll3;
     private widget.TextBox TCariPeriksa;
     private widget.TextBox TNoPermintaan;
     private widget.TextBox TNoRM;
@@ -1010,6 +1050,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
     private widget.panelisi panelGlass8;
     private widget.panelisi panelisi5;
     private widget.Table tbPemeriksaan;
+    private widget.Table tbUSG;
     // End of variables declaration//GEN-END:variables
     
     
@@ -1021,11 +1062,11 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
             StringBuilder iyembuilder = new StringBuilder();
         
             pspemeriksaan=koneksi.prepareStatement(
-                    "select jns_perawatan_radiologi.kd_jenis_prw,jns_perawatan_radiologi.nm_perawatan,jns_perawatan_radiologi.kd_pj,jns_perawatan_radiologi.kelas from jns_perawatan_radiologi where jns_perawatan_radiologi.status='1' order by jns_perawatan_radiologi.kd_jenis_prw");
+                    "select jns_perawatan_radiologi.kd_jenis_prw,jns_perawatan_radiologi.nm_perawatan,jns_perawatan_radiologi.kd_pj,jns_perawatan_radiologi.kelas,"+fungsi.RadiologiKategori.kolom()+" from jns_perawatan_radiologi"+fungsi.RadiologiKategori.join("jns_perawatan_radiologi")+"where jns_perawatan_radiologi.status='1' order by jns_perawatan_radiologi.kd_jenis_prw");
             try {
                 rs=pspemeriksaan.executeQuery();
                 while(rs.next()){
-                    iyembuilder.append("{\"KodePeriksa\":\"").append(String.valueOf(rs.getString(1)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"NamaPemeriksaan\":\"").append(rs.getString(2).replaceAll("\"","")).append("\",\"KodePJ\":\"").append(String.valueOf(rs.getString(3)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"Kelas\":\"").append(String.valueOf(rs.getString(4)).replace("\\","\\\\").replace("\"","\\\"")).append("\"},");
+                    iyembuilder.append("{\"KodePeriksa\":\"").append(String.valueOf(rs.getString(1)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"NamaPemeriksaan\":\"").append(rs.getString(2).replaceAll("\"","")).append("\",\"KodePJ\":\"").append(String.valueOf(rs.getString(3)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"Kelas\":\"").append(String.valueOf(rs.getString(4)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"Kategori\":\"").append(rs.getString(5)).append("\"},");
                 }
             } catch (Exception e) {
                 System.out.println("Notifikasi 1 : "+e);
@@ -1055,6 +1096,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
     
     private void tampil2() {         
         try{
+            java.util.List<Object[]> centangUSG=centangUSG(); // RSPK
             jml=0;
             for(i=0;i<tbPemeriksaan.getRowCount();i++){
                 if(tbPemeriksaan.getValueAt(i,0).toString().equals("true")){
@@ -1088,6 +1130,13 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
             myObj = new FileReader("./cache/permintaanradiologi.iyem");
             root = mapper.readTree(myObj);
             response = root.path("permintaanradiologi");
+            if(cacheTanpaKategori(response)){ // RSPK: cache lama belum berisi kategori, buat ulang
+                myObj.close();
+                tampil();
+                myObj = new FileReader("./cache/permintaanradiologi.iyem");
+                root = mapper.readTree(myObj);
+                response = root.path("permintaanradiologi");
+            }
             if(cara_bayar_radiologi.equals("Yes")&&kelas_radiologi.equals("No")){
                 if(response.isArray()){
                     if(TCariPeriksa.getText().trim().equals("")){
@@ -1167,6 +1216,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                     }
                 }
             }   
+            pisahUSG(response,centangUSG); // RSPK
             myObj.close(); 
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
@@ -1183,6 +1233,7 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
             tbPemeriksaan.setValueAt(false,i,0);
         }
         Valid.tabelKosong(tabMode);
+        Valid.tabelKosong(tabModeUSG);
     }
     
     public void emptTeks() {
@@ -1371,48 +1422,172 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         if (reply == JOptionPane.YES_OPTION) {
             ChkJln.setSelected(false);
             try {                    
+                // RSPK: 1 permintaan = 1 kategori, Radiologi dan USG yang dicentang bersamaan disimpan dengan 2 nomor permintaan
                 Sequel.AutoComitFalse();
-                //autoNomor();
-                if(Sequel.menyimpantf2("permintaan_radiologi","?,?,?,?,?,?,?,?,?,?,?,?","No.Permintaan",12,new String[]{
-                        TNoPermintaan.getText(),TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+""),
-                        CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem(), 
-                        "0000-00-00","00:00:00","0000-00-00","00:00:00",KodePerujuk.getText(),status.replaceAll("R","r"),
-                        InformasiTambahan.getText(),DiagnosisKlinis.getText()
-                    })==true){
-                    for(i=0;i<tbPemeriksaan.getRowCount();i++){ 
-                        if(tbPemeriksaan.getValueAt(i,0).toString().equals("true")){
-                            Sequel.menyimpan2("permintaan_pemeriksaan_radiologi","?,?,?","pemeriksaan radiologi",3,new String[]{
-                                TNoPermintaan.getText(),tbPemeriksaan.getValueAt(i,1).toString(),"Belum"
-                            });
-                        }                        
-                    } 
-                    isReset();
-                    emptTeks();
-                }else{
-                    Valid.autoNomer7(TNoPermintaan.getText().substring(TNoPermintaan.getText().length()-4),"PR"+Valid.SetTgl(Tanggal.getSelectedItem()+"").replaceAll("-",""),4,TNoPermintaan); 
-                    if(Sequel.menyimpantf2("permintaan_radiologi","?,?,?,?,?,?,?,?,?,?,?,?","No.Permintaan",12,new String[]{
-                            TNoPermintaan.getText(),TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+""),
-                            CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem(), 
-                            "0000-00-00","00:00:00","0000-00-00","00:00:00",KodePerujuk.getText(),status.replaceAll("R","r"),
-                            InformasiTambahan.getText(),DiagnosisKlinis.getText()
-                        })==true){
-                        for(i=0;i<tbPemeriksaan.getRowCount();i++){ 
-                            if(tbPemeriksaan.getValueAt(i,0).toString().equals("true")){
-                                Sequel.menyimpan2("permintaan_pemeriksaan_radiologi","?,?,?","pemeriksaan radiologi",3,new String[]{
-                                    TNoPermintaan.getText(),tbPemeriksaan.getValueAt(i,1).toString(),"Belum"
-                                });
-                            }                        
-                        } 
-                        isReset();
-                        emptTeks();
+                StringBuilder nomor=new StringBuilder();
+                boolean sukses=true;
+                if(jumlahCentang(tbPemeriksaan)>0){
+                    sukses=simpanPermintaan(tbPemeriksaan);
+                    if(sukses){
+                        nomor.append("\nRadiologi : ").append(TNoPermintaan.getText());
+                        autoNomor();
                     }
                 }
+                if(sukses&&(jumlahCentang(tbUSG)>0)){
+                    sukses=simpanPermintaan(tbUSG);
+                    if(sukses){
+                        nomor.append("\nUSG : ").append(TNoPermintaan.getText());
+                    }
+                }
+                if(sukses){
+                    isReset();
+                    emptTeks();
+                }
                 Sequel.AutoComitTrue();
-                JOptionPane.showMessageDialog(null,"Proses simpan selesai...!");
+                JOptionPane.showMessageDialog(null,"Proses simpan selesai...!"+(nomor.length()>0?"\n\nNo.Permintaan"+nomor:""));
             } catch (Exception e) {
                 System.out.println(e);
             }    
             ChkJln.setSelected(true);            
+        }
+    }
+    
+    /** RSPK: simpan 1 permintaan berisi item yang dicentang di tabel; bila nomor bentrok, nomor berikutnya dicoba sekali. */
+    private boolean simpanPermintaan(widget.Table tabel){
+        if(!simpanHeader()){
+            Valid.autoNomer7(TNoPermintaan.getText().substring(TNoPermintaan.getText().length()-4),"PR"+Valid.SetTgl(Tanggal.getSelectedItem()+"").replaceAll("-",""),4,TNoPermintaan); 
+            if(!simpanHeader()){
+                return false;
+            }
+        }
+        for(i=0;i<tabel.getRowCount();i++){ 
+            if(tabel.getValueAt(i,0).toString().equals("true")){
+                Sequel.menyimpan2("permintaan_pemeriksaan_radiologi","?,?,?","pemeriksaan radiologi",3,new String[]{
+                    TNoPermintaan.getText(),tabel.getValueAt(i,1).toString(),"Belum"
+                });
+            }                        
+        } 
+        return true;
+    }
+    
+    private boolean simpanHeader(){
+        return Sequel.menyimpantf2("permintaan_radiologi","?,?,?,?,?,?,?,?,?,?,?,?","No.Permintaan",12,new String[]{
+            TNoPermintaan.getText(),TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+""),
+            CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem(), 
+            "0000-00-00","00:00:00","0000-00-00","00:00:00",KodePerujuk.getText(),status.replaceAll("R","r"),
+            InformasiTambahan.getText(),DiagnosisKlinis.getText()
+        });
+    }
+    
+    /** RSPK: tabel pemeriksaan USG di sebelah kanan daftar radiologi. */
+    private void siapkanUSG(){
+        tabModeUSG=new DefaultTableModel(null,new Object[]{"P","Kode Periksa","Nama Pemeriksaan"}){
+            @Override public boolean isCellEditable(int rowIndex, int colIndex){
+                return colIndex==0;
+            }
+            Class[] types = new Class[] {
+                java.lang.Boolean.class, java.lang.Object.class, java.lang.Object.class
+            };
+            @Override
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        };
+        tbUSG.setModel(tabModeUSG);
+        tbUSG.setPreferredScrollableViewportSize(new Dimension(500,500));
+        tbUSG.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        tbUSG.getColumnModel().getColumn(0).setPreferredWidth(20);
+        tbUSG.getColumnModel().getColumn(1).setPreferredWidth(110);
+        tbUSG.getColumnModel().getColumn(2).setPreferredWidth(330);
+        tbUSG.setDefaultRenderer(Object.class, new WarnaTable());
+        Scroll2.setBorder(judulDaftar("Radiologi"));
+        Scroll3.setBorder(judulDaftar("USG"));
+    }
+    
+    private javax.swing.border.Border judulDaftar(String judul){
+        return javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)), judul, javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 11), new java.awt.Color(50, 50, 50));
+    }
+    
+    private int jumlahCentang(javax.swing.JTable tabel){
+        int n=0;
+        for(int j=0;j<tabel.getRowCount();j++){
+            if(tabel.getValueAt(j,0).toString().equals("true")){
+                n++;
+            }
+        }
+        return n;
+    }
+    
+    /** RSPK: item USG yang sudah dicentang, dipertahankan saat daftar dimuat ulang. */
+    private java.util.List<Object[]> centangUSG(){
+        java.util.List<Object[]> hasil=new java.util.ArrayList<>();
+        for(int j=0;j<tabModeUSG.getRowCount();j++){
+            if(tabModeUSG.getValueAt(j,0).toString().equals("true")){
+                hasil.add(new Object[]{true,tabModeUSG.getValueAt(j,1),tabModeUSG.getValueAt(j,2)});
+            }
+        }
+        return hasil;
+    }
+    
+    private boolean cacheTanpaKategori(JsonNode daftar){
+        return daftar.isArray()&&daftar.size()>0&&!daftar.get(0).has("Kategori");
+    }
+    
+    /** RSPK: pindahkan item berkategori USG dari daftar radiologi ke daftar USG. */
+    private void pisahUSG(JsonNode daftar,java.util.List<Object[]> centang){
+        java.util.Set<String> usg=new java.util.HashSet<>();
+        if(daftar!=null&&daftar.isArray()){
+            for(JsonNode item:daftar){
+                if(item.path("Kategori").asText().equals("USG")){
+                    usg.add(item.path("KodePeriksa").asText());
+                }
+            }
+        }
+        Runnable atur=()->{
+            java.util.Set<String> sudah=new java.util.HashSet<>();
+            Valid.tabelKosong(tabModeUSG);
+            for(Object[] baris:centang){
+                tabModeUSG.addRow(baris);
+                sudah.add(baris[1].toString());
+            }
+            java.util.List<Object[]> pindah=new java.util.ArrayList<>();
+            for(int j=0;j<tabMode.getRowCount();j++){
+                if(usg.contains(tabMode.getValueAt(j,1).toString())){
+                    pindah.add(new Object[]{tabMode.getValueAt(j,0),tabMode.getValueAt(j,1),tabMode.getValueAt(j,2)});
+                    tabMode.removeRow(j);
+                    j--;
+                }
+            }
+            for(Object[] baris:pindah){
+                if(Boolean.TRUE.equals(baris[0])){
+                    if(sudah.add(baris[1].toString())){
+                        tabModeUSG.insertRow(0,baris);
+                    }
+                }else if(!sudah.contains(baris[1].toString())){
+                    tabModeUSG.addRow(baris);
+                }
+            }
+        };
+        if(SwingUtilities.isEventDispatchThread()){
+            atur.run();
+        }else{
+            try {
+                SwingUtilities.invokeAndWait(atur);
+            } catch (Exception e) {
+                System.out.println("Notif Daftar USG : "+e);
+            }
+        }
+    }
+    
+    /** RSPK: item USG yang dicentang ikut dicetak di lembar permintaan. */
+    private void cetakUSG(){
+        for(int j=0;j<tbUSG.getRowCount();j++){ 
+            if(tbUSG.getValueAt(j,0).toString().equals("true")){
+                Sequel.menyimpan("temporary_permintaan_radiologi","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",38,new String[]{
+                    "0",tbUSG.getValueAt(j,1).toString(),
+                    tbUSG.getValueAt(j,2).toString(),"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""
+                });
+            }                
         }
     }
     

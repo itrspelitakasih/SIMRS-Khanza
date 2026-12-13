@@ -5858,93 +5858,11 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                     
                     //menampilkan pemeriksaan radiologi
                     if(chkPemeriksaanRadiologi.isSelected()==true){
+                        // RSPK: pemeriksaan & hasil dipisah per kategori (Radiologi / USG)
                         try{
-                            rs2=koneksi.prepareStatement(
-                                 "select periksa_radiologi.tgl_periksa,periksa_radiologi.jam,periksa_radiologi.kd_jenis_prw, "+
-                                 "jns_perawatan_radiologi.nm_perawatan,petugas.nama,periksa_radiologi.biaya,periksa_radiologi.dokter_perujuk,"+
-                                 "dokter.nm_dokter,concat("+
-                                 "if(periksa_radiologi.proyeksi<>'',concat('Proyeksi : ',periksa_radiologi.proyeksi,', '),''),"+
-                                 "if(periksa_radiologi.kV<>'',concat('kV : ',periksa_radiologi.kV,', '),''),"+
-                                 "if(periksa_radiologi.mAS<>'',concat('mAS : ',periksa_radiologi.mAS,', '),''),"+
-                                 "if(periksa_radiologi.FFD<>'',concat('FFD : ',periksa_radiologi.FFD,', '),''),"+
-                                 "if(periksa_radiologi.BSF<>'',concat('BSF : ',periksa_radiologi.BSF,', '),''),"+
-                                 "if(periksa_radiologi.inak<>'',concat('Inak : ',periksa_radiologi.inak,', '),''),"+
-                                 "if(periksa_radiologi.jml_penyinaran<>'',concat('Jml Penyinaran : ',periksa_radiologi.jml_penyinaran,', '),''),"+
-                                 "if(periksa_radiologi.dosis<>'',concat('Dosis Radiasi : ',periksa_radiologi.dosis),'')) as proyeksi "+
-                                 "from periksa_radiologi inner join jns_perawatan_radiologi on periksa_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw "+
-                                 "inner join petugas on periksa_radiologi.nip=petugas.nip inner join dokter on periksa_radiologi.kd_dokter=dokter.kd_dokter "+
-                                 "where periksa_radiologi.no_rawat='"+rs.getString("no_rawat")+"' order by periksa_radiologi.tgl_periksa,periksa_radiologi.jam").executeQuery();
-                            if(rs2.next()){                                    
-                                htmlContent.append(  
-                                  "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>").append(
-                                    "<tr><td valign='top' colspan='5'>Pemeriksaan Radiologi</td><td valign='top' colspan='1' align='right'>:</td><td valign='top'></td></tr>").append(            
-                                    "<tr align='center'>").append(
-                                      "<td valign='top' width='4%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>No.</td>").append(
-                                      "<td valign='top' width='15%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Tanggal</td>").append(
-                                      "<td valign='top' width='10%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Kode</td>").append(
-                                      "<td valign='top' width='26%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Nama Pemeriksaan</td>").append(
-                                      "<td valign='top' width='18%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Dokter PJ</td>").append(
-                                      "<td valign='top' width='17%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Petugas</td>").append(
-                                      "<td valign='top' width='10%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Biaya</td>").append(
-                                    "</tr>");
-                                w=1;
-                                do{
-                                    htmlContent.append(
-                                         "<tr>").append(
-                                            "<td valign='top' align='center'>").append(w).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("tgl_periksa")).append(" ").append(rs2.getString("jam")).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("kd_jenis_prw")).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("nm_perawatan")).append("<br>").append(rs2.getString("proyeksi")).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("nm_dokter")).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("nama")).append("</td>").append(
-                                            "<td valign='top' align='right'>").append(Valid.SetAngka(rs2.getDouble("biaya"))).append("</td>").append(
-                                         "</tr>"); 
-                                    w++;
-                                    biayaperawatan=biayaperawatan+rs2.getDouble("biaya");
-                                }while(rs2.next());
-                                htmlContent.append(
-                                  "</table>");
-                            }                                
+                            riwayatRadiologi(rs.getString("no_rawat"));
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
-                        } finally{
-                            if(rs2!=null){
-                                rs2.close();
-                            }
-                        }
-
-                        //hasil pemeriksaan radiologi
-                        try{
-                            rs2=koneksi.prepareStatement(
-                                 "select hasil_radiologi.tgl_periksa,hasil_radiologi.jam,hasil_radiologi.hasil from hasil_radiologi where hasil_radiologi.no_rawat='"+rs.getString("no_rawat")+"' order by hasil_radiologi.tgl_periksa,hasil_radiologi.jam").executeQuery();
-                            if(rs2.next()){                                    
-                                htmlContent.append(  
-                                  "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>").append(
-                                    "<tr><td valign='top' colspan='3'>Bacaan/Hasil Radiologi</td></tr>").append(  
-                                    "<tr align='center'>").append(
-                                      "<td valign='top' width='4%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>No.</td>").append(
-                                      "<td valign='top' width='15%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Tanggal</td>").append(
-                                      "<td valign='top' width='81%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Hasil Pemeriksaan</td>").append(
-                                    "</tr>");
-                                w=1;
-                                do{
-                                    htmlContent.append(
-                                         "<tr>").append(
-                                            "<td valign='top' align='center'>").append(w).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("tgl_periksa")).append(" ").append(rs2.getString("jam")).append("</td>").append(
-                                            "<td valign='top'>").append(rs2.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").append(
-                                         "</tr>"); 
-                                    w++;
-                                }while(rs2.next());
-                                htmlContent.append(
-                                  "</table>");
-                            }                                
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        } finally{
-                            if(rs2!=null){
-                                rs2.close();
-                            }
                         }
 
                         //gambar pemeriksaan radiologi
@@ -40330,5 +40248,122 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                 System.out.println("Notifikasi Bersihkan WebView : " + e);
             }
         });
+    }
+
+    /** RSPK: pemeriksaan & hasil radiologi pada riwayat, dipisah per kategori (Radiologi / USG); hasil diberi nama pemeriksaannya. */
+    private void riwayatRadiologi(String norawat) throws Exception {
+        java.util.List<String[]> rad=new java.util.ArrayList<>(),usg=new java.util.ArrayList<>();
+        try(PreparedStatement ps=koneksi.prepareStatement(
+                 "select periksa_radiologi.tgl_periksa,periksa_radiologi.jam,periksa_radiologi.kd_jenis_prw, "+
+                 "jns_perawatan_radiologi.nm_perawatan,petugas.nama,periksa_radiologi.biaya,"+
+                 "dokter.nm_dokter,concat("+
+                 "if(periksa_radiologi.proyeksi<>'',concat('Proyeksi : ',periksa_radiologi.proyeksi,', '),''),"+
+                 "if(periksa_radiologi.kV<>'',concat('kV : ',periksa_radiologi.kV,', '),''),"+
+                 "if(periksa_radiologi.mAS<>'',concat('mAS : ',periksa_radiologi.mAS,', '),''),"+
+                 "if(periksa_radiologi.FFD<>'',concat('FFD : ',periksa_radiologi.FFD,', '),''),"+
+                 "if(periksa_radiologi.BSF<>'',concat('BSF : ',periksa_radiologi.BSF,', '),''),"+
+                 "if(periksa_radiologi.inak<>'',concat('Inak : ',periksa_radiologi.inak,', '),''),"+
+                 "if(periksa_radiologi.jml_penyinaran<>'',concat('Jml Penyinaran : ',periksa_radiologi.jml_penyinaran,', '),''),"+
+                 "if(periksa_radiologi.dosis<>'',concat('Dosis Radiasi : ',periksa_radiologi.dosis),'')) as proyeksi,"+
+                 fungsi.RadiologiKategori.kolom()+" as kategori "+
+                 "from periksa_radiologi inner join jns_perawatan_radiologi on periksa_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw "+
+                 "inner join petugas on periksa_radiologi.nip=petugas.nip inner join dokter on periksa_radiologi.kd_dokter=dokter.kd_dokter"+
+                 fungsi.RadiologiKategori.join("periksa_radiologi")+
+                 "where periksa_radiologi.no_rawat=? order by periksa_radiologi.tgl_periksa,periksa_radiologi.jam")){
+            ps.setString(1,norawat);
+            try(ResultSet r=ps.executeQuery()){
+                while(r.next()){
+                    (r.getString("kategori").equals(fungsi.RadiologiKategori.USG)?usg:rad).add(new String[]{
+                        r.getString("tgl_periksa")+" "+r.getString("jam"),r.getString("kd_jenis_prw"),
+                        r.getString("nm_perawatan")+"<br>"+r.getString("proyeksi"),r.getString("nm_dokter"),r.getString("nama"),
+                        Valid.SetAngka(r.getDouble("biaya"))
+                    });
+                    biayaperawatan=biayaperawatan+r.getDouble("biaya");
+                }
+            }
+        }
+        tabelPeriksaRadiologi("Pemeriksaan Radiologi",rad);
+        tabelPeriksaRadiologi("Pemeriksaan USG",usg);
+
+        java.util.List<String[]> hasilRad=new java.util.ArrayList<>(),hasilUsg=new java.util.ArrayList<>();
+        String kategori=fungsi.RadiologiKategori.aktif()?
+            "ifnull((select max(k.kategori) from periksa_radiologi p inner join jns_perawatan_radiologi_kategori k on k.kd_jenis_prw=p.kd_jenis_prw "+
+            "where p.no_rawat=hasil_radiologi.no_rawat and p.tgl_periksa=hasil_radiologi.tgl_periksa and p.jam=hasil_radiologi.jam),'"+fungsi.RadiologiKategori.RADIOLOGI+"')":
+            "'"+fungsi.RadiologiKategori.RADIOLOGI+"'";
+        try(PreparedStatement ps=koneksi.prepareStatement(
+                 "select hasil_radiologi.tgl_periksa,hasil_radiologi.jam,hasil_radiologi.hasil,"+
+                 "(select group_concat(distinct j.nm_perawatan order by j.nm_perawatan separator ', ') from periksa_radiologi p "+
+                 "inner join jns_perawatan_radiologi j on j.kd_jenis_prw=p.kd_jenis_prw where p.no_rawat=hasil_radiologi.no_rawat "+
+                 "and p.tgl_periksa=hasil_radiologi.tgl_periksa and p.jam=hasil_radiologi.jam) as pemeriksaan,"+kategori+" as kategori "+
+                 "from hasil_radiologi where hasil_radiologi.no_rawat=? order by hasil_radiologi.tgl_periksa,hasil_radiologi.jam")){
+            ps.setString(1,norawat);
+            try(ResultSet r=ps.executeQuery()){
+                while(r.next()){
+                    (r.getString("kategori").equals(fungsi.RadiologiKategori.USG)?hasilUsg:hasilRad).add(new String[]{
+                        r.getString("tgl_periksa")+" "+r.getString("jam"),
+                        (r.getString("pemeriksaan")==null?"":"<b>"+r.getString("pemeriksaan")+"</b><br>")+
+                        r.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>")
+                    });
+                }
+            }
+        }
+        tabelHasilRadiologi("Bacaan/Hasil Radiologi",hasilRad);
+        tabelHasilRadiologi("Hasil USG",hasilUsg);
+    }
+
+    private void tabelPeriksaRadiologi(String judul,java.util.List<String[]> baris){
+        if(baris.isEmpty()){
+            return;
+        }
+        htmlContent.append(  
+          "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>").append(
+            "<tr><td valign='top' colspan='5'>").append(judul).append("</td><td valign='top' colspan='1' align='right'>:</td><td valign='top'></td></tr>").append(            
+            "<tr align='center'>").append(
+              "<td valign='top' width='4%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>No.</td>").append(
+              "<td valign='top' width='15%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Tanggal</td>").append(
+              "<td valign='top' width='10%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Kode</td>").append(
+              "<td valign='top' width='26%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Nama Pemeriksaan</td>").append(
+              "<td valign='top' width='18%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Dokter PJ</td>").append(
+              "<td valign='top' width='17%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Petugas</td>").append(
+              "<td valign='top' width='10%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Biaya</td>").append(
+            "</tr>");
+        int no=1;
+        for(String[] b:baris){
+            htmlContent.append(
+                 "<tr>").append(
+                    "<td valign='top' align='center'>").append(no++).append("</td>").append(
+                    "<td valign='top'>").append(b[0]).append("</td>").append(
+                    "<td valign='top'>").append(b[1]).append("</td>").append(
+                    "<td valign='top'>").append(b[2]).append("</td>").append(
+                    "<td valign='top'>").append(b[3]).append("</td>").append(
+                    "<td valign='top'>").append(b[4]).append("</td>").append(
+                    "<td valign='top' align='right'>").append(b[5]).append("</td>").append(
+                 "</tr>"); 
+        }
+        htmlContent.append("</table>");
+    }
+
+    private void tabelHasilRadiologi(String judul,java.util.List<String[]> baris){
+        if(baris.isEmpty()){
+            return;
+        }
+        htmlContent.append(  
+          "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>").append(
+            "<tr><td valign='top' colspan='3'>").append(judul).append("</td></tr>").append(  
+            "<tr align='center'>").append(
+              "<td valign='top' width='4%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>No.</td>").append(
+              "<td valign='top' width='15%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Tanggal</td>").append(
+              "<td valign='top' width='81%' bgcolor='#000000' style='color:#FFFFFF;font-weight:bold'>Hasil Pemeriksaan</td>").append(
+            "</tr>");
+        int no=1;
+        for(String[] b:baris){
+            htmlContent.append(
+                 "<tr>").append(
+                    "<td valign='top' align='center'>").append(no++).append("</td>").append(
+                    "<td valign='top'>").append(b[0]).append("</td>").append(
+                    "<td valign='top'>").append(b[1]).append("</td>").append(
+                 "</tr>"); 
+        }
+        htmlContent.append("</table>");
     }
 }

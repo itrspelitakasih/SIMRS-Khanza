@@ -2159,6 +2159,7 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
         int reply = JOptionPane.showConfirmDialog(rootPane,"Eeiiiiiits, udah bener belum data yang mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION);
         if (reply == JOptionPane.YES_OPTION) {
             ChkJln.setSelected(false);
+            geserJamBilaTerpakai();
             ttljmdokter=0;ttljmpetugas=0;ttlkso=0;ttlpendapatan=0;ttlbhp=0;ttljasasarana=0;ttljmperujuk=0;ttlmenejemen=0;
             Sequel.AutoComitFalse();
             sukses=true;
@@ -2488,6 +2489,37 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
         super.addNotify();
         if (timerJam != null && !timerJam.isRunning()) {
             timerJam.start();
+        }
+    }
+
+    /**
+     * RSPK: hasil radiologi dikunci per no_rawat + tanggal + jam. Bila waktu itu sudah dipakai pemeriksaan/hasil lain
+     * (mis. rontgen dan USG pasien yang sama disimpan pada detik yang sama), jam digeser per detik sampai kosong,
+     * supaya hasil tidak tertukar/tertolak.
+     */
+    private void geserJamBilaTerpakai(){
+        try {
+            String tgl=Valid.SetTgl(Tanggal.getSelectedItem()+"");
+            java.time.LocalTime jam=java.time.LocalTime.parse(CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem());
+            for(int coba=0;coba<120;coba++){
+                String j=jam.toString().length()==5?jam.toString()+":00":jam.toString();
+                if(Sequel.cariInteger("select (select count(*) from periksa_radiologi where no_rawat=v.a and tgl_periksa=v.b and jam=v.c)+"+
+                        "(select count(*) from hasil_radiologi where no_rawat=v.a and tgl_periksa=v.b and jam=v.c) from (select ? a,? b,? c) v",
+                        TNoRw.getText(),tgl,j)==0){
+                    if(coba>0){
+                        CmbJam.setSelectedItem(j.substring(0,2));
+                        CmbMenit.setSelectedItem(j.substring(3,5));
+                        CmbDetik.setSelectedItem(j.substring(6,8));
+                    }
+                    return;
+                }
+                if(jam.equals(java.time.LocalTime.of(23,59,59))){
+                    return;
+                }
+                jam=jam.plusSeconds(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Notif Geser Jam Radiologi : "+e);
         }
     }
 }
