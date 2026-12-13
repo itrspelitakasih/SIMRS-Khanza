@@ -2828,23 +2828,8 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
                         }
                     }
 
-                    // 4. Tentukan Accession Number dari permintaan_radiologi
-                    String accession = "";
-                    PreparedStatement psOrder = koneksi.prepareStatement(
-                            "select noorder from permintaan_radiologi where no_rawat=? and tgl_hasil=? and jam_hasil=?");
-                    try {
-                        psOrder.setString(1, noRawat);
-                        psOrder.setString(2, tglPeriksa);
-                        psOrder.setString(3, jamPeriksa);
-                        ResultSet rsOrder = psOrder.executeQuery();
-                        if (rsOrder.next()) {
-                            accession = rsOrder.getString("noorder");
-                        }
-                    } finally {
-                        if (psOrder != null) {
-                            psOrder.close();
-                        }
-                    }
+                    // 4. Tentukan Accession Number (format ACSN ServiceRequest SatuSehat)
+                    String accession = acsnSatuSehat(noRawat, tglPeriksa, jamPeriksa);
 
                     if (accession.isEmpty()) {
                         // Lewati jika tidak ada no. order
@@ -3166,7 +3151,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
                 for (String[] periksa : daftarPemeriksaan) {
                     try {
                         String norm = Sequel.cariIsi("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?", periksa[0]);
-                        String accession = "";
+                        String noorder = "";
                         try (PreparedStatement psOrder = koneksi.prepareStatement("select permintaan_radiologi.noorder from permintaan_radiologi "
                                 + "where permintaan_radiologi.no_rawat=? and permintaan_radiologi.tgl_hasil=? and permintaan_radiologi.jam_hasil=?")) {
                             psOrder.setString(1, periksa[0]);
@@ -3174,15 +3159,27 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
                             psOrder.setString(3, periksa[2]);
                             try (ResultSet rsOrder = psOrder.executeQuery()) {
                                 if (rsOrder.next()) {
-                                    accession = rsOrder.getString(1);
+                                    noorder = rsOrder.getString(1);
                                 }
                             }
                         }
+                        // ACSN format ServiceRequest SatuSehat (lihat acsnSatuSehat)
+                        String accession = acsnSatuSehat(periksa[0], periksa[1], periksa[2]);
                         if (norm.equals("") || accession.equals("")) {
                             tanpaOrder++;
                             continue;
                         }
-                        List<String> daftarStudy = api.cariStudyId(norm, periksa[1].replaceAll("-", ""), accession);
+                        String tglStudy = periksa[1].replaceAll("-", "");
+                        List<String> daftarStudy = api.cariStudyId(norm, tglStudy, accession);
+                        if (daftarStudy.isEmpty() && !noorder.equals("")) {
+                            // Study lama masih ber-ACSN noorder penuh: ganti dulu ke format SatuSehat
+                            for (String lama : api.cariStudyId(norm, tglStudy, noorder)) {
+                                String baru = api.UbahAccession(lama, accession);
+                                if (!baru.equals("")) {
+                                    daftarStudy.add(baru);
+                                }
+                            }
+                        }
                         if (daftarStudy.isEmpty()) {
                             belumDiOrthanc++;
                             continue;
@@ -4538,18 +4535,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
         BtnACSNDicom.addActionListener(evt -> {
             if (tbListDicom.getSelectedRow() != -1) {
                 try {
-                    String accession = "";
-                    PreparedStatement psOrder = koneksi.prepareStatement(
-                            "select noorder from permintaan_radiologi where no_rawat=? and tgl_hasil=? and jam_hasil=?");
-                    psOrder.setString(1, NoRawatDicari.getText());
-                    psOrder.setString(2, TglDicari.getText());
-                    psOrder.setString(3, JamDicari.getText());
-                    ResultSet rsOrder = psOrder.executeQuery();
-                    if (rsOrder.next()) {
-                        accession = rsOrder.getString("noorder");
-                    }
-                    rsOrder.close();
-                    psOrder.close();
+                    String accession = acsnSatuSehat(NoRawatDicari.getText(), TglDicari.getText(), JamDicari.getText());
 
                     AccessionNumber.setText(accession);
                     WindowGantiACSN.setLocationRelativeTo(internalFrame1);
@@ -4677,5 +4663,35 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
 
         WindowGantiACSN.getContentPane().add(internalFrameACSN, java.awt.BorderLayout.CENTER);
         WindowGantiACSN.setSize(482, 90);
+    }
+
+    /**
+     * RSPK: Accession Number gambar harus sama dengan identifier ACSN ServiceRequest
+     * yang dikirim SatuSehatKirimServiceRequestRadiologi, yaitu noorder tanpa "PR"
+     * + kd_jenis_prw (satu ACSN per item). Agar DICOM Router SatuSehat bisa menautkan
+     * ImagingStudy, dipilih item yang ServiceRequest-nya sudah terkirim, lalu item yang
+     * diperiksa pada jam hasil tsb, lalu item pertama. Kosong bila tidak ada permintaan.
+     */
+    private String acsnSatuSehat(String noRawat, String tgl, String jam) {
+        String hasil = "";
+        try (PreparedStatement ps = koneksi.prepareStatement(
+                "select pr.noorder,ppr.kd_jenis_prw from permintaan_radiologi pr "
+                + "inner join permintaan_pemeriksaan_radiologi ppr on ppr.noorder=pr.noorder "
+                + "left join satu_sehat_servicerequest_radiologi ss on ss.noorder=ppr.noorder and ss.kd_jenis_prw=ppr.kd_jenis_prw "
+                + "left join periksa_radiologi p on p.no_rawat=pr.no_rawat and p.tgl_periksa=pr.tgl_hasil and p.jam=pr.jam_hasil and p.kd_jenis_prw=ppr.kd_jenis_prw "
+                + "where pr.no_rawat=? and pr.tgl_hasil=? and pr.jam_hasil=? "
+                + "order by (ifnull(ss.id_servicerequest,'')=''),(p.kd_jenis_prw is null),pr.noorder,ppr.kd_jenis_prw limit 1")) {
+            ps.setString(1, noRawat);
+            ps.setString(2, tgl);
+            ps.setString(3, jam);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    hasil = rs.getString("noorder").replaceAll("PR", "") + rs.getString("kd_jenis_prw");
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notifikasi ACSN : " + e);
+        }
+        return hasil;
     }
 }
