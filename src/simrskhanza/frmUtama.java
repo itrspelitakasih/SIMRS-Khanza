@@ -1348,6 +1348,7 @@ public class frmUtama extends javax.swing.JFrame {
         jMenu1.setOpaque(false);
         tambahMenuTemplatePesanWA();
         tambahMenuRoleUser();
+        tambahMenuSetWATelegram();
         tambahMenuPanduan();
         tambahMenuInfoUpdate();
         tambahMenuSuratMenemaniBerobat();
@@ -16390,6 +16391,29 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         jMenu1.insert(MnRoleUser,jMenu1.getPopupMenu().getComponentIndex(jSeparator14));
     }
 
+    /** RSPK: Program > Pengaturan WA & Telegram (server GOWA, WA per komputer, laporan hapus ke Telegram), khusus Admin Utama. */
+    private void tambahMenuSetWATelegram(){
+        widget.MenuItem MnSetWATelegram=new widget.MenuItem();
+        MnSetWATelegram.setForeground(new java.awt.Color(50, 90, 40));
+        MnSetWATelegram.setIcon(ikonMenu24("/48x48/1360486151_sms.png"));
+        MnSetWATelegram.setText("Pengaturan WA & Telegram");
+        MnSetWATelegram.setName("MnSetWATelegram");
+        MnSetWATelegram.setPreferredSize(new java.awt.Dimension(170, 30));
+        MnSetWATelegram.addActionListener(evt -> bukaSetWATelegram());
+        jMenu1.insert(MnSetWATelegram,jMenu1.getPopupMenu().getComponentIndex(jSeparator14));
+    }
+    private void bukaSetWATelegram(){
+        if(!"Admin Utama".equals(akses.getkode())){
+            JOptionPane.showMessageDialog(this,"Pengaturan WA & Telegram hanya bisa dibuka oleh Admin Utama.");
+            return;
+        }
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        komunikasi.DlgSetWATelegram dlg=new komunikasi.DlgSetWATelegram(this,true);
+        dlg.setSize(800,560);
+        dlg.setLocationRelativeTo(PanelUtama);
+        this.setCursor(Cursor.getDefaultCursor());
+        dlg.setVisible(true);
+    }
     /** Menu bar "Panduan": membuka panduan/index.html (folder panduan ikut hasil build di dist/panduan). */
     private void tambahMenuPanduan(){
         widget.Menu MnPanduan=new widget.Menu();
