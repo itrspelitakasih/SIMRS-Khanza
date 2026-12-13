@@ -2134,6 +2134,7 @@ public final class sekuel {
     }
     
     public void SimpanTrack(String sql){
+        TelegramHapus.catat(sql); // RSPK: laporan penghapusan data ke Telegram (diatur di Pengaturan WA & Telegram)
         if(AKTIFKANTRACKSQL.equals("yes")){
             try {
                 ps=connect.prepareStatement("insert into trackersql values(now(),?,?)");

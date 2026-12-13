@@ -4,6 +4,17 @@ INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 Versi 202612.20 (13-12-2026)
 ----------------------------------------
 Fitur Baru:
+- Menu Program > Pengaturan WA & Telegram (khusus Admin Utama):
+  alamat, user dan password server WA (GOWA) kini diatur dari
+  aplikasi, tidak lagi lewat file setting.
+- WA per komputer: tiap komputer bisa scan QR WhatsApp sendiri
+  (atau kode pairing) sehingga pesan terkirim dari nomornya;
+  komputer lain tetap memakai nomor bawaan.
+- Daftar Komputer WA: melihat komputer mana memakai nomor WA apa
+  beserta statusnya, dan melepas tautannya.
+- Laporan penghapusan data ke Telegram: setiap data yang dihapus
+  dilaporkan (waktu, petugas, komputer, data yang dihapus) tanpa
+  nama pasien. Bot dan grup Telegram diatur dari menu yang sama.
 - Master Jenis Bayar: isian Perusahaan Pasien (pasangan jenis bayar
   perusahaan dengan Instansi Pasien); kosongkan untuk asuransi/umum.
 - Registrasi: Instansi Pasien otomatis disamakan dengan perusahaan

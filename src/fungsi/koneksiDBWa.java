@@ -120,8 +120,18 @@ public class koneksiDBWa {
     }
    
    //SETTING GOWA
+   // RSPK: diatur lewat UI (Program > Pengaturan WA & Telegram) dan disimpan di DB (fungsi.PengaturanRSPK).
+   // Bila server GOWA belum diatur di DB, tetap memakai setting/database-extra.xml seperti sebelumnya.
+
+    /** true bila server GOWA sudah diatur lewat UI (DB); false = cadangan database-extra.xml. */
+    public static boolean GOWA_DARI_DB() {
+        return PengaturanRSPK.siap() && PengaturanRSPK.ada(PengaturanRSPK.GOWA_BASE_URL);
+    }
 
     public static String GOWA_BASE_URL() {
+        if (GOWA_DARI_DB()) {
+            return PengaturanRSPK.ambil(PengaturanRSPK.GOWA_BASE_URL);
+        }
         load();
         try {
             return EnkripsiAES.decrypt(prop.getProperty("GOWA_BASE_URL"));
@@ -131,6 +141,9 @@ public class koneksiDBWa {
     }
 
     public static String GOWA_USERNAME() {
+        if (GOWA_DARI_DB()) {
+            return PengaturanRSPK.ambil(PengaturanRSPK.GOWA_USERNAME);
+        }
         load();
         try {
             return EnkripsiAES.decrypt(prop.getProperty("GOWA_USERNAME"));
@@ -140,6 +153,9 @@ public class koneksiDBWa {
     }
 
     public static String GOWA_PASSWORD() {
+        if (GOWA_DARI_DB()) {
+            return PengaturanRSPK.ambilRahasia(PengaturanRSPK.GOWA_PASSWORD);
+        }
         load();
         try {
             return EnkripsiAES.decrypt(prop.getProperty("GOWA_PASSWORD"));
@@ -148,9 +164,17 @@ public class koneksiDBWa {
         }
     }
 
+    /** Device WA: milik komputer ini (scan sendiri) -> device default di UI -> GOWA_DEVICE_ID database-extra.xml. */
     public static String GOWA_DEVICE_ID() {
-        load();
-        return prop.getProperty("GOWA_DEVICE_ID", "");
+        String d = PengaturanRSPK.siap() ? PengaturanRSPK.deviceKomputerIni() : "";
+        if (d.isEmpty() && GOWA_DARI_DB()) {
+            d = PengaturanRSPK.ambil(PengaturanRSPK.GOWA_DEVICE_DEFAULT);
+        }
+        if (d.isEmpty()) {
+            load();
+            d = prop.getProperty("GOWA_DEVICE_ID", "");
+        }
+        return d;
     }
 
     // SETTING PANGGIL ANTREAN PWA E-PASIEN
