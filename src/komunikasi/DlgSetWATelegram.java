@@ -49,7 +49,8 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         }
         tbKomputer.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         LblInfoServer.setText("<html><div style='width:450px'>Semua komputer memakai server ini. Komputer yang sudah scan WA sendiri (tab WA Komputer Ini) "
-                + "mengirim dari nomornya sendiri; komputer lain memakai Device Default.<br>"
+                + "mengirim dari nomornya sendiri; komputer lain memakai GOWA_DEVICE_ID di setting komputernya "
+                + "(wa_rana/wa_poli dari paket update), dan bila kosong memakai Device Default.<br>"
                 + "Bila belum disimpan di sini, aplikasi tetap membaca setting/database-extra.xml.</div></html>");
         LblInfoTele.setText("<html><div style='width:450px'>Setiap penghapusan data (kecuali tabel di atas) dilaporkan ke Telegram: waktu, petugas, komputer, "
                 + "tabel dan kunci data (No.Rawat/No.RM dsb), TANPA nama pasien. Dikirim berkelompok tiap 10 detik; "
@@ -174,7 +175,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         panelServer.add(label4);
         label4.setBounds(0, 102, 120, 23);
 
-        TDeviceDefault.setToolTipText("Device untuk komputer yang belum scan WA sendiri (sama seperti GOWA_DEVICE_ID lama)");
+        TDeviceDefault.setToolTipText("Device untuk komputer yang belum scan WA sendiri dan tidak punya GOWA_DEVICE_ID di setting komputernya");
         TDeviceDefault.setName("TDeviceDefault"); // NOI18N
         panelServer.add(TDeviceDefault);
         TDeviceDefault.setBounds(124, 102, 200, 23);
@@ -231,7 +232,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         TDevice.setToolTipText("ID device WA untuk komputer ini (huruf kecil, angka, tanda -)");
         TDevice.setName("TDevice"); // NOI18N
         panelKomputer.add(TDevice);
-        TDevice.setBounds(104, 42, 200, 23);
+        TDevice.setBounds(104, 42, 286, 23);
 
         label7.setText("Keterangan :");
         label7.setName("label7"); // NOI18N
@@ -241,7 +242,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         TKeterangan.setToolTipText("Mis. Pendaftaran, Kasir, Farmasi");
         TKeterangan.setName("TKeterangan"); // NOI18N
         panelKomputer.add(TKeterangan);
-        TKeterangan.setBounds(104, 72, 200, 23);
+        TKeterangan.setBounds(104, 72, 286, 23);
 
         label8.setText("Status :");
         label8.setName("label8"); // NOI18N
@@ -265,7 +266,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         panelKomputer.add(LblNomor);
         LblNomor.setBounds(104, 132, 300, 23);
 
-        BtnScanQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/if_mail-send-receive_118784.png"))); // NOI18N
+        BtnScanQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/16whatsapp.png"))); // NOI18N
         BtnScanQR.setMnemonic('Q');
         BtnScanQR.setText("Buat & Scan QR");
         BtnScanQR.setToolTipText("Buat device (bila belum ada) lalu tampilkan QR untuk discan dari WhatsApp > Perangkat Tertaut");
@@ -276,7 +277,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             }
         });
         panelKomputer.add(BtnScanQR);
-        BtnScanQR.setBounds(104, 166, 150, 30);
+        BtnScanQR.setBounds(104, 166, 140, 30);
 
         BtnCekStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Search-16x16.png"))); // NOI18N
         BtnCekStatus.setMnemonic('C');
@@ -289,17 +290,17 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             }
         });
         panelKomputer.add(BtnCekStatus);
-        BtnCekStatus.setBounds(259, 166, 130, 30);
+        BtnCekStatus.setBounds(250, 166, 140, 30);
 
         label10.setText("No.HP :");
         label10.setName("label10"); // NOI18N
         panelKomputer.add(label10);
-        label10.setBounds(0, 206, 100, 23);
+        label10.setBounds(0, 210, 100, 23);
 
         THP.setToolTipText("Nomor WA yang akan ditautkan, untuk login dengan kode pairing (tanpa kamera)");
         THP.setName("THP"); // NOI18N
         panelKomputer.add(THP);
-        THP.setBounds(104, 206, 150, 23);
+        THP.setBounds(104, 210, 140, 23);
 
         BtnKodePairing.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/34.png"))); // NOI18N
         BtnKodePairing.setMnemonic('P');
@@ -312,14 +313,14 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             }
         });
         panelKomputer.add(BtnKodePairing);
-        BtnKodePairing.setBounds(259, 202, 130, 30);
+        BtnKodePairing.setBounds(250, 207, 140, 30);
 
         LblKodePairing.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
         LblKodePairing.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         LblKodePairing.setText("");
         LblKodePairing.setName("LblKodePairing"); // NOI18N
         panelKomputer.add(LblKodePairing);
-        LblKodePairing.setBounds(104, 234, 285, 30);
+        LblKodePairing.setBounds(104, 242, 286, 30);
 
         BtnSambungUlang.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/refresh.png"))); // NOI18N
         BtnSambungUlang.setMnemonic('U');
@@ -332,7 +333,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             }
         });
         panelKomputer.add(BtnSambungUlang);
-        BtnSambungUlang.setBounds(104, 272, 140, 30);
+        BtnSambungUlang.setBounds(104, 280, 140, 30);
 
         BtnLogout.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/stop_f2.png"))); // NOI18N
         BtnLogout.setMnemonic('L');
@@ -345,12 +346,12 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             }
         });
         panelKomputer.add(BtnLogout);
-        BtnLogout.setBounds(249, 272, 140, 30);
+        BtnLogout.setBounds(250, 280, 140, 30);
 
         BtnPakaiDefault.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
         BtnPakaiDefault.setMnemonic('D');
         BtnPakaiDefault.setText("Pakai Device Default");
-        BtnPakaiDefault.setToolTipText("Lepas device khusus komputer ini, kembali memakai Device Default");
+        BtnPakaiDefault.setToolTipText("Lepas device khusus komputer ini, kembali memakai device bawaan (setting komputer / Device Default)");
         BtnPakaiDefault.setName("BtnPakaiDefault"); // NOI18N
         BtnPakaiDefault.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -358,7 +359,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             }
         });
         panelKomputer.add(BtnPakaiDefault);
-        BtnPakaiDefault.setBounds(104, 308, 285, 30);
+        BtnPakaiDefault.setBounds(104, 316, 286, 30);
 
         LblQR.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(200, 220, 200)));
         LblQR.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -382,7 +383,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         Scroll1.setOpaque(true);
 
         tbKomputer.setAutoCreateRowSorter(true);
-        tbKomputer.setToolTipText("Komputer yang punya device WA sendiri; komputer lain memakai Device Default");
+        tbKomputer.setToolTipText("Komputer yang punya device WA sendiri; komputer lain memakai device bawaan (setting komputer / Device Default)");
         tbKomputer.setName("tbKomputer"); // NOI18N
         Scroll1.setViewportView(tbKomputer);
 
@@ -408,7 +409,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         BtnHapusTautan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/stop_f2.png"))); // NOI18N
         BtnHapusTautan.setMnemonic('H');
         BtnHapusTautan.setText("Hapus Tautan");
-        BtnHapusTautan.setToolTipText("Komputer terpilih kembali memakai Device Default");
+        BtnHapusTautan.setToolTipText("Komputer terpilih kembali memakai device bawaan (setting komputer / Device Default)");
         BtnHapusTautan.setName("BtnHapusTautan"); // NOI18N
         BtnHapusTautan.setPreferredSize(new java.awt.Dimension(130, 30));
         BtnHapusTautan.addActionListener(new java.awt.event.ActionListener() {
@@ -634,14 +635,15 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             return;
         }
         if (JOptionPane.showConfirmDialog(this, "Komputer " + PengaturanRSPK.namaKomputer()
-                + " kembali memakai Device Default?\n(Device di server GOWA tidak dihapus.)", "Pakai Device Default", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                + " kembali memakai device bawaan?\n(Device di server GOWA tidak dihapus.)", "Pakai Device Default", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
             PengaturanRSPK.hapusDeviceKomputer(PengaturanRSPK.namaKomputer());
             berhentiPantau();
             tampilKomputer();
-            JOptionPane.showMessageDialog(this, "Komputer ini sekarang memakai Device Default.");
+            JOptionPane.showMessageDialog(this, "Komputer ini sekarang memakai device bawaan ("
+                    + koneksiDBWa.GOWA_DEVICE_ID() + ").");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal : " + e.getMessage());
         }
@@ -661,7 +663,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
             return;
         }
         String host = tbKomputer.getValueAt(baris, 0).toString();
-        if (JOptionPane.showConfirmDialog(this, "Komputer " + host + " kembali memakai Device Default?",
+        if (JOptionPane.showConfirmDialog(this, "Komputer " + host + " kembali memakai device bawaan?",
                 "Hapus Tautan", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -890,7 +892,7 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         TPass.setText(koneksiDBWa.GOWA_PASSWORD());
         String def = PengaturanRSPK.ambil(PengaturanRSPK.GOWA_DEVICE_DEFAULT);
         if (def.isEmpty() && !koneksiDBWa.GOWA_DARI_DB()) {
-            def = koneksiDBWa.GOWA_DEVICE_ID();
+            def = koneksiDBWa.GOWA_DEVICE_ID_SETTING();
         }
         TDeviceDefault.setText(def);
         tampilSumber();
@@ -919,7 +921,9 @@ public class DlgSetWATelegram extends javax.swing.JDialog {
         String dev = PengaturanRSPK.deviceKomputerIni();
         if (dev.isEmpty()) {
             dev = "pc-" + host.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
-            LblStatus.setText("Belum punya device sendiri (memakai Device Default)");
+            String bawaan = koneksiDBWa.GOWA_DEVICE_ID_SETTING();
+            LblStatus.setText(bawaan.isEmpty() ? "Belum punya device sendiri (memakai Device Default)"
+                    : "Belum punya device sendiri (memakai " + bawaan + " dari setting komputer)");
         } else {
             LblStatus.setText("-");
         }

@@ -164,17 +164,23 @@ public class koneksiDBWa {
         }
     }
 
-    /** Device WA: milik komputer ini (scan sendiri) -> device default di UI -> GOWA_DEVICE_ID database-extra.xml. */
+    /** Device WA: milik komputer ini (scan sendiri) -> GOWA_DEVICE_ID database-extra.xml klien (wa_rana/wa_poli per paket)
+     *  -> device default di UI (hanya untuk klien yang tidak punya GOWA_DEVICE_ID). */
     public static String GOWA_DEVICE_ID() {
         String d = PengaturanRSPK.siap() ? PengaturanRSPK.deviceKomputerIni() : "";
+        if (d.isEmpty()) {
+            d = GOWA_DEVICE_ID_SETTING();
+        }
         if (d.isEmpty() && GOWA_DARI_DB()) {
             d = PengaturanRSPK.ambil(PengaturanRSPK.GOWA_DEVICE_DEFAULT);
         }
-        if (d.isEmpty()) {
-            load();
-            d = prop.getProperty("GOWA_DEVICE_ID", "");
-        }
         return d;
+    }
+
+    /** GOWA_DEVICE_ID di setting/database-extra.xml komputer ini (kosong bila tidak diisi). */
+    public static String GOWA_DEVICE_ID_SETTING() {
+        load();
+        return prop.getProperty("GOWA_DEVICE_ID", "").trim();
     }
 
     // SETTING PANGGIL ANTREAN PWA E-PASIEN

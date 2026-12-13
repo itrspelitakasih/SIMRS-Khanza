@@ -27,6 +27,10 @@ Fitur Baru:
   kosong.
 
 Perbaikan:
+- Pengaturan WA: komputer yang belum scan WA sendiri tetap memakai
+  nomor WA dari setting komputernya (OK/Ranap dan Poli/UGD), nomor
+  bawaan menu hanya untuk komputer tanpa setting; tombol tab
+  WA Komputer Ini dirapikan.
 - Master perusahaan pasien: 39 perusahaan baru dari jenis bayar,
   perusahaan dobel disatukan (PT KBE, POLRI, RS Pelita Kasih), dan
   Instansi Pasien lama dibetulkan sesuai jenis bayar perusahaan pada
