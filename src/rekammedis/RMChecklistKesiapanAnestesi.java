@@ -3099,7 +3099,7 @@ public final class RMChecklistKesiapanAnestesi extends javax.swing.JDialog {
     }
 
     private void simpan() {
-        if(Sequel.menyimpantf("checklist_kesiapan_anestesi","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","Data",45,new String[]{
+        if(Sequel.menyimpantf("checklist_kesiapan_anestesi","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',''","Data",45,new String[]{
             TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+"")+" "+Tanggal.getSelectedItem().toString().substring(11,19),KodePetugas.getText(),KdDokter.getText(),Tindakan.getText(), 
             TeknikAnestesi.getText(),Listrik1.getSelectedItem().toString(),Listrik2.getSelectedItem().toString(),Listrik3.getSelectedItem().toString(),Listrik4.getSelectedItem().toString(),
             GasMedis1.getSelectedItem().toString(),GasMedis2.getSelectedItem().toString(),GasMedis3.getSelectedItem().toString(),GasMedis4.getSelectedItem().toString(),GasMedis5.getSelectedItem().toString(),

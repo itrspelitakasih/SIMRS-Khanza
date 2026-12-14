@@ -2072,7 +2072,7 @@ public final class RMPenilaianGRACE extends javax.swing.JDialog {
     }
     
     private void simpan() {
-        if(Sequel.menyimpantf("penilaian_grace_scor","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","Data",22,new String[]{
+        if(Sequel.menyimpantf("penilaian_grace_scor","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','','','','','','','','',''","Data",22,new String[]{
             TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+"")+" "+Tanggal.getSelectedItem().toString().substring(11,19),
             Usia.getText(),SkorUsia.getText(),DenyutJantung.getText(),SkorDenyut.getText(),Sistolik.getText(),SkorSistolik.getText(),
             Kreatinin.getText(),SkorKreatinin.getText(),Killip.getSelectedItem().toString(),SkorKillip.getText(),DeviasiST.getSelectedItem().toString(),

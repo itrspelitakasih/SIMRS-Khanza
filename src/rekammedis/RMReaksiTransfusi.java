@@ -1963,7 +1963,7 @@ public final class RMReaksiTransfusi extends javax.swing.JDialog {
     }
     
     private void simpan() {
-        if(Sequel.menyimpantf("laporan_reaksi_transfusi","?,?,?,?,?,?,?,?,?,?,?,?","Data",12,new String[]{
+        if(Sequel.menyimpantf("laporan_reaksi_transfusi","?,?,?,?,?,?,?,?,?,?,?,?,'','','','','','','',''","Data",12,new String[]{
             TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+"")+" "+Jam.getSelectedItem()+":"+Menit.getSelectedItem()+":"+Detik.getSelectedItem(),
             Diagnosis.getText(),Indikasi.getText(),KomponenDarah.getSelectedItem().toString(),KomponenLainnya.getText(),Volume.getText(),NoKantong.getText(),
             JenisReaksi.getText(),Penanganan.getText(),KdPetugas.getText(),KdDokter.getText()
