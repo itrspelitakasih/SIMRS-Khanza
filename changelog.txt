@@ -25,6 +25,9 @@ Fitur Baru:
   berbeda dengan Instansi Pasien, bila jenis bayar asuransi dipakai
   pasien karyawan perusahaan (PT), dan bila Instansi Pasien masih
   kosong.
+- SatuSehat Kirim Composition RME diperluas: hasil asesmen dan
+  catatan rekam medis (99 form) kini ikut dikirim lebih lengkap
+  ke SatuSehat (observasi, diagnosis, rencana perawatan, edukasi).
 
 Perbaikan:
 - Pengaturan WA: komputer yang belum scan WA sendiri tetap memakai

@@ -2508,7 +2508,7 @@ public final class RMPenilaianAwalMedisRalanGigi extends javax.swing.JDialog {
     }
   
     private void simpan() {
-        if(Sequel.menyimpantf2("penilaian_awal_medis_gigi_mulut","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",25,new String[]{
+        if(Sequel.menyimpantf2("penilaian_awal_medis_gigi_mulut","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','','','','','','','','','','',''",25,new String[]{
                 TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+"")+" "+Tanggal.getSelectedItem().toString().substring(11,19),KdDokter.getText(),Anamnesis.getSelectedItem().toString(),
                 Hubungan.getText(),KeluhanUtama.getText(),RPS.getText(),RPD.getText(),RPO.getText(),Alergi.getText(),RiwayatKeluarga.getText(),Occlusi.getSelectedItem().toString(),
                 TorusPalatinus.getSelectedItem().toString(),TorusMandibularis.getSelectedItem().toString(),Supernumerary.getSelectedItem().toString(),KetSupernumerary.getText(),
