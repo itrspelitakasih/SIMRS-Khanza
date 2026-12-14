@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.20 (14-12-2026)
+Versi 202612.20 (15-12-2026)
 ----------------------------------------
 Fitur Baru:
 - Menu Program > Pengaturan WA & Telegram (khusus Admin Utama):
@@ -43,6 +43,9 @@ Perbaikan:
 - Paket update kini ikut menyegarkan cache klien yang datanya berubah
   (kali ini daftar perusahaan), dibuat ulang dari database server
   saat aplikasi pertama dibuka.
+- Radiologi: nomor ACSN gambar yang dikirim ke PACS (Orthanc) kini
+  sama dengan nomor pada permintaan radiologi di SatuSehat, sehingga
+  gambar rontgen otomatis tersambung ke data pasien di SatuSehat.
 
 Versi 202612.19 (13-12-2026)
 ----------------------------------------
