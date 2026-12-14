@@ -91,6 +91,15 @@
             </Property>
           </Properties>
         </Component>
+        <Component class="javax.swing.JButton" name="BtnKirim">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Kirim Sekarang"/>
+            <Property name="toolTipText" type="java.lang.String" value="Jalankan semua kiriman SatuSehat untuk rentang tanggal di samping"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="BtnKirimActionPerformed"/>
+          </Events>
+        </Component>
         <Component class="javax.swing.JButton" name="jButton1">
           <Properties>
             <Property name="text" type="java.lang.String" value="Keluar"/>

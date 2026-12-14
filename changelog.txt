@@ -7,6 +7,16 @@ Fitur Baru:
 - SatuSehat Kirim Composition RME diperluas: hasil asesmen dan
   catatan rekam medis (99 form) kini ikut dikirim lebih lengkap
   ke SatuSehat (observasi, diagnosis, rencana perawatan, edukasi).
+- Pemeriksaan Rawat Jalan / Rawat Inap: saat mengetik di kolom
+  Alergi muncul pilihan alergi dari kamus SatuSehat. Pilih dengan
+  panah atas/bawah lalu Enter, atau klik; Esc untuk menutup.
+- Service SatuSehat (khusus IT, dijalankan di satu komputer):
+  data SatuSehat dikirim otomatis tanpa klik manual. Kunjungan
+  pulang dan permintaan radiologi tiap 4 menit, data lain tiap
+  4 jam; ada tombol Kirim Sekarang dan catatan log harian.
+- Service SatuSehat mengikuti aturan kirim manual RS: kamus
+  alergi bersama, gambar radiologi ke DICOM Router dengan nomor
+  ACSN yang sama dengan permintaan radiologi.
 
 Versi 202612.20 (15-12-2026)
 ----------------------------------------

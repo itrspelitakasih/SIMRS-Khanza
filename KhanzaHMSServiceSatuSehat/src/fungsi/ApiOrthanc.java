@@ -253,7 +253,61 @@ public class ApiOrthanc {
             return false;
         }
     }
-    
+
+    // RSPK: ID study di Orthanc per pasien & tanggal; bila accession diisi hanya study dengan AccessionNumber tersebut.
+    public java.util.List<String> cariStudyId(String norm, String tanggal, String accession) throws Exception {
+        HttpHeaders h = new HttpHeaders();
+        h.add("Authorization", "Basic " + authEncrypt);
+        h.setContentType(MediaType.APPLICATION_JSON);
+        java.util.Map<String, Object> query = new java.util.HashMap<>();
+        query.put("PatientID", norm);
+        query.put("StudyDate", tanggal + "-" + tanggal);
+        if (accession != null && !accession.equals("")) {
+            query.put("AccessionNumber", accession);
+        }
+        java.util.Map<String, Object> body = new java.util.HashMap<>();
+        body.put("Level", "Study");
+        body.put("Query", query);
+        String hasil = getRest().exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/tools/find",
+                HttpMethod.POST, new HttpEntity(mapper.writeValueAsString(body), h), String.class).getBody();
+        java.util.List<String> daftar = new java.util.ArrayList<>();
+        for (JsonNode n : mapper.readTree(hasil)) {
+            daftar.add(n.asText());
+        }
+        return daftar;
+    }
+
+    // RSPK: ganti AccessionNumber tanpa dialog; mengembalikan ID study baru ("" bila gagal).
+    public String ubahAccessionId(String studyId, String accessionBaru) {
+        try {
+            HttpHeaders h = new HttpHeaders();
+            h.add("Authorization", "Basic " + authEncrypt);
+            h.setContentType(MediaType.APPLICATION_JSON);
+            String body = "{\"Replace\":{\"AccessionNumber\":\"" + accessionBaru + "\"},\"KeepSource\":false}";
+            System.out.println("Ubah ACSN study " + studyId + " -> " + accessionBaru);
+            String hasil = getRest().exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/studies/" + studyId + "/modify",
+                    HttpMethod.POST, new HttpEntity(body, h), String.class).getBody();
+            return mapper.readTree(hasil).path("ID").asText();
+        } catch (Exception e) {
+            System.out.println("Notifikasi Ubah ACSN : " + e);
+            return "";
+        }
+    }
+
+    // RSPK: kirim study ke modality DCMROUTER (DICOM Router SatuSehat); melempar exception bila gagal.
+    public void kirimKeDicomRouter(String studyId) throws Exception {
+        HttpHeaders h = new HttpHeaders();
+        h.add("Authorization", "Basic " + authEncrypt);
+        h.setContentType(MediaType.APPLICATION_JSON);
+        System.out.println("Kirim Study ke DCMROUTER : " + studyId);
+        try {
+            getRest().exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/modalities/DCMROUTER/store",
+                    HttpMethod.POST, new HttpEntity("[\"" + studyId + "\"]", h), String.class);
+        } catch (org.springframework.web.client.HttpStatusCodeException e) {
+            throw new Exception(e.getStatusCode() + " " + e.getResponseBodyAsString());
+        }
+    }
+
     public RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
         sslContext = SSLContext.getInstance("SSL");
         TrustManager[] trustManagers= {

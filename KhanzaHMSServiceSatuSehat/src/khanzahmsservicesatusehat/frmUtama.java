@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fungsi.ApiOrthanc;
 import fungsi.ApiSatuSehat;
 import fungsi.SatuSehatCekNIK;
+import fungsi.SatuSehatKamusAlergi;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
 import java.awt.event.ActionEvent;
@@ -46,13 +47,25 @@ public class frmUtama extends javax.swing.JFrame {
     private String[] arrSplit;
     private SimpleDateFormat tanggalFormat = new SimpleDateFormat("yyyy-MM-dd");
     private Date date = new Date();  
-    private SatuSehatCekNIK cekViaSatuSehat=new SatuSehatCekNIK();  
+    private SatuSehatCekNIK cekViaSatuSehat=new SatuSehatCekNIK();
+    // RSPK: semua pengiriman berjalan berurutan di satu thread latar (field ps/rs/json dst. dipakai bersama),
+    // sehingga jendela tidak membeku dan jadwal 4 menit tidak terlewat saat kiriman 4 jam berjalan.
+    private final java.util.concurrent.ExecutorService pengirim=java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t=new Thread(r,"Pengirim SatuSehat");
+        t.setDaemon(true);
+        return t;
+    });
+    private final java.util.concurrent.atomic.AtomicBoolean antreCepat=new java.util.concurrent.atomic.AtomicBoolean(false),
+            antreLengkap=new java.util.concurrent.atomic.AtomicBoolean(false);
+    private final java.util.Set<String> studyTerkirim=java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private String jadwalCepatTerakhir="",jadwalLengkapTerakhir="",tanggalAktif="";
 
     /**
      * Creates new form frmUtama
      */
     public frmUtama() {
         initComponents();
+        LogHarian.tampilkanDi(TeksArea);
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
         } catch (Exception e) {
@@ -85,6 +98,7 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         Tanggal2 = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
+        BtnKirim = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -114,6 +128,15 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel2.setPreferredSize(new java.awt.Dimension(30, 23));
         jPanel1.add(jLabel2);
 
+        BtnKirim.setText("Kirim Sekarang");
+        BtnKirim.setToolTipText("Jalankan semua kiriman SatuSehat untuk rentang tanggal di samping");
+        BtnKirim.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnKirimActionPerformed(evt);
+            }
+        });
+        jPanel1.add(BtnKirim);
+
         jButton1.setText("Keluar");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -130,6 +153,15 @@ public class frmUtama extends javax.swing.JFrame {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         System.exit(0);
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
+        if(!Tanggal1.getText().matches("\\d{4}-\\d{2}-\\d{2}")||!Tanggal2.getText().matches("\\d{4}-\\d{2}-\\d{2}")){
+            javax.swing.JOptionPane.showMessageDialog(this,"Format tanggal harus yyyy-MM-dd, contoh "+tanggalFormat.format(new Date()));
+            return;
+        }
+        jadwalkanCepat("manual");
+        jadwalkanLengkap("manual");
+    }//GEN-LAST:event_BtnKirimActionPerformed
 
     /**
      * @param args the command line arguments
@@ -168,6 +200,7 @@ public class frmUtama extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BtnKirim;
     private javax.swing.JTextField Tanggal1;
     private javax.swing.JTextField Tanggal2;
     private javax.swing.JTextArea TeksArea;
@@ -178,75 +211,116 @@ public class frmUtama extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
+    /**
+     * RSPK: penjadwal. Timer hanya memeriksa jam di EDT; pengiriman dijalankan thread "Pengirim SatuSehat".
+     *  - tiap 4 menit  : Encounter (update pulang) + ServiceRequest Radiologi
+     *  - tiap 4 jam (00:01, 04:01, 08:01, 12:01, 16:01, 20:01) : semua kiriman lain
+     *  - mulai jam 01:00 tanggal kiriman berganti ke hari ini (kiriman 00:01 masih menyapu data kemarin)
+     * Jadwal diingat per menit/jam sehingga tidak terlewat walau timer telat satu-dua detik,
+     * dan satu jenis kiriman tidak diantrekan dua kali selama yang sebelumnya belum selesai.
+     */
     private void jam(){
-        ActionListener taskPerformer = new ActionListener(){
-            private int nilai_jam;
-            private int nilai_menit;
-            private int nilai_detik;
-            public void actionPerformed(ActionEvent e) {
-                nol_jam = "";
-                nol_menit = "";
-                nol_detik = "";
-                Date now = Calendar.getInstance().getTime();
-                nilai_jam = now.getHours();
-                nilai_menit = now.getMinutes();
-                nilai_detik = now.getSeconds();
-                if (nilai_jam <= 9) {
-                    nol_jam = "0";
-                }
-                if (nilai_menit <= 9) {
-                    nol_menit = "0";
-                }
-                if (nilai_detik <= 9) {
-                    nol_detik = "0";
-                }
-                jam = nol_jam + Integer.toString(nilai_jam);
-                menit = nol_menit + Integer.toString(nilai_menit);
-                detik = nol_detik + Integer.toString(nilai_detik);
-                if(jam.equals("01")&&menit.equals("01")&&detik.equals("01")){
-                    TeksArea.setText("");
-                    date = new Date();  
-                    Tanggal1.setText(tanggalFormat.format(date)); 
-                    Tanggal2.setText(tanggalFormat.format(date)); 
-                }
-                
-                if(detik.equals("01")&&(nilai_menit%4==0)){
-                    encounter2();
-                    servicerequestradiologi();
-                }
-                
-                if((nilai_jam%4==0)&&(detik.equals("01")&&menit.equals("01"))){
-                    medication();
-                    encounter();
-                    observationTTV();
-                    vaksin();
-                    prosedur();
-                    condition();
-                    clinicalimpression();
-                    dietgizi();
-                    medicationrequest();
-                    medicationdispense();
-                    medicationstatement();
-                    specimenradiologi();
-                    observationradiologi();
-                    diagnosticreportradiologi();
-                    servicerequestlabpk();
-                    servicerequestlabmb();
-                    specimenlabpk();
-                    specimenlabmb();
-                    observationlabpk();
-                    observationlabmb();
-                    diagnosticreportlabpk();
-                    diagnosticreportlabmb();
-                    careplan();
-                    rmerawatjalan();
-                    qrtelaahresep();
-                    alergi();
-                    kirimdicomrouter();
-                }
+        tanggalAktif=tanggalFormat.format(new Date());
+        new Timer(1000, (ActionEvent e) -> {
+            Date now=new Date();
+            Calendar cal=Calendar.getInstance();
+            cal.setTime(now);
+            int nilai_jam=cal.get(Calendar.HOUR_OF_DAY),nilai_menit=cal.get(Calendar.MINUTE);
+            String hariIni=tanggalFormat.format(now);
+            if(nilai_jam>=1&&!hariIni.equals(tanggalAktif)){
+                tanggalAktif=hariIni;
+                TeksArea.setText("");
+                Tanggal1.setText(hariIni);
+                Tanggal2.setText(hariIni);
+                studyTerkirim.clear();
+                System.out.println("Ganti hari, tanggal kiriman : "+hariIni);
             }
-        };
-        new Timer(1000, taskPerformer).start();
+            String kunciMenit=new SimpleDateFormat("yyyyMMddHHmm").format(now);
+            if(nilai_menit%4==0&&!kunciMenit.equals(jadwalCepatTerakhir)){
+                jadwalCepatTerakhir=kunciMenit;
+                jadwalkanCepat("jadwal 4 menit");
+            }
+            String kunciJam=new SimpleDateFormat("yyyyMMddHH").format(now);
+            if(nilai_jam%4==0&&nilai_menit>=1&&!kunciJam.equals(jadwalLengkapTerakhir)){
+                jadwalLengkapTerakhir=kunciJam;
+                jadwalkanLengkap("jadwal 4 jam");
+            }
+        }).start();
+        // Jangan jalankan jadwal 4 jam yang sudah lewat saat aplikasi baru dibuka.
+        Calendar cal=Calendar.getInstance();
+        if(cal.get(Calendar.HOUR_OF_DAY)%4==0){
+            jadwalLengkapTerakhir=new SimpleDateFormat("yyyyMMddHH").format(cal.getTime());
+        }
+        System.out.println("Service SatuSehat aktif. URL FHIR : "+link+", tanggal kiriman : "+Tanggal1.getText()+" s.d. "+Tanggal2.getText());
+    }
+
+    private void jadwalkanCepat(String sebab){
+        if(!antreCepat.compareAndSet(false,true)){
+            return;
+        }
+        pengirim.submit(() -> {
+            try{
+                jalankan("Encounter pulang",this::encounter2);
+                jalankan("ServiceRequest Radiologi",this::servicerequestradiologi);
+            }finally{
+                antreCepat.set(false);
+            }
+        });
+    }
+
+    private void jadwalkanLengkap(String sebab){
+        if(!antreLengkap.compareAndSet(false,true)){
+            System.out.println("Kiriman lengkap sebelumnya belum selesai, "+sebab+" dilewati");
+            return;
+        }
+        pengirim.submit(() -> {
+            long mulai=System.currentTimeMillis();
+            System.out.println("=== Mulai kiriman lengkap ("+sebab+") tanggal "+Tanggal1.getText()+" s.d. "+Tanggal2.getText()+" ===");
+            try{
+                jalankan("Medication",this::medication);
+                jalankan("Encounter",this::encounter);
+                jalankan("Observation TTV",this::observationTTV);
+                jalankan("Vaksin",this::vaksin);
+                jalankan("Procedure",this::prosedur);
+                jalankan("Condition",this::condition);
+                jalankan("Clinical Impression",this::clinicalimpression);
+                jalankan("Diet Gizi",this::dietgizi);
+                jalankan("Medication Request",this::medicationrequest);
+                jalankan("Medication Dispense",this::medicationdispense);
+                jalankan("Medication Statement",this::medicationstatement);
+                jalankan("Specimen Radiologi",this::specimenradiologi);
+                jalankan("Observation Radiologi",this::observationradiologi);
+                jalankan("Diagnostic Report Radiologi",this::diagnosticreportradiologi);
+                jalankan("ServiceRequest Lab PK",this::servicerequestlabpk);
+                jalankan("ServiceRequest Lab MB",this::servicerequestlabmb);
+                jalankan("Specimen Lab PK",this::specimenlabpk);
+                jalankan("Specimen Lab MB",this::specimenlabmb);
+                jalankan("Observation Lab PK",this::observationlabpk);
+                jalankan("Observation Lab MB",this::observationlabmb);
+                jalankan("Diagnostic Report Lab PK",this::diagnosticreportlabpk);
+                jalankan("Diagnostic Report Lab MB",this::diagnosticreportlabmb);
+                jalankan("Care Plan",this::careplan);
+                jalankan("RME Rawat Jalan",this::rmerawatjalan);
+                jalankan("QR Telaah Resep",this::qrtelaahresep);
+                jalankan("Alergi",this::alergi);
+                jalankan("DICOM Router",this::kirimdicomrouter);
+            }finally{
+                antreLengkap.set(false);
+                System.out.println("=== Kiriman lengkap selesai dalam "+((System.currentTimeMillis()-mulai)/1000)+" detik ===");
+            }
+        });
+    }
+
+    private void jalankan(String nama,Runnable tugas){
+        try{
+            tugas.run();
+        }catch(Throwable t){
+            System.out.println("Notifikasi "+nama+" : "+t);
+        }
+    }
+
+    private void log(String teks){
+        System.out.println(teks.endsWith("\n")?teks.substring(0,teks.length()-1):teks);
     }
     
     private void encounter() {
@@ -398,11 +472,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}";
                                 }
                                     
-                                TeksArea.append("URL : "+link+"/Encounter\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Encounter\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Encounter", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -411,7 +485,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -552,11 +626,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}";
                                 }
                                     
-                                TeksArea.append("URL : "+link+"/Encounter/"+rs.getString("id_encounter")+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Encounter/"+rs.getString("id_encounter")+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Encounter/"+rs.getString("id_encounter"), HttpMethod.PUT, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -565,7 +639,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -654,11 +728,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"Cel\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -667,7 +741,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ed) {
                             System.out.println("Notifikasi : "+ed);
@@ -750,11 +824,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"Cel\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -763,7 +837,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ed) {
                             System.out.println("Notifikasi : "+ed);
@@ -850,11 +924,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -863,7 +937,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                log("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception eg) {
                             System.out.println("Notifikasi : "+eg);
@@ -946,11 +1020,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -959,7 +1033,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                log("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception eg) {
                             System.out.println("Notifikasi : "+eg);
@@ -1046,11 +1120,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1059,7 +1133,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception es) {
                             System.out.println("Notifikasi : "+es);
@@ -1142,11 +1216,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"/min\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1155,7 +1229,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception es) {
                             System.out.println("Notifikasi : "+es);
@@ -1242,11 +1316,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"%\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1255,7 +1329,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                log("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception ex) {
                             System.out.println("Notifikasi : "+ex);
@@ -1338,11 +1412,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"%\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1351,7 +1425,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ef){
-                                TeksArea.append("Notifikasi Bridging : "+ef);
+                                log("Notifikasi Bridging : "+ef);
                             }
                         } catch (Exception ex) {
                             System.out.println("Notifikasi : "+ex);
@@ -1437,11 +1511,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"{score}\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1450,7 +1524,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception es){
-                                TeksArea.append("Notifikasi Bridging : "+es);
+                                log("Notifikasi Bridging : "+es);
                             }
                         } catch (Exception ea) {
                             System.out.println("Notifikasi : "+ea);
@@ -1532,11 +1606,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"{score}\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1545,7 +1619,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception es){
-                                TeksArea.append("Notifikasi Bridging : "+es);
+                                log("Notifikasi Bridging : "+es);
                             }
                         } catch (Exception ea) {
                             System.out.println("Notifikasi : "+ea);
@@ -1629,11 +1703,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"text\": \""+rs.getString("kesadaran").replaceAll("Compos Mentis","Alert").replaceAll("Somnolence","Voice").replaceAll("Sopor","Pain").replaceAll("Coma","Unresponsive")+"\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1642,7 +1716,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -1722,11 +1796,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"text\": \""+rs.getString("kesadaran").replaceAll("Compos Mentis","Alert").replaceAll("Somnolence","Voice").replaceAll("Sopor","Pain").replaceAll("Coma","Unresponsive")+"\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1735,7 +1809,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -1870,11 +1944,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -1883,7 +1957,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2014,11 +2088,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2027,7 +2101,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2114,11 +2188,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"cm\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2127,7 +2201,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2210,11 +2284,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"cm\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2223,7 +2297,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception eg){
-                                TeksArea.append("Notifikasi Bridging : "+eg);
+                                log("Notifikasi Bridging : "+eg);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -2310,11 +2384,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"kg\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2323,7 +2397,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2406,11 +2480,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"kg\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2419,7 +2493,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2506,11 +2580,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"code\": \"cm\"" +
                                             "}" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Observation"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2519,7 +2593,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2618,11 +2692,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]"+
                                        "}";
-                                TeksArea.append("URL : "+link+"/ClinicalImpression"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/ClinicalImpression"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ClinicalImpression", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2631,7 +2705,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2722,11 +2796,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]"+
                                        "}";
-                                TeksArea.append("URL : "+link+"/ClinicalImpression"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/ClinicalImpression"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ClinicalImpression", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2735,7 +2809,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -2867,11 +2941,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]"+
                                         "}";
-                                TeksArea.append("URL : "+link+"/Immunization"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Immunization"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Immunization", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -2880,7 +2954,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3006,11 +3080,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}"+
                                             "]"+
                                         "}";
-                                TeksArea.append("URL : "+link+"/Immunization"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Immunization"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Immunization", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3019,7 +3093,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3098,11 +3172,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"end\": \""+rs.getString("pulang")+"\""+
                                             "}"+
                                         "}";
-                                TeksArea.append("URL : "+link+"/Procedure"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Procedure"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Procedure", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3111,7 +3185,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3184,11 +3258,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"end\": \""+rs.getString("pulang")+"\""+
                                             "}"+
                                         "}";
-                                TeksArea.append("URL : "+link+"/Procedure"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Procedure"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Procedure", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3197,7 +3271,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3281,11 +3355,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"display\": \"Diagnosa pasien "+rs.getString("nm_pasien")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi")+" "+rs.getString("jam_reg")+" sampai "+rs.getString("pulang")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Condition"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Condition"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Condition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3294,7 +3368,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3372,11 +3446,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"display\": \"Diagnosa pasien "+rs.getString("nm_pasien")+" selama kunjungan/dirawat dari tanggal "+rs.getString("tgl_registrasi")+" "+rs.getString("jam_reg")+" sampai "+rs.getString("pulang")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Condition"+"\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Condition"+"\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Condition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3385,7 +3459,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3499,11 +3573,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Composition");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Composition");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Composition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3512,7 +3586,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3620,11 +3694,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Composition");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Composition");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Composition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3633,7 +3707,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -3721,13 +3795,13 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}" +
                                         "]" +
                                     "}";
-                            TeksArea.append("URL : "+link+"/Medication/"+rs.getString("id_medication"));
-                            TeksArea.append("Request JSON : "+json);
+                            log("URL : "+link+"/Medication/"+rs.getString("id_medication"));
+                            log("Request JSON : "+json);
                             requestEntity = new HttpEntity(json,headers);
                             json=api.getRest().exchange(link+"/Medication/"+rs.getString("id_medication"), HttpMethod.PUT, requestEntity, String.class).getBody();
-                            TeksArea.append("Result JSON : "+json);
+                            log("Result JSON : "+json);
                         }catch(Exception e){
-                            TeksArea.append("Notifikasi Bridging : "+e);
+                            log("Notifikasi Bridging : "+e);
                         }
                     }
                 }
@@ -3881,11 +3955,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -3894,7 +3968,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4045,11 +4119,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4058,7 +4132,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4211,11 +4285,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4224,7 +4298,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4377,11 +4451,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4390,7 +4464,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4565,11 +4639,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationDispense");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationDispense");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationDispense", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4578,7 +4652,7 @@ public class frmUtama extends javax.swing.JFrame {
                                    });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4747,11 +4821,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationDispense");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationDispense");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationDispense", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4760,7 +4834,7 @@ public class frmUtama extends javax.swing.JFrame {
                                    });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -4863,11 +4937,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/ServiceRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4876,7 +4950,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -4954,11 +5028,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Specimen");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -4967,7 +5041,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5043,11 +5117,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Specimen");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5056,7 +5130,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5162,11 +5236,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"valueString\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Observation");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5175,7 +5249,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5279,11 +5353,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"valueString\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Observation");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5292,7 +5366,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5412,11 +5486,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"conclusion\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/DiagnosticReport");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5425,7 +5499,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5543,11 +5617,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"conclusion\": \""+rs.getString("hasil").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/DiagnosticReport");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5556,7 +5630,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5660,11 +5734,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/ServiceRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5673,7 +5747,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5775,11 +5849,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/ServiceRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5788,7 +5862,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -5892,11 +5966,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/ServiceRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -5905,7 +5979,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6007,11 +6081,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/ServiceRequest");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/ServiceRequest");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/ServiceRequest", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6020,7 +6094,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6101,11 +6175,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Specimen");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6114,7 +6188,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6193,11 +6267,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Specimen");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6206,7 +6280,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6287,11 +6361,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Specimen");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6300,7 +6374,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6379,11 +6453,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"receivedTime\": \""+rs.getString("tgl_sampel")+"T"+rs.getString("jam_sampel")+"+07:00\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Specimen");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Specimen");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Specimen", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6392,7 +6466,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6501,11 +6575,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Observation");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6514,7 +6588,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6621,11 +6695,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Observation");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6634,7 +6708,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6743,11 +6817,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Observation");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6756,7 +6830,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -6863,11 +6937,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "\"issued\": \""+rs.getString("tgl_hasil")+"T"+rs.getString("jam_hasil")+"+07:00\"," +
                                             "\"valueString\": \""+("Hasil Lab : "+rs.getString("nilai")+" "+rs.getString("satuan")+", Nilai Rujukan : "+rs.getString("nilai_rujukan")+(rs.getString("keterangan").equals("")?"":", Keterangan : "+rs.getString("keterangan"))).replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                        "}";
-                                TeksArea.append("URL : "+link+"/Observation");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/Observation");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Observation", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -6876,7 +6950,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7000,11 +7074,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/DiagnosticReport");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7013,7 +7087,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7135,11 +7209,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/DiagnosticReport");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7148,7 +7222,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7272,11 +7346,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/DiagnosticReport");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7285,7 +7359,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7407,11 +7481,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "]," +
                                             "\"conclusion\": \""+rs.getString("kesan").replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/DiagnosticReport");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/DiagnosticReport");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/DiagnosticReport", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7420,7 +7494,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -7615,11 +7689,11 @@ public class frmUtama extends javax.swing.JFrame {
                                         headers.setContentType(MediaType.APPLICATION_JSON);
                                         headers.add("Authorization", "Bearer " + api.TokenSatuSehat());
                                         json = buildCompositionJson(rsRME, idpasien, iddokter_local);
-                                        TeksArea.append("URL : " + link + "/Composition\n");
-                                        TeksArea.append("Request JSON : " + json + "\n");
+                                        log("URL : " + link + "/Composition\n");
+                                        log("Request JSON : " + json + "\n");
                                         requestEntity = new HttpEntity(json, headers);
                                         json = api.getRest().exchange(link + "/Composition", HttpMethod.POST, requestEntity, String.class).getBody();
-                                        TeksArea.append("Result JSON : " + json + "\n");
+                                        log("Result JSON : " + json + "\n");
                                         root = mapper.readTree(json);
                                         response = root.path("id");
                                         if (!response.asText().equals("")) {
@@ -7628,7 +7702,7 @@ public class frmUtama extends javax.swing.JFrame {
                                             });
                                         }
                                     } catch (Exception ea) {
-                                        TeksArea.append("Notifikasi Bridging : " + ea + "\n");
+                                        log("Notifikasi Bridging : " + ea + "\n");
                                     }
                                 }
                             } catch (Exception ef) {
@@ -7705,11 +7779,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"display\" : \""+rs.getString("nama")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/CarePlan");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/CarePlan");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/CarePlan", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7718,7 +7792,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -7796,11 +7870,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "\"display\" : \""+rs.getString("nama")+"\"" +
                                             "}" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/CarePlan");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/CarePlan");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/CarePlan", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7809,7 +7883,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -7945,11 +8019,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationStatement");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -7958,7 +8032,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -8088,11 +8162,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationStatement");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8101,7 +8175,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -8233,11 +8307,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationStatement");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8246,7 +8320,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -8378,11 +8452,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}," +
                                             "\"note\": [{\"text\": \"Sudah dilakukan proses telaah obat oleh petugas dan obat sudah diserahkan ke pasien\"}]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/MedicationStatement");
-                                TeksArea.append("Request JSON : "+json);
+                                log("URL : "+link+"/MedicationStatement");
+                                log("Request JSON : "+json);
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/MedicationStatement", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json);
+                                log("Result JSON : "+json);
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8391,7 +8465,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception e){
-                                TeksArea.append("Notifikasi Bridging : "+e);
+                                log("Notifikasi Bridging : "+e);
                             }
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
@@ -8498,11 +8572,11 @@ public class frmUtama extends javax.swing.JFrame {
                                                 "}" +
                                             "]" +
                                         "}";
-                                TeksArea.append("URL : "+link+"/Encounter\n");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/Encounter\n");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/Encounter", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8511,7 +8585,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -8726,11 +8800,11 @@ public class frmUtama extends javax.swing.JFrame {
                                             "}" +
                                         "]" +
                                     "}";
-                                TeksArea.append("URL : "+link+"/QuestionnaireResponse");
-                                TeksArea.append("Request JSON : "+json+"\n");
+                                log("URL : "+link+"/QuestionnaireResponse");
+                                log("Request JSON : "+json+"\n");
                                 requestEntity = new HttpEntity(json,headers);
                                 json=api.getRest().exchange(link+"/QuestionnaireResponse", HttpMethod.POST, requestEntity, String.class).getBody();
-                                TeksArea.append("Result JSON : "+json+"\n");
+                                log("Result JSON : "+json+"\n");
                                 root = mapper.readTree(json);
                                 response = root.path("id");
                                 if(!response.asText().equals("")){
@@ -8739,7 +8813,7 @@ public class frmUtama extends javax.swing.JFrame {
                                     });
                                 }
                             }catch(Exception ea){
-                                TeksArea.append("Notifikasi Bridging : "+ea);
+                                log("Notifikasi Bridging : "+ea);
                             }
                         } catch (Exception ef) {
                             System.out.println("Notifikasi : "+ef);
@@ -8765,7 +8839,7 @@ public class frmUtama extends javax.swing.JFrame {
         try{
             ps=koneksi.prepareStatement(
                    "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
-                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ralan.alergi,"+
+                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ralan.alergi,'Ralan' as status_rawat,"+
                    "pegawai.nama,pegawai.no_ktp as ktppraktisi,pemeriksaan_ralan.tgl_perawatan,pemeriksaan_ralan.jam_rawat,"+
                    "ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'') as satu_sehat_allergy_intolerance "+
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
@@ -8782,25 +8856,21 @@ public class frmUtama extends javax.swing.JFrame {
                 rs=ps.executeQuery();
                 while(rs.next()){
                     if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_allergy_intolerance").equals("")){
-                        FileReader myObj=null;
                         try {
-                            String dicari=rs.getString("alergi"),category="",coding_system="",coding_code="",coding_display="",text="";
-                            myObj = new FileReader("./cache/alergisatusehat.iyem");
-                            root = mapper.readTree(myObj);
-                            response = root.path("alergi");
-                            if(response.isArray()){
-                                for(JsonNode list:response){
-                                    if(dicari.contains(list.path("keyword").asText())){
-                                        category=list.path("category").asText();
-                                        coding_system=list.path("coding_system").asText();
-                                        coding_code=list.path("coding_code").asText();
-                                        coding_display=list.path("coding_display").asText();
-                                        text=list.path("text").asText();
-                                        break;
-                                    }
-                                }
+                            String dicari=rs.getString("alergi").replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
+                                   category="",coding_system="",coding_code="",coding_display="",text="";
+                            // RSPK: kamus alergi bersama (tabel satu_sehat_kamus_alergi), sama dengan kirim manual.
+                            SatuSehatKamusAlergi.Entri kamus=SatuSehatKamusAlergi.cocok(dicari);
+                            if(kamus!=null){
+                                category=kamus.category;
+                                coding_system=SatuSehatKamusAlergi.json(kamus.codingSystem);
+                                coding_code=SatuSehatKamusAlergi.json(kamus.codingCode);
+                                coding_display=SatuSehatKamusAlergi.json(kamus.codingDisplay);
+                                text=SatuSehatKamusAlergi.json(kamus.text);
                             }
-                            if(!category.equals("")){
+                            if(category.equals("")){
+                                log("Alergi tidak ada di kamus, tidak dikirim : "+rs.getString("no_rawat")+" : "+dicari+"\n");
+                            }else{
                                 idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                                 idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                                 try{
@@ -8860,27 +8930,36 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"display\" : \""+rs.getString("nama")+"\"" +
                                                 "}" +
                                             "}";
-                                    TeksArea.append("URL : "+link+"/AllergyIntolerance");
-                                    TeksArea.append("Request JSON : "+json);
+                                    log("URL : "+link+"/AllergyIntolerance");
+                                    log("Request JSON : "+json);
                                     requestEntity = new HttpEntity(json,headers);
                                     json=api.getRest().exchange(link+"/AllergyIntolerance", HttpMethod.POST, requestEntity, String.class).getBody();
-                                    TeksArea.append("Result JSON : "+json);
+                                    log("Result JSON : "+json);
                                     root = mapper.readTree(json);
                                     response = root.path("id");
                                     if(!response.asText().equals("")){
-                                        Sequel.menyimpan2("satu_sehat_allergy_intolerance","?,?,?,?,?","Rencana Perawatan",5,new String[]{
-                                            rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam_rawat"),"Ralan",response.asText()
-                                        });
+                                        if(Sequel.menyimpantf2("satu_sehat_allergy_intolerance","?,?,?,?,?","Rencana Perawatan",5,new String[]{
+                                            rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam_rawat"),rs.getString("status_rawat"),response.asText()
+                                        })){
+                                            // RSPK: alergi ke-2 dst. (mis. "udang, amoxicillin") dikirim sebagai resource tersendiri.
+                                            String gagal=SatuSehatKamusAlergi.kirimTambahan(api,link,dicari,rs.getString("no_rawat"),
+                                                    rs.getString("tgl_perawatan")+" "+rs.getString("jam_rawat"),rs.getString("status_rawat"),
+                                                    idpasien,rs.getString("nm_pasien"),rs.getString("id_encounter"),idpraktisi,rs.getString("nama"));
+                                            if(!gagal.equals("")){
+                                                log("Alergi tambahan gagal :\n"+gagal);
+                                            }
+                                        }
                                     }
                                 }catch(Exception e){
-                                    System.out.println("Notifikasi Bridging : "+e);
+                                    log("Notifikasi Bridging : "+ApiSatuSehat.pesanError(e)+"\n");
+                                }
+                                for(String bagian:SatuSehatKamusAlergi.bagianTidakCocok(dicari)){
+                                    log("Alergi tidak ada di kamus, tidak dikirim : "+rs.getString("no_rawat")+" : "+bagian+"\n");
                                 }
                             }
-                            myObj.close();
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
                         }finally {
-                            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
                             response = null;
                             root = null;
                         }
@@ -8899,7 +8978,7 @@ public class frmUtama extends javax.swing.JFrame {
             
             ps=koneksi.prepareStatement(
                    "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
-                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ranap.alergi,"+
+                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ranap.alergi,'Ranap' as status_rawat,"+
                    "pegawai.nama,pegawai.no_ktp as ktppraktisi,pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat,"+
                    "ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'') as satu_sehat_allergy_intolerance "+
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
@@ -8916,25 +8995,21 @@ public class frmUtama extends javax.swing.JFrame {
                 rs=ps.executeQuery();
                 while(rs.next()){
                     if((!rs.getString("no_ktp").equals(""))&&(!rs.getString("ktppraktisi").equals(""))&&rs.getString("satu_sehat_allergy_intolerance").equals("")){
-                        FileReader myObj=null;
                         try {
-                            String dicari=rs.getString("alergi"),category="",coding_system="",coding_code="",coding_display="",text="";
-                            myObj = new FileReader("./cache/alergisatusehat.iyem");
-                            root = mapper.readTree(myObj);
-                            response = root.path("alergi");
-                            if(response.isArray()){
-                                for(JsonNode list:response){
-                                    if(dicari.contains(list.path("keyword").asText())){
-                                        category=list.path("category").asText();
-                                        coding_system=list.path("coding_system").asText();
-                                        coding_code=list.path("coding_code").asText();
-                                        coding_display=list.path("coding_display").asText();
-                                        text=list.path("text").asText();
-                                        break;
-                                    }
-                                }
+                            String dicari=rs.getString("alergi").replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
+                                   category="",coding_system="",coding_code="",coding_display="",text="";
+                            // RSPK: kamus alergi bersama (tabel satu_sehat_kamus_alergi), sama dengan kirim manual.
+                            SatuSehatKamusAlergi.Entri kamus=SatuSehatKamusAlergi.cocok(dicari);
+                            if(kamus!=null){
+                                category=kamus.category;
+                                coding_system=SatuSehatKamusAlergi.json(kamus.codingSystem);
+                                coding_code=SatuSehatKamusAlergi.json(kamus.codingCode);
+                                coding_display=SatuSehatKamusAlergi.json(kamus.codingDisplay);
+                                text=SatuSehatKamusAlergi.json(kamus.text);
                             }
-                            if(!category.equals("")){
+                            if(category.equals("")){
+                                log("Alergi tidak ada di kamus, tidak dikirim : "+rs.getString("no_rawat")+" : "+dicari+"\n");
+                            }else{
                                 idpraktisi=cekViaSatuSehat.tampilIDParktisi(rs.getString("ktppraktisi"));
                                 idpasien=cekViaSatuSehat.tampilIDPasien(rs.getString("no_ktp"));
                                 try{
@@ -8994,27 +9069,36 @@ public class frmUtama extends javax.swing.JFrame {
                                                     "\"display\" : \""+rs.getString("nama")+"\"" +
                                                 "}" +
                                             "}";
-                                    TeksArea.append("URL : "+link+"/AllergyIntolerance");
-                                    TeksArea.append("Request JSON : "+json);
+                                    log("URL : "+link+"/AllergyIntolerance");
+                                    log("Request JSON : "+json);
                                     requestEntity = new HttpEntity(json,headers);
                                     json=api.getRest().exchange(link+"/AllergyIntolerance", HttpMethod.POST, requestEntity, String.class).getBody();
-                                    TeksArea.append("Result JSON : "+json);
+                                    log("Result JSON : "+json);
                                     root = mapper.readTree(json);
                                     response = root.path("id");
                                     if(!response.asText().equals("")){
-                                        Sequel.menyimpan2("satu_sehat_allergy_intolerance","?,?,?,?,?","Rencana Perawatan",5,new String[]{
-                                            rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam_rawat"),"Ralan",response.asText()
-                                        });
+                                        if(Sequel.menyimpantf2("satu_sehat_allergy_intolerance","?,?,?,?,?","Rencana Perawatan",5,new String[]{
+                                            rs.getString("no_rawat"),rs.getString("tgl_perawatan"),rs.getString("jam_rawat"),rs.getString("status_rawat"),response.asText()
+                                        })){
+                                            // RSPK: alergi ke-2 dst. (mis. "udang, amoxicillin") dikirim sebagai resource tersendiri.
+                                            String gagal=SatuSehatKamusAlergi.kirimTambahan(api,link,dicari,rs.getString("no_rawat"),
+                                                    rs.getString("tgl_perawatan")+" "+rs.getString("jam_rawat"),rs.getString("status_rawat"),
+                                                    idpasien,rs.getString("nm_pasien"),rs.getString("id_encounter"),idpraktisi,rs.getString("nama"));
+                                            if(!gagal.equals("")){
+                                                log("Alergi tambahan gagal :\n"+gagal);
+                                            }
+                                        }
                                     }
                                 }catch(Exception e){
-                                    System.out.println("Notifikasi Bridging : "+e);
+                                    log("Notifikasi Bridging : "+ApiSatuSehat.pesanError(e)+"\n");
+                                }
+                                for(String bagian:SatuSehatKamusAlergi.bagianTidakCocok(dicari)){
+                                    log("Alergi tidak ada di kamus, tidak dikirim : "+rs.getString("no_rawat")+" : "+bagian+"\n");
                                 }
                             }
-                            myObj.close();
                         } catch (Exception e) {
                             System.out.println("Notifikasi : "+e);
                         }finally {
-                            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
                             response = null;
                             root = null;
                         }
@@ -9035,35 +9119,92 @@ public class frmUtama extends javax.swing.JFrame {
         }
     }
     
+    /**
+     * RSPK: kirim study Orthanc ke DICOM Router SatuSehat (modality DCMROUTER), sama dengan tombol
+     * "Kirim DICOMROUTER" di Pemeriksaan Radiologi. AccessionNumber study = ACSN ServiceRequest Khanza
+     * (noorder tanpa "PR" + kd_jenis_prw); study lama ber-ACSN noorder penuh diganti dulu.
+     * Hanya pemeriksaan yang ServiceRequest radiologinya sudah terkirim, agar router bisa menautkan ImagingStudy.
+     * Study yang sudah dikirim hari ini tidak dikirim ulang (diingat di memori, dikosongkan saat ganti hari).
+     */
     private void kirimdicomrouter() {
         ApiOrthanc orthanc=new ApiOrthanc();
-        try{
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.no_rkm_medis from periksa_radiologi inner join reg_periksa on reg_periksa.no_rawat=periksa_radiologi.no_rawat where periksa_radiologi.tgl_periksa between ? and ? "
-            );
-            try {
-                ps.setString(1,Tanggal1.getText());
-                ps.setString(2,Tanggal2.getText());
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    root=orthanc.AmbilSeries(rs.getString(1),Tanggal1.getText().replaceAll("-",""),Tanggal2.getText().replaceAll("-",""));
-                    for(JsonNode list:root){
-                         orthanc.kirimKeModality(list.path("ID").asText());       
+        java.util.List<String[]> daftar=new java.util.ArrayList<>();
+        try(PreparedStatement psRad=koneksi.prepareStatement(
+                "select periksa_radiologi.no_rawat,periksa_radiologi.tgl_periksa,periksa_radiologi.jam,reg_periksa.no_rkm_medis "+
+                "from periksa_radiologi inner join reg_periksa on reg_periksa.no_rawat=periksa_radiologi.no_rawat "+
+                "where periksa_radiologi.tgl_periksa between ? and ? "+
+                "group by periksa_radiologi.no_rawat,periksa_radiologi.tgl_periksa,periksa_radiologi.jam,reg_periksa.no_rkm_medis")){
+            psRad.setString(1,Tanggal1.getText());
+            psRad.setString(2,Tanggal2.getText());
+            try(ResultSet rsRad=psRad.executeQuery()){
+                while(rsRad.next()){
+                    daftar.add(new String[]{rsRad.getString(1),rsRad.getString(2),rsRad.getString(3),rsRad.getString(4)});
+                }
+            }
+        }catch(Exception e){
+            log("Notifikasi DICOMROUTER : "+e+"\n");
+            return;
+        }
+        int berhasil=0,gagal=0,belumSR=0,belumOrthanc=0;
+        for(String[] periksa:daftar){
+            try{
+                String noorder="",accession="";
+                try(PreparedStatement psAcsn=koneksi.prepareStatement(
+                        "select pr.noorder,ppr.kd_jenis_prw from permintaan_radiologi pr "+
+                        "inner join permintaan_pemeriksaan_radiologi ppr on ppr.noorder=pr.noorder "+
+                        "inner join satu_sehat_servicerequest_radiologi ss on ss.noorder=ppr.noorder and ss.kd_jenis_prw=ppr.kd_jenis_prw "+
+                        "left join periksa_radiologi p on p.no_rawat=pr.no_rawat and p.tgl_periksa=pr.tgl_hasil and p.jam=pr.jam_hasil and p.kd_jenis_prw=ppr.kd_jenis_prw "+
+                        "where pr.no_rawat=? and pr.tgl_hasil=? and pr.jam_hasil=? and ifnull(ss.id_servicerequest,'')<>'' "+
+                        "order by (p.kd_jenis_prw is null),pr.noorder,ppr.kd_jenis_prw limit 1")){
+                    psAcsn.setString(1,periksa[0]);
+                    psAcsn.setString(2,periksa[1]);
+                    psAcsn.setString(3,periksa[2]);
+                    try(ResultSet rsAcsn=psAcsn.executeQuery()){
+                        if(rsAcsn.next()){
+                            noorder=rsAcsn.getString("noorder");
+                            accession=noorder.replaceAll("PR","")+rsAcsn.getString("kd_jenis_prw");
+                        }
                     }
                 }
-            } catch (Exception ex) {
-                System.out.println("Notif : "+ex);
-            } finally{
-                if(rs!=null){
-                    rs.close();
+                if(accession.equals("")){
+                    belumSR++;
+                    continue;
                 }
-                if(ps!=null){
-                    ps.close();
+                String tglStudy=periksa[1].replaceAll("-","");
+                java.util.List<String> daftarStudy=orthanc.cariStudyId(periksa[3],tglStudy,accession);
+                if(daftarStudy.isEmpty()){
+                    // Study lama masih ber-ACSN noorder penuh: ganti dulu ke format SatuSehat
+                    for(String lama:orthanc.cariStudyId(periksa[3],tglStudy,noorder)){
+                        String baru=orthanc.ubahAccessionId(lama,accession);
+                        if(!baru.equals("")){
+                            daftarStudy.add(baru);
+                        }
+                    }
                 }
-                root = null;
+                if(daftarStudy.isEmpty()){
+                    belumOrthanc++;
+                    continue;
+                }
+                for(String studyId:daftarStudy){
+                    if(studyTerkirim.contains(studyId)){
+                        continue;
+                    }
+                    try{
+                        orthanc.kirimKeDicomRouter(studyId);
+                        studyTerkirim.add(studyId);
+                        berhasil++;
+                        log("DICOMROUTER : "+periksa[0]+" ACSN "+accession+" study "+studyId+" terkirim\n");
+                    }catch(Exception e){
+                        gagal++;
+                        log("Notifikasi DICOMROUTER ["+periksa[0]+"] : "+e.getMessage()+"\n");
+                    }
+                }
+            }catch(Exception e){
+                gagal++;
+                log("Notifikasi DICOMROUTER ["+periksa[0]+"] : "+e+"\n");
             }
-        }catch(Exception ez){
-            System.out.println("Notifikasi : "+ez);
         }
+        log("DICOMROUTER selesai : "+daftar.size()+" pemeriksaan, terkirim "+berhasil+", gagal "+gagal+
+            ", menunggu ServiceRequest "+belumSR+", belum ada di Orthanc "+belumOrthanc+"\n");
     }
 }
