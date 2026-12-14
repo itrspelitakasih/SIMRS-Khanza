@@ -34,6 +34,8 @@ Perbaikan:
 - Billing Rawat Inap: tombol Deposit (klip) tidak lagi error saat
   dibuka, tanggal registrasi pasien diambil langsung dari data
   registrasi bila belum termuat.
+- Billing Rawat Jalan & Rawat Inap: panel informasi pasien di sisi
+  kanan tab Data Tagihan dihapus agar tabel tagihan lebih lebar.
 - Master perusahaan pasien: 39 perusahaan baru dari jenis bayar,
   perusahaan dobel disatukan (PT KBE, POLRI, RS Pelita Kasih), dan
   Instansi Pasien lama dibetulkan sesuai jenis bayar perusahaan pada

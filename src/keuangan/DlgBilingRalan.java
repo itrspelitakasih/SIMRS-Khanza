@@ -195,13 +195,10 @@ public class DlgBilingRalan extends javax.swing.JDialog {
     /** Creates new form DlgBiling
      * @param parent
      * @param modal */
-    private javax.swing.JLabel LblKontakKeluarga; // RSPK
 
     public DlgBilingRalan(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        // RSPK: panel informasi pasien di sisi kanan tab Data Tagihan
-        LblKontakKeluarga=fungsi.KontakKeluarga.pasangInfo(TabRawat,Scroll);
         
         tabModeRwJlDr=new DefaultTableModel(null,new Object[]{
             "Pilih","Keterangan","Tagihan/Tindakan/Terapi","","Biaya","Jml","Tambahan","Total Biaya",""}){
@@ -4175,7 +4172,6 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
             // RSPK: diskon jenis bayar otomatis (Obat/Alkes/Tindakan/Operasi/Lab/Radiologi/Kamar) sebagai Potongan, hanya bila billing belum disimpan
                             
             if(i==0){ fungsi.DiskonPenjamin.terapkan(TNoRw.getText(),"Ralan"); }
-            fungsi.KontakKeluarga.tampil(LblKontakKeluarga,TNoRw.getText());
                             
             pscarirm=koneksi.prepareStatement("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?");
             try{
@@ -4357,7 +4353,6 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
     }
     
     public void isRawat2() {
-        fungsi.KontakKeluarga.tampil(LblKontakKeluarga,TNoRw.getText());
         prosesCariReg();
         if((chkLaborat.isSelected()==true)||(chkTarifDokter.isSelected()==true)||(chkTarifPrm.isSelected()==true)||(chkRadiologi.isSelected()==true)){
             tabModeRwJlDr.addRow(new Object[]{true,"Tindakan",":","",null,null,null,null,"Ralan Dokter"});
