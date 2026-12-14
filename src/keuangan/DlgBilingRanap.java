@@ -240,7 +240,6 @@ public class DlgBilingRanap extends javax.swing.JDialog {
      * @param parent
      * @param modal */
     private final widget.Label LblDiskonJenisBayar=new widget.Label(); // RSPK
-    private javax.swing.JLabel LblKontakKeluarga; // RSPK
 
     public DlgBilingRanap(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
@@ -252,8 +251,6 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         LblDiskonJenisBayar.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         LblDiskonJenisBayar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0,4,0,16));
         panelGlass1.add(LblDiskonJenisBayar);
-        // RSPK: panel informasi pasien di sisi kanan tab Data Tagihan
-        LblKontakKeluarga=fungsi.KontakKeluarga.pasangInfo(TabRawat,Scroll);
         //this.setLocation(8,1);
         //setSize(891,640);
 
@@ -5047,7 +5044,6 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             String infoDiskon=fungsi.DiskonPenjamin.ringkasan(TNoRw.getText(),"Ranap");
             LblDiskonJenisBayar.setText(infoDiskon.equals("")?"Diskon Jenis Bayar : tidak ada":"Diskon Jenis Bayar : "+infoDiskon);
             LblDiskonJenisBayar.setPreferredSize(null); panelGlass1.revalidate(); panelGlass1.repaint();
-            fungsi.KontakKeluarga.tampil(LblKontakKeluarga,TNoRw.getText());
             
             pscarirm=koneksi.prepareStatement("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?");
             try {
