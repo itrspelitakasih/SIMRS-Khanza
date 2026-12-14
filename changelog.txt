@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.20 (13-12-2026)
+Versi 202612.20 (14-12-2026)
 ----------------------------------------
 Fitur Baru:
 - Menu Program > Pengaturan WA & Telegram (khusus Admin Utama):
@@ -31,6 +31,9 @@ Perbaikan:
   nomor WA dari setting komputernya (OK/Ranap dan Poli/UGD), nomor
   bawaan menu hanya untuk komputer tanpa setting; tombol tab
   WA Komputer Ini dirapikan.
+- Billing Rawat Inap: tombol Deposit (klip) tidak lagi error saat
+  dibuka, tanggal registrasi pasien diambil langsung dari data
+  registrasi bila belum termuat.
 - Master perusahaan pasien: 39 perusahaan baru dari jenis bayar,
   perusahaan dobel disatukan (PT KBE, POLRI, RS Pelita Kasih), dan
   Instansi Pasien lama dibetulkan sesuai jenis bayar perusahaan pada
