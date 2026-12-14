@@ -1044,6 +1044,7 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
         TPenilaian.setDocument(new batasInput((int)2000).getKata(TPenilaian));    
         TInstruksi.setDocument(new batasInput((int)2000).getKata(TInstruksi));     
         TAlergi.setDocument(new batasInput((int)80).getKata(TAlergi));
+        bridging.SatuSehatSaranAlergi.pasang(TAlergi);
         TAlergi.setText("Tidak ada");
         TCari.setDocument(new batasInput((int)100).getKata(TCari));       
         TGCS.setDocument(new batasInput((byte)10).getKata(TGCS));
