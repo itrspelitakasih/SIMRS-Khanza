@@ -76,6 +76,35 @@ public class UpdateTarifKelasLabRad {
             "order by STR_TO_DATE(concat(kamar_inap.tgl_masuk,' ',kamar_inap.jam_masuk),'%Y-%m-%d %H:%i:%s') desc limit 1",norawat);
     }
 
+    /**
+     * Kelas tujuan pilihan petugas (mis. kelas jatah pasien yang ditempatkan di kamar kelas lain).
+     * null / kosong = kelas kamar inap terakhir.
+     */
+    private String kelasTujuan=null;
+
+    public void setKelasTujuan(String kelasTujuan){
+        this.kelasTujuan=kelasTujuan;
+    }
+
+    /** Kelas yang dipakai sebagai tujuan: pilihan petugas, atau kelas kamar terakhir. */
+    public String kelasTujuan(String norawat){
+        return kelasTujuan==null||kelasTujuan.equals("")?cariKelas(norawat):kelasTujuan;
+    }
+
+    /** Daftar kelas kamar yang ada (untuk pilihan kelas tujuan). */
+    public List<String> daftarKelas(){
+        List<String> hasil=new ArrayList<>();
+        try (PreparedStatement ps=koneksi.prepareStatement("select distinct kelas from kamar where kelas<>'' order by kelas");
+             ResultSet rs=ps.executeQuery()){
+            while(rs.next()){
+                hasil.add(rs.getString(1));
+            }
+        } catch (Exception e) {
+            System.out.println("Notifikasi Daftar Kelas : "+e);
+        }
+        return hasil;
+    }
+
     /** Jumlah pemeriksaan yang akan diproses ke kelas kamar. */
     public int jumlahProses(String norawat){
         String kelaskamar=cariKelas(norawat);
@@ -162,7 +191,7 @@ public class UpdateTarifKelasLabRad {
 
     /** Sama seperti proses(norawat), hanya baris yang kuncinya ada di dipilih (Banding.kunci); null = semua. */
     public boolean proses(String norawat,Set<String> dipilih){
-        kelas=cariKelas(norawat);
+        kelas=kelasTujuan(norawat);
         if(kelas.equals("")){
             return false;
         }
@@ -200,7 +229,7 @@ public class UpdateTarifKelasLabRad {
     public List<Banding> bandingkan(String norawat,boolean keRalan){
         List<Banding> hasil=new ArrayList<>();
         this.keRalan=keRalan;
-        kelas=keRalan?KELAS_TANPA_KELAS:cariKelas(norawat);
+        kelas=keRalan?KELAS_TANPA_KELAS:kelasTujuan(norawat);
         if(kelas.equals("")){
             return hasil;
         }

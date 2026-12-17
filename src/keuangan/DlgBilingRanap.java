@@ -1968,7 +1968,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         BtnUpdateTarifKelas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/add-file-16x16.png"))); // NOI18N
         BtnUpdateTarifKelas.setMnemonic('U');
         BtnUpdateTarifKelas.setText("Update");
-        BtnUpdateTarifKelas.setToolTipText("Alt+U, pilih & update tarif Lab, Radiologi & Tindakan sesuai kelas kamar inap");
+        BtnUpdateTarifKelas.setToolTipText("Alt+U, pilih & update tarif Lab, Radiologi & Tindakan sesuai kelas kamar inap / kelas jatah");
         BtnUpdateTarifKelas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         BtnUpdateTarifKelas.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         BtnUpdateTarifKelas.setName("BtnUpdateTarifKelas"); // NOI18N
@@ -4965,10 +4965,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             JOptionPane.showMessageDialog(null,"Pasien belum memiliki data kamar inap, kelas tidak diketahui..!!");
             return;
         }
-        if(update.jumlahProses(TNoRw.getText())==0){
-            JOptionPane.showMessageDialog(null,"Semua pemeriksaan Lab/Radiologi & tindakan pasien ini sudah memakai tarif kelas kamar terakhir..!!");
-            return;
-        }
+        // popup tetap dibuka walau semua sudah sesuai kelas kamar: kelas tujuan bisa diganti ke kelas jatah pasien
         DlgUpdateTarifKelas dlgupdate=new DlgUpdateTarifKelas(null,true);
         dlgupdate.setData(TNoRw.getText(),TNoRM.getText()+" "+TPasien.getText(),false);
         dlgupdate.setSetelahSelesai(() -> isRawat());
