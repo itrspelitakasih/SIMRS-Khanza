@@ -1968,7 +1968,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         BtnUpdateTarifKelas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/add-file-16x16.png"))); // NOI18N
         BtnUpdateTarifKelas.setMnemonic('U');
         BtnUpdateTarifKelas.setText("Update");
-        BtnUpdateTarifKelas.setToolTipText("Alt+U, update tarif Lab & Radiologi yang diinput saat Ralan/IGD sesuai kelas kamar inap");
+        BtnUpdateTarifKelas.setToolTipText("Alt+U, pilih & update tarif Lab, Radiologi & Tindakan sesuai kelas kamar inap");
         BtnUpdateTarifKelas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         BtnUpdateTarifKelas.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         BtnUpdateTarifKelas.setName("BtnUpdateTarifKelas"); // NOI18N
@@ -4966,7 +4966,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             return;
         }
         if(update.jumlahProses(TNoRw.getText())==0){
-            JOptionPane.showMessageDialog(null,"Semua pemeriksaan Lab/Radiologi pasien ini sudah memakai tarif kelas kamar terakhir..!!");
+            JOptionPane.showMessageDialog(null,"Semua pemeriksaan Lab/Radiologi & tindakan pasien ini sudah memakai tarif kelas kamar terakhir..!!");
             return;
         }
         DlgUpdateTarifKelas dlgupdate=new DlgUpdateTarifKelas(null,true);

@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.21 (15-12-2026)
+Versi 202612.21 (17-12-2026)
 ----------------------------------------
 Fitur Baru:
 - SatuSehat Kirim Composition RME diperluas: hasil asesmen dan
@@ -17,6 +17,20 @@ Fitur Baru:
 - Service SatuSehat mengikuti aturan kirim manual RS: kamus
   alergi bersama, gambar radiologi ke DICOM Router dengan nomor
   ACSN yang sama dengan permintaan radiologi.
+- Billing Rawat Inap tombol Update: item yang mau disesuaikan
+  ke tarif kelas kamar kini bisa dipilih satu per satu (centang
+  kolom P), atau sekaligus lewat centang Lab, Radiologi dan
+  Tindakan di bawah tabel.
+- Tombol Update yang sama kini juga menyesuaikan tindakan dokter/
+  perawat: tindakan IGD/Rawat Jalan dipindah menjadi tindakan
+  Rawat Inap bertarif kelas kamar, dan tindakan Rawat Inap kelas
+  lama (pasien pindah kelas) diganti ke tarif kelas sekarang.
+  Jurnal koreksi dibuat otomatis.
+
+Perbaikan:
+- Proses simpan/hapus yang terdiri dari beberapa langkah tidak
+  lagi tersimpan sebagian bila gagal di tengah jalan pada
+  penghapusan data pertama sejak aplikasi dibuka.
 
 Versi 202612.20 (15-12-2026)
 ----------------------------------------

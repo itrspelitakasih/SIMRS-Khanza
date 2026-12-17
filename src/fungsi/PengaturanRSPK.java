@@ -67,7 +67,10 @@ public final class PengaturanRSPK {
                     boolean ok = false;
                     try {
                         Connection c = koneksiDB.condb();
-                        try (Statement st = c.createStatement()) {
+                        // DDL lewat koneksi terpisah: CREATE TABLE memicu commit implisit, sedangkan siap() bisa
+                        // dipanggil di tengah transaksi koneksi bersama (DELETE pertama -> TelegramHapus.catat).
+                        try (Connection ddl = koneksiDB.newTransactionalConnection();
+                             Statement st = ddl.createStatement()) {
                             st.execute(DDL_PENGATURAN);
                             st.execute(DDL_KOMPUTER);
                             ok = true;
