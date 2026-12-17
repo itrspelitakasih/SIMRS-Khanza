@@ -22,10 +22,9 @@ Fitur Baru:
   kolom P), atau sekaligus lewat centang Lab, Radiologi dan
   Tindakan di bawah tabel.
 - Tombol Update yang sama kini juga menyesuaikan tindakan dokter/
-  perawat: tindakan IGD/Rawat Jalan dipindah menjadi tindakan
-  Rawat Inap bertarif kelas kamar, dan tindakan Rawat Inap kelas
-  lama (pasien pindah kelas) diganti ke tarif kelas sekarang.
-  Jurnal koreksi dibuat otomatis.
+  perawat Rawat Inap kelas lama ke tarif kelas kamar sekarang
+  (misal pasien pindah dari Kelas 2 ke Kelas 1). Tindakan IGD/
+  Rawat Jalan tidak diubah. Jurnal koreksi dibuat otomatis.
 
 Perbaikan:
 - Proses simpan/hapus yang terdiri dari beberapa langkah tidak

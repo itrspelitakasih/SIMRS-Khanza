@@ -106,7 +106,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         TLog.append((keRalan?
                 "Pemeriksaan Ranap akan dikembalikan ke tarif & kode tanpa kelas, status diubah menjadi Ralan.\n":
                 "Pemeriksaan Lab/Radiologi akan disesuaikan ke tarif & kode "+LblTujuan.getText()+" berdasarkan nama perawatan, status diubah menjadi Ranap.\n"+
-                "Tindakan Ralan dipindah menjadi tindakan Ranap "+LblTujuan.getText()+", tindakan Ranap kelas lain diganti ke kode "+LblTujuan.getText()+".\n")+
+                "Tindakan Ranap kelas lain (mis. pasien pindah kelas) diganti ke kode & tarif "+LblTujuan.getText()+". Tindakan Ralan tidak diubah.\n")+
                 "Hanya baris yang dicentang (kolom P) yang diproses. Jurnal koreksi dibuat otomatis, master tarif tidak diubah.\n"+
                 "Item yang jasa medisnya sudah dibayar akan dilewati.\n\n"+
                 (jumlah>0?"Centang item yang mau diupdate di tab Perbandingan Tarif, lalu klik Proses.\n":"Tidak ada item yang perlu diproses.\n"));
@@ -439,7 +439,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
 
         ChkTindakan.setSelected(true);
         ChkTindakan.setText("Tindakan");
-        ChkTindakan.setToolTipText("Centang / hapus centang semua tindakan dokter/perawat Ralan & Ranap");
+        ChkTindakan.setToolTipText("Centang / hapus centang semua tindakan dokter/perawat Ranap kelas lain");
         ChkTindakan.setName("ChkTindakan"); // NOI18N
         ChkTindakan.setOpaque(false);
         ChkTindakan.setPreferredSize(new java.awt.Dimension(90, 23));

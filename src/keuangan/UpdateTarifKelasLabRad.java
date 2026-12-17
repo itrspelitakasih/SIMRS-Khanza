@@ -3,7 +3,6 @@ package keuangan;
 import fungsi.akses;
 import fungsi.akuntindakanlaborat;
 import fungsi.akuntindakanradiologi;
-import fungsi.akuntindakanralan;
 import fungsi.akuntindakanranap;
 import fungsi.koneksiDB;
 import fungsi.sekuel;
@@ -29,11 +28,10 @@ import java.util.Set;
  * - dibuat jurnal pembalik sesuai status asal (nilai lama) dan jurnal status tujuan (nilai baru).
  * Pemeriksaan yang jasa medisnya sudah dibayar dilewati seluruhnya.
  *
- * Ke kelas kamar, tindakan dokter/perawat ikut diproses:
- * - tindakan Ralan (rawat_jl_*) dipindah ke tindakan Ranap (rawat_inap_*) dengan kode jns_perawatan_inap
- *   bernama sama untuk kelas kamar (mengikuti set_tarif cara bayar/ruang/kelas ranap),
- * - tindakan Ranap yang kodenya milik kelas lain diganti ke kode kelas kamar terakhir,
- * - jurnal pembalik Tindakan Ralan/Ranap (nilai lama) dan jurnal Tindakan Ranap (nilai baru).
+ * Ke kelas kamar, tindakan dokter/perawat Ranap (rawat_inap_*) yang kodenya milik kelas lain (mis. pasien
+ * pindah Kelas 2 -> Kelas 1) diganti ke kode jns_perawatan_inap bernama sama untuk kelas kamar terakhir
+ * (mengikuti set_tarif cara bayar/ruang/kelas ranap), dengan jurnal pembalik & jurnal baru Tindakan Ranap.
+ * Tindakan Ralan (rawat_jl_*) tidak diubah.
  * Popup bisa memilih baris yang diproses lewat proses(norawat,dipilih).
  */
 public class UpdateTarifKelasLabRad {
@@ -45,7 +43,6 @@ public class UpdateTarifKelasLabRad {
     private final Map<String,Boolean> adaTabel=new HashMap<>();
     private String kelas="",kdpj="",caraBayarLab="Yes",caraBayarRad="Yes",caraBayarRanap="Yes",ruangRanap="No",kelasRanap="Yes",kdBangsal="";
     private int jmlLab=0,jmlRad=0,jmlKode=0,jmlTnd=0;
-    private boolean adaPcare=false;
     // nama|tabel tindakan -> {kd_jenis_prw, total} di jns_perawatan_inap untuk kelas tujuan
     private final Map<String,String[]> tarifTindakan=new HashMap<>();
     private static final String[] TABEL_TINDAKAN={"dr","pr","drpr"};
@@ -93,16 +90,12 @@ public class UpdateTarifKelasLabRad {
     }
 
     /**
-     * Tindakan yang akan diproses ke kelas kamar: tindakan Ralan yang belum dibayar (dipindah ke tindakan Ranap)
-     * dan tindakan Ranap yang kodenya milik kelas lain (bukan kelas kamar terakhir, bukan '-'). Satu query.
+     * Tindakan Ranap yang kodenya milik kelas lain (bukan kelas kamar terakhir, bukan '-'). Satu query.
+     * Tindakan Ralan tidak dihitung karena tidak diubah.
      */
     public int jumlahTindakan(String norawat,String kelaskamar){
         StringBuilder sql=new StringBuilder("select 0");
         List<String> param=new ArrayList<>();
-        for(String t:TABEL_TINDAKAN){
-            sql.append("+(select count(*) from rawat_jl_").append(t).append(" where no_rawat=? and stts_bayar<>'Sudah')");
-            param.add(norawat);
-        }
         if(!Sequel.cariIsi("select set_tarif.kelas_ranap from set_tarif").equals("No")){
             for(String t:TABEL_TINDAKAN){
                 sql.append("+(select count(*) from rawat_inap_").append(t).append(" r inner join jns_perawatan_inap j on j.kd_jenis_prw=r.kd_jenis_prw ")
@@ -269,7 +262,7 @@ public class UpdateTarifKelasLabRad {
                     b.kunci=p.kunci;
                     b.waktu=p.tgl+" "+p.jam;
                     b.nama=p.nama;
-                    b.status=p.isRalan()?"Ralan -> Ranap":"Ranap";
+                    b.status="Ranap";
                     b.kdSekarang=p.kd;
                     b.tarifSekarang=p.tarif[0];
                     b.kdTujuan=p.kd;
@@ -290,18 +283,8 @@ public class UpdateTarifKelasLabRad {
                         continue;
                     }
                     double tarifBaru=Double.parseDouble(tujuan[1]);
-                    String alasan=alasanTindakanTetap(norawat,p,tujuan[0]);
-                    if(p.isRalan()){
-                        if(!alasan.equals("")){
-                            b.status=p.status;
-                            b.keterangan="Tidak bisa dipindah ("+alasan+")";
-                            b.bisaDipilih=false;
-                        }else{
-                            b.kdTujuan=tujuan[0];
-                            b.tarifTujuan=tarifBaru;
-                            b.keterangan="Dipindah ke tindakan Ranap, kode & tarif "+kelas;
-                        }
-                    }else if(tujuan[0].equals(p.kd)){
+                    String alasan=tujuan[0].equals(p.kd)?"":alasanTindakanTetap(norawat,p,tujuan[0]);
+                    if(tujuan[0].equals(p.kd)){
                         b.tarifTujuan=tarifBaru;
                         b.keterangan="Kode sudah sesuai";
                     }else if(alasan.equals("")){
@@ -312,7 +295,7 @@ public class UpdateTarifKelasLabRad {
                         b.tarifTujuan=tarifBaru;
                         b.keterangan="Kode tetap ("+alasan+"), tarif disesuaikan ke "+tujuan[0];
                     }
-                    if(!p.isRalan()&&b.kdTujuan.equals(b.kdSekarang)&&b.tarifTujuan==b.tarifSekarang){
+                    if(b.kdTujuan.equals(b.kdSekarang)&&b.tarifTujuan==b.tarifSekarang){
                         continue; // tidak ada yang berubah
                     }
                     hasil.add(b);
@@ -375,20 +358,10 @@ public class UpdateTarifKelasLabRad {
             kdBangsal=Sequel.cariIsi(
                 "select kamar.kd_bangsal from kamar inner join kamar_inap on kamar.kd_kamar=kamar_inap.kd_kamar where kamar_inap.no_rawat=? "+
                 "order by STR_TO_DATE(concat(kamar_inap.tgl_masuk,' ',kamar_inap.jam_masuk),'%Y-%m-%d %H:%i:%s') desc limit 1",norawat);
-            try {
-                adaPcare=adaTabel("pcare_tindakan_ralan_diberikan")&&
-                        hitung("select count(*) from pcare_tindakan_ralan_diberikan where no_rawat=?",norawat)>0;
-            } catch (Exception e) {
-                adaPcare=false;
-            }
         }
     }
 
     // ===================== Tindakan dokter / perawat =====================
-
-    private String kolomPetugas(String tabel){
-        return tabel.equals("dr")?"kd_dokter":tabel.equals("pr")?"nip":"kd_dokter,nip";
-    }
 
     private String kolomTarif(String tabel){
         return tabel.equals("dr")?"tarif_tindakandr":tabel.equals("pr")?"tarif_tindakanpr":"tarif_tindakandr,tarif_tindakanpr";
@@ -399,7 +372,7 @@ public class UpdateTarifKelasLabRad {
     }
 
     private String tabelTindakan(Periksa p){
-        return (p.isRalan()?"rawat_jl_":"rawat_inap_")+p.tabel;
+        return "rawat_inap_"+p.tabel;
     }
 
     /** where satu baris tindakan, diikuti parameter kunciTindakan(). */
@@ -422,44 +395,40 @@ public class UpdateTarifKelasLabRad {
     }
 
     /**
-     * Tindakan Ralan (semua, ditandai dibayar bila stts_bayar Sudah / jasa medis sudah dibayar) dan tindakan Ranap
-     * yang kode tarifnya milik kelas lain. Tarif tersimpan ikut dibaca agar tidak perlu query per baris.
+     * Tindakan Ranap yang kode tarifnya milik kelas lain (ditandai dibayar bila jasa medis sudah dibayar).
+     * Tarif tersimpan ikut dibaca agar tidak perlu query per baris. Tindakan Ralan tidak dibaca.
      */
     private List<Periksa> bacaTindakan(String norawat) throws Exception{
         List<Periksa> daftar=new ArrayList<>();
-        for(String status:new String[]{"Ralan","Ranap"}){
-            if(status.equals("Ranap")&&kelasRanap.equals("No")){
-                continue; // tarif tindakan ranap tidak dibedakan per kelas
-            }
-            for(String t:TABEL_TINDAKAN){
-                boolean ralan=status.equals("Ralan");
-                String tabel=(ralan?"rawat_jl_":"rawat_inap_")+t;
-                String bayar=ralan?"bayar_rawat_jl_"+t:"bayar_rawat_inap_"+t;
-                String cekBayar=(ralan?"r.stts_bayar='Sudah'":"0")+
-                        (adaTabel(bayar)?" or exists(select 1 from "+bayar+" b where b.no_rawat=r.no_rawat and b.kd_jenis_prw=r.kd_jenis_prw "+
-                                         "and b.tgl_perawatan=r.tgl_perawatan and b.jam_rawat=r.jam_rawat)":"");
-                String sql="select r.kd_jenis_prw,"+(t.equals("pr")?"''":"r.kd_dokter")+","+(t.equals("dr")?"''":"r.nip")+
-                        ",r.tgl_perawatan,r.jam_rawat,j.nm_perawatan,("+cekBayar+"),r.biaya_rawat,"+
-                        (t.equals("pr")?"0":"r.tarif_tindakandr")+","+(t.equals("dr")?"0":"r.tarif_tindakanpr")+
-                        ",r.kso,r.material,r.bhp,r.menejemen from "+tabel+" r inner join "+(ralan?"jns_perawatan":"jns_perawatan_inap")+
-                        " j on j.kd_jenis_prw=r.kd_jenis_prw where r.no_rawat=?"+
-                        (ralan?"":" and j.kelas<>? and j.kelas<>'-'")+" order by r.tgl_perawatan,r.jam_rawat";
-                try (PreparedStatement ps=koneksi.prepareStatement(sql)){
-                    ps.setString(1,norawat);
-                    if(!ralan){
-                        ps.setString(2,kelas);
-                    }
-                    try (ResultSet rs=ps.executeQuery()){
-                        while(rs.next()){
-                            Periksa p=Periksa.tindakan(t,status,rs.getString(1),rs.getString(2),rs.getString(3),
-                                    rs.getString(4),rs.getString(5),rs.getString(6));
-                            p.dibayar=rs.getBoolean(7);
-                            p.tarif=new double[7];
-                            for(int i=0;i<7;i++){
-                                p.tarif[i]=rs.getDouble(8+i);
-                            }
-                            daftar.add(p);
+        if(kelasRanap.equals("No")){
+            return daftar; // tarif tindakan ranap tidak dibedakan per kelas
+        }
+        String status="Ranap";
+        for(String t:TABEL_TINDAKAN){
+            String tabel="rawat_inap_"+t;
+            String bayar="bayar_rawat_inap_"+t;
+            String cekBayar="0"+
+                    (adaTabel(bayar)?" or exists(select 1 from "+bayar+" b where b.no_rawat=r.no_rawat and b.kd_jenis_prw=r.kd_jenis_prw "+
+                                     "and b.tgl_perawatan=r.tgl_perawatan and b.jam_rawat=r.jam_rawat)":"");
+            String sql="select r.kd_jenis_prw,"+(t.equals("pr")?"''":"r.kd_dokter")+","+(t.equals("dr")?"''":"r.nip")+
+                    ",r.tgl_perawatan,r.jam_rawat,j.nm_perawatan,("+cekBayar+"),r.biaya_rawat,"+
+                    (t.equals("pr")?"0":"r.tarif_tindakandr")+","+(t.equals("dr")?"0":"r.tarif_tindakanpr")+
+                    ",r.kso,r.material,r.bhp,r.menejemen from "+tabel+" r inner join jns_perawatan_inap"+
+                    " j on j.kd_jenis_prw=r.kd_jenis_prw where r.no_rawat=? and j.kelas<>? and j.kelas<>'-'"+
+                    " order by r.tgl_perawatan,r.jam_rawat";
+            try (PreparedStatement ps=koneksi.prepareStatement(sql)){
+                ps.setString(1,norawat);
+                ps.setString(2,kelas);
+                try (ResultSet rs=ps.executeQuery()){
+                    while(rs.next()){
+                        Periksa p=Periksa.tindakan(t,status,rs.getString(1),rs.getString(2),rs.getString(3),
+                                rs.getString(4),rs.getString(5),rs.getString(6));
+                        p.dibayar=rs.getBoolean(7);
+                        p.tarif=new double[7];
+                        for(int i=0;i<7;i++){
+                            p.tarif[i]=rs.getDouble(8+i);
                         }
+                        daftar.add(p);
                     }
                 }
             }
@@ -511,16 +480,12 @@ public class UpdateTarifKelasLabRad {
         return hasil;
     }
 
-    /** Kosong jika kode tindakan aman diganti / dipindah ke tindakan Ranap, selain itu alasannya. */
+    /** Kosong jika kode tindakan Ranap aman diganti ke kdbaru, selain itu alasannya. */
     private String alasanTindakanTetap(String norawat,Periksa p,String kdbaru) throws Exception{
         List<String> k=kunciTindakan(norawat,p);
         k.set(1,kdbaru);
         if(hitung("select count(*) from rawat_inap_"+p.tabel+" where "+whereTindakan("",p.tabel),k.toArray(new String[0]))>0){
             return "tindakan "+kdbaru+" sudah ada di waktu yang sama";
-        }
-        if(p.isRalan()&&adaPcare&&hitung("select count(*) from pcare_tindakan_ralan_diberikan where no_rawat=? and kd_jenis_prw=? and tgl_perawatan=? and jam=?",
-                norawat,p.kd,p.tgl,p.jam)>0){
-            return "sudah dikirim ke PCare";
         }
         return "";
     }
@@ -544,27 +509,6 @@ public class UpdateTarifKelasLabRad {
             }
         }
         return hasil;
-    }
-
-    /** Pindahkan tindakan Ralan ke tabel tindakan Ranap dengan kode & tarif kdbaru, lalu hapus baris Ralan. */
-    private boolean pindahTindakanKeRanap(String norawat,Periksa p,String kdbaru) throws Exception{
-        String petugas=kolomPetugas(p.tabel),tarif=kolomTarif(p.tabel);
-        List<String> param=new ArrayList<>();
-        param.add(norawat);
-        if(!p.tabel.equals("pr")){
-            param.add(p.kdDokter);
-        }
-        if(!p.tabel.equals("dr")){
-            param.add(p.nip);
-        }
-        param.add(p.tgl);param.add(p.jam);param.add(kdbaru);
-        int masuk=ubah("insert into rawat_inap_"+p.tabel+" (no_rawat,kd_jenis_prw,"+petugas+",tgl_perawatan,jam_rawat,material,bhp,"+tarif+
-                ",kso,menejemen,biaya_rawat) select ?,j.kd_jenis_prw,"+petugas.replaceAll("[a-z_]+","?")+",?,?,j.material,j.bhp,"+
-                tarif.replace("tarif_","j.tarif_")+",j.kso,j.menejemen,j."+kolomTotal(p.tabel)+" from jns_perawatan_inap j where j.kd_jenis_prw=?",param);
-        if(masuk!=1){
-            return false;
-        }
-        return ubah("delete from rawat_jl_"+p.tabel+" where "+whereTindakan("",p.tabel),kunciTindakan(norawat,p))==1;
     }
 
     /** Sesuaikan tarif tindakan Ranap ke kdbaru; gantiKode=true sekaligus mengganti kodenya. */
@@ -642,10 +586,7 @@ public class UpdateTarifKelasLabRad {
         boolean sukses=true;
         double[] lamaLabRalan=new double[8],lamaLabRanap=new double[8],baruLab=new double[8],
                  lamaRadRalan=new double[8],lamaRadRanap=new double[8],baruRad=new double[8],
-                 lamaTndRalan=new double[7],lamaTndRanap=new double[7],baruTnd=new double[7];
-        if(!keRalan&&(akuntindakanralan.getSuspen_Piutang_Tindakan_Ralan().equals("")||akuntindakanralan.getTindakan_Ralan().equals(""))){
-            akuntindakanralan.SetAkunTindakanRalan();
-        }
+                 lamaTndRanap=new double[7],baruTnd=new double[7];
         if(!keRalan&&(akuntindakanranap.getSuspen_Piutang_Tindakan_Ranap().equals("")||akuntindakanranap.getTindakan_Ranap().equals(""))){
             akuntindakanranap.SetAkunTindakanRanap();
         }
@@ -672,7 +613,7 @@ public class UpdateTarifKelasLabRad {
                 log("");
                 log("["+ke+"/"+daftar.size()+"] "+p.label()+" - status "+p.status);
                 if(p.isTindakan()){
-                    sukses=prosesTindakan(norawat,p,lamaTndRalan,lamaTndRanap,baruTnd);
+                    sukses=prosesTindakan(norawat,p,lamaTndRanap,baruTnd);
                     progres(ke,daftar.size());
                     continue;
                 }
@@ -767,9 +708,6 @@ public class UpdateTarifKelasLabRad {
             if(sukses&&adaNilai(baruRad)){
                 sukses=posting(keRalan?akunRadRalan():akunRadRanap(),baruRad,false,norawat,"PEMERIKSAAN RADIOLOGI "+tujuan+" (PENYESUAIAN TARIF)"+oleh);
             }
-            if(sukses&&adaNilai(lamaTndRalan)){
-                sukses=posting(akunTndRalan(),lamaTndRalan,true,norawat,"KOREKSI TINDAKAN RAWAT JALAN KE "+tujuan+oleh);
-            }
             if(sukses&&adaNilai(lamaTndRanap)){
                 sukses=posting(akunTndRanap(),lamaTndRanap,true,norawat,"KOREKSI TINDAKAN RAWAT INAP KE "+tujuan+oleh);
             }
@@ -795,10 +733,10 @@ public class UpdateTarifKelasLabRad {
     }
 
     /**
-     * Satu tindakan: Ralan dipindah ke tindakan Ranap kode kelas kamar, Ranap kelas lain diganti kodenya.
+     * Satu tindakan Ranap kelas lain: kode & tarif diganti ke kelas kamar terakhir.
      * Nilai lama/baru ditambahkan ke penampung jurnal. false hanya bila query gagal (seluruh proses di-rollback).
      */
-    private boolean prosesTindakan(String norawat,Periksa p,double[] lamaRalan,double[] lamaRanap,double[] baru) throws Exception{
+    private boolean prosesTindakan(String norawat,Periksa p,double[] lamaRanap,double[] baru) throws Exception{
         if(p.dibayar){
             dilewati.add(p.label());
             log("    Dilewati, jasa medis sudah dibayar.");
@@ -812,23 +750,8 @@ public class UpdateTarifKelasLabRad {
         }
         String kdbaru=tujuan[0],kdlama=p.kd;
         double[] lama=jumlahTarifTindakan(norawat,p);
-        boolean dariRalan=p.isRalan();
-        String alasan=kdbaru.equals(p.kd)&&!dariRalan?"":alasanTindakanTetap(norawat,p,kdbaru);
-        if(dariRalan){
-            if(!alasan.equals("")){
-                dilewati.add(p.label()+" -> "+alasan);
-                log("    Tidak bisa dipindah ke tindakan Ranap ("+alasan+").");
-                return true;
-            }
-            if(!pindahTindakanKeRanap(norawat,p,kdbaru)){
-                log("    GAGAL memindahkan tindakan ke Ranap.");
-                return false;
-            }
-            p.status="Ranap";
-            p.kd=kdbaru;
-            jmlKode++;
-            log("    Dipindah ke tindakan Ranap, kode "+kdlama+" -> "+kdbaru+".");
-        }else if(kdbaru.equals(p.kd)){
+        String alasan=kdbaru.equals(p.kd)?"":alasanTindakanTetap(norawat,p,kdbaru);
+        if(kdbaru.equals(p.kd)){
             log("    Kode sudah sesuai, tarif disegarkan.");
             if(!updateTindakanRanap(norawat,p,kdbaru,false)){
                 log("    GAGAL memperbarui tarif tindakan.");
@@ -851,12 +774,12 @@ public class UpdateTarifKelasLabRad {
             }
         }
         double[] sesudah=jumlahTarifTindakan(norawat,p);
-        if(!dariRalan&&p.kd.equals(kdlama)&&java.util.Arrays.equals(lama,sesudah)){
+        if(p.kd.equals(kdlama)&&java.util.Arrays.equals(lama,sesudah)){
             log("    Tidak ada perubahan tarif.");
             return true;
         }
-        log("    Tarif "+rupiah(lama[0])+" -> "+rupiah(sesudah[0])+(dariRalan?", status Ralan -> Ranap.":"."));
-        tambahKe(dariRalan?lamaRalan:lamaRanap,lama);
+        log("    Tarif "+rupiah(lama[0])+" -> "+rupiah(sesudah[0])+".");
+        tambahKe(lamaRanap,lama);
         tambahKe(baru,sesudah);
         jmlTnd++;
         return true;
@@ -1270,17 +1193,6 @@ public class UpdateTarifKelasLabRad {
     }
 
     /** Urutan sesuai jumlahTarifTindakan: biaya, jm dokter, jm perawat, kso, jasa sarana (material), bhp, menejemen. */
-    private String[][] akunTndRalan(){
-        return new String[][]{
-            {akuntindakanralan.getSuspen_Piutang_Tindakan_Ralan(),"Suspen Piutang Tindakan Ralan",akuntindakanralan.getTindakan_Ralan(),"Pendapatan Tindakan Rawat Jalan"},
-            {akuntindakanralan.getBeban_Jasa_Medik_Dokter_Tindakan_Ralan(),"Beban Jasa Medik Dokter Tindakan Ralan",akuntindakanralan.getUtang_Jasa_Medik_Dokter_Tindakan_Ralan(),"Utang Jasa Medik Dokter Tindakan Ralan"},
-            {akuntindakanralan.getBeban_Jasa_Medik_Paramedis_Tindakan_Ralan(),"Beban Jasa Medik Paramedis Tindakan Ralan",akuntindakanralan.getUtang_Jasa_Medik_Paramedis_Tindakan_Ralan(),"Utang Jasa Medik Paramedis Tindakan Ralan"},
-            {akuntindakanralan.getBeban_KSO_Tindakan_Ralan(),"Beban KSO Tindakan Ralan",akuntindakanralan.getUtang_KSO_Tindakan_Ralan(),"Utang KSO Tindakan Ralan"},
-            {akuntindakanralan.getBeban_Jasa_Sarana_Tindakan_Ralan(),"Beban Jasa Sarana Tindakan Ralan",akuntindakanralan.getUtang_Jasa_Sarana_Tindakan_Ralan(),"Utang Jasa Sarana Tindakan Ralan"},
-            {akuntindakanralan.getHPP_BHP_Tindakan_Ralan(),"HPP BHP Tindakan Ralan",akuntindakanralan.getPersediaan_BHP_Tindakan_Ralan(),"Persediaan BHP Tindakan Ralan"},
-            {akuntindakanralan.getBeban_Jasa_Menejemen_Tindakan_Ralan(),"Beban Jasa Menejemen Tindakan Ralan",akuntindakanralan.getUtang_Jasa_Menejemen_Tindakan_Ralan(),"Utang Jasa Menejemen Tindakan Ralan"}
-        };
-    }
 
     private String[][] akunTndRanap(){
         return new String[][]{
