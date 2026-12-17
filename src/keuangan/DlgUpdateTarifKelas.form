@@ -295,7 +295,7 @@
               <Properties>
                 <Property name="selected" type="boolean" value="true"/>
                 <Property name="text" type="java.lang.String" value="Tindakan"/>
-                <Property name="toolTipText" type="java.lang.String" value="Centang / hapus centang semua tindakan dokter/perawat Ralan &amp; Ranap"/>
+                <Property name="toolTipText" type="java.lang.String" value="Centang / hapus centang semua tindakan dokter/perawat Ranap kelas lain"/>
                 <Property name="name" type="java.lang.String" value="ChkTindakan" noResource="true"/>
                 <Property name="opaque" type="boolean" value="false"/>
                 <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
