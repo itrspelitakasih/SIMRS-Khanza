@@ -120,15 +120,17 @@
                 </Property>
               </Properties>
             </Component>
-            <Component class="widget.Label" name="LblTujuan">
+            <Component class="widget.ComboBox" name="CmbKelas">
               <Properties>
-                <Property name="horizontalAlignment" type="int" value="2"/>
-                <Property name="text" type="java.lang.String" value="-"/>
-                <Property name="name" type="java.lang.String" value="LblTujuan" noResource="true"/>
+                <Property name="toolTipText" type="java.lang.String" value="Kelas tarif tujuan, default kelas kamar terakhir. Ganti ke kelas jatah bila pasien ditempatkan di kamar kelas lain"/>
+                <Property name="name" type="java.lang.String" value="CmbKelas" noResource="true"/>
                 <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                   <Dimension value="[140, 23]"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="CmbKelasActionPerformed"/>
+              </Events>
             </Component>
             <Component class="widget.Label" name="label4">
               <Properties>

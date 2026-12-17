@@ -23,7 +23,8 @@ import javax.swing.table.DefaultTableModel;
 public class DlgUpdateTarifKelas extends javax.swing.JDialog {
     private final UpdateTarifKelasLabRad update=new UpdateTarifKelasLabRad();
     private String norawat="";
-    private boolean keRalan=false,berjalan=false,isiTabel=false;
+    private boolean keRalan=false,berjalan=false,isiTabel=false,isiKelas=false;
+    private String kelasKamar="";
     private Runnable setelahSelesai;
     private final DefaultTableModel tabMode;
     private final List<UpdateTarifKelasLabRad.Banding> baris=new ArrayList<>();
@@ -92,27 +93,53 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         this.keRalan=keRalan;
         LblNoRawat.setText(norawat);
         LblPasien.setText(pasien);
-        int jumlah;
+        kelasKamar=keRalan?"":update.cariKelas(norawat);
+        isiKelas=true;
+        CmbKelas.removeAllItems();
         if(keRalan){
-            LblTujuan.setText("Tanpa Kelas (Ralan)");
-            jumlah=update.jumlahRanap(norawat);
+            CmbKelas.addItem("Tanpa Kelas (Ralan)");
+        }else{
+            for(String k:update.daftarKelas()){
+                CmbKelas.addItem(k);
+            }
+            CmbKelas.setSelectedItem(kelasKamar);
+        }
+        CmbKelas.setEnabled(!keRalan);
+        isiKelas=false;
+        update.setKelasTujuan(null);
+        segarkan();
+    }
+
+    /** Kelas tujuan yang tampil di pilihan. */
+    private String kelasTujuan(){
+        return CmbKelas.getSelectedItem()==null?"":CmbKelas.getSelectedItem().toString();
+    }
+
+    /** Hitung ulang perbandingan sesuai kelas tujuan terpilih. */
+    private void segarkan(){
+        tampilBanding();
+        int jumlah=0;
+        for(UpdateTarifKelasLabRad.Banding b:baris){
+            if(b.bisaDipilih){
+                jumlah++;
+            }
+        }
+        if(keRalan){
             LblJumlah.setText(jumlah+" pemeriksaan Lab/Radiologi berstatus Ranap");
         }else{
-            LblTujuan.setText(update.cariKelas(norawat));
-            jumlah=update.jumlahProses(norawat);
-            LblJumlah.setText(jumlah+" item Lab/Radiologi/Tindakan belum bertarif "+LblTujuan.getText());
+            LblJumlah.setText(jumlah+" item belum bertarif "+kelasTujuan()+" (kamar terakhir : "+kelasKamar+")");
         }
         TLog.setText("");
         TLog.append((keRalan?
                 "Pemeriksaan Ranap akan dikembalikan ke tarif & kode tanpa kelas, status diubah menjadi Ralan.\n":
-                "Pemeriksaan Lab/Radiologi akan disesuaikan ke tarif & kode "+LblTujuan.getText()+" berdasarkan nama perawatan, status diubah menjadi Ranap.\n"+
-                "Tindakan Ranap kelas lain (mis. pasien pindah kelas) diganti ke kode & tarif "+LblTujuan.getText()+". Tindakan Ralan tidak diubah.\n")+
+                "Pemeriksaan Lab/Radiologi akan disesuaikan ke tarif & kode "+kelasTujuan()+" berdasarkan nama perawatan, status diubah menjadi Ranap.\n"+
+                "Tindakan Ranap kelas lain (mis. pasien pindah kelas) diganti ke kode & tarif "+kelasTujuan()+". Tindakan Ralan tidak diubah.\n"+
+                "Kelas tujuan bisa diganti (mis. dikembalikan ke kelas jatah pasien yang ditempatkan di kamar kelas lain).\n")+
                 "Hanya baris yang dicentang (kolom P) yang diproses. Jurnal koreksi dibuat otomatis, master tarif tidak diubah.\n"+
                 "Item yang jasa medisnya sudah dibayar akan dilewati.\n\n"+
                 (jumlah>0?"Centang item yang mau diupdate di tab Perbandingan Tarif, lalu klik Proses.\n":"Tidak ada item yang perlu diproses.\n"));
         ChkTindakan.setEnabled(!keRalan);
         BtnKeluar.setEnabled(true);
-        tampilBanding();
         LblStatus.setText(jumlah>0?"Siap diproses":"Tidak ada data");
         TabProses.setSelectedIndex(0);
     }
@@ -148,7 +175,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
             }
         }
         LblTotal.setText(jml==0?"- (belum ada yang dicentang)":
-                jml+" dipilih : sekarang "+rupiah(sekarang)+"   ->   "+(keRalan?"Tanpa Kelas ":LblTujuan.getText()+" ")+rupiah(tujuan)+
+                jml+" dipilih : sekarang "+rupiah(sekarang)+"   ->   "+(keRalan?"Tanpa Kelas ":kelasTujuan()+" ")+rupiah(tujuan)+
                 "   (selisih "+rupiah(tujuan-sekarang)+")");
         if(!berjalan){
             BtnProses.setEnabled(jml>0);
@@ -279,7 +306,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         label2 = new widget.Label();
         LblPasien = new widget.Label();
         label3 = new widget.Label();
-        LblTujuan = new widget.Label();
+        CmbKelas = new widget.ComboBox();
         label4 = new widget.Label();
         LblJumlah = new widget.Label();
         label5 = new widget.Label();
@@ -339,11 +366,15 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         label3.setPreferredSize(new java.awt.Dimension(65, 23));
         panelInfo.add(label3);
 
-        LblTujuan.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        LblTujuan.setText("-");
-        LblTujuan.setName("LblTujuan"); // NOI18N
-        LblTujuan.setPreferredSize(new java.awt.Dimension(140, 23));
-        panelInfo.add(LblTujuan);
+        CmbKelas.setToolTipText("Kelas tarif tujuan, default kelas kamar terakhir. Ganti ke kelas jatah bila pasien ditempatkan di kamar kelas lain");
+        CmbKelas.setName("CmbKelas"); // NOI18N
+        CmbKelas.setPreferredSize(new java.awt.Dimension(140, 23));
+        CmbKelas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                CmbKelasActionPerformed(evt);
+            }
+        });
+        panelInfo.add(CmbKelas);
 
         label4.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         label4.setText("Jumlah :");
@@ -502,6 +533,16 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_BtnKeluarActionPerformed
 
+    private void CmbKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CmbKelasActionPerformed
+        if(isiKelas||keRalan||berjalan||norawat.equals("")){
+            return;
+        }
+        update.setKelasTujuan(kelasTujuan());
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        segarkan();
+        this.setCursor(Cursor.getDefaultCursor());
+    }//GEN-LAST:event_CmbKelasActionPerformed
+
     private void ChkLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkLabActionPerformed
         pilihKelompok("LAB",ChkLab.isSelected());
     }//GEN-LAST:event_ChkLabActionPerformed
@@ -520,12 +561,12 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
     private widget.CekBox ChkLab;
     private widget.CekBox ChkRad;
     private widget.CekBox ChkTindakan;
+    private widget.ComboBox CmbKelas;
     private widget.Label LblJumlah;
     private widget.Label LblNoRawat;
     private widget.Label LblPasien;
     private widget.Label LblStatus;
     private widget.Label LblTotal;
-    private widget.Label LblTujuan;
     private widget.TextArea TLog;
     private widget.TabPane TabProses;
     private widget.InternalFrame internalFrame1;

@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.21 (17-12-2026)
+Versi 202612.21 (18-12-2026)
 ----------------------------------------
 Fitur Baru:
 - SatuSehat Kirim Composition RME diperluas: hasil asesmen dan
@@ -25,6 +25,11 @@ Fitur Baru:
   perawat Rawat Inap kelas lama ke tarif kelas kamar sekarang
   (misal pasien pindah dari Kelas 2 ke Kelas 1). Tindakan IGD/
   Rawat Jalan tidak diubah. Jurnal koreksi dibuat otomatis.
+- Popup Update kini punya pilihan Kelas Tujuan (awalnya kelas
+  kamar terakhir). Untuk pasien yang dititipkan di kamar kelas
+  lain, saat closing billing pilih kelas jatahnya (misal Kelas 1)
+  agar Lab, Radiologi dan Tindakan dikembalikan ke tarif kelas
+  jatah.
 
 Perbaikan:
 - Proses simpan/hapus yang terdiri dari beberapa langkah tidak
