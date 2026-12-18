@@ -14,6 +14,13 @@ Fitur Baru:
   Inap dengan harga Set Harga Obat Ranap kelas tujuan. Bila tidak
   dicentang, obat IGD/Rawat Jalan tetap tidak diubah. Embalase dan
   tuslah tidak berubah. Jurnal koreksi dibuat otomatis.
+- Laporan penghapusan data ke Telegram kini mudah dibaca: nama data
+  dalam bahasa biasa (mis. Pemberian obat/BHP, Registrasi), kode
+  obat/tindakan/dokter/diagnosa disertai namanya, tanggal dd-mm-yyyy,
+  nama menu asal penghapusan, dan penghapusan beruntun dari petugas
+  yang sama digabung di bawah satu judul.
+- Penghapusan yang tidak menghapus data apa pun (mis. data TNI/POLRI
+  saat data pasien disimpan) tidak lagi dilaporkan ke Telegram.
 
 Versi 202612.21 (18-12-2026)
 ----------------------------------------

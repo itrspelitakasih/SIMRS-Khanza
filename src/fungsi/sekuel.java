@@ -723,7 +723,7 @@ public final class sekuel {
             ps=connect.prepareStatement("delete from "+table+" where "+field+"=?");
             try{       
                 ps.setString(1,nilai_field);
-                ps.executeUpdate(); 
+                barisHapus=ps.executeUpdate(); // RSPK 
              }catch(Exception e){
                 System.out.println("Notifikasi : "+e);
                 JOptionPane.showMessageDialog(null,"Maaf, data gagal dihapus. Kemungkinan data tersebut masih dipakai di table lain...!!!!");
@@ -744,7 +744,7 @@ public final class sekuel {
             ps=connect.prepareStatement("delete from "+table+" where "+field+"=?");
             try{       
                 ps.setString(1,nilai_field);
-                ps.executeUpdate();
+                barisHapus=ps.executeUpdate(); // RSPK
                 bool=true;
              }catch(Exception e){
                 bool=false;
@@ -770,7 +770,7 @@ public final class sekuel {
             try{       
                 ps.setString(1,nilai_field);
                 ps.setString(2,nilai_field2);
-                ps.executeUpdate(); 
+                barisHapus=ps.executeUpdate(); // RSPK 
                 bool=true;
              }catch(Exception e){
                 bool=false;
@@ -795,7 +795,7 @@ public final class sekuel {
             try{       
                 ps.setString(1,nilai_field);
                 ps.setString(2,nilai_field2);
-                ps.executeUpdate(); 
+                barisHapus=ps.executeUpdate(); // RSPK 
              }catch(Exception e){
                 System.out.println("Notifikasi : "+e);
                 JOptionPane.showMessageDialog(null,"Maaf, data gagal dihapus. Kemungkinan data tersebut masih dipakai di table lain...!!!!");
@@ -815,7 +815,7 @@ public final class sekuel {
             ps=connect.prepareStatement("delete from "+table+" where "+field+"=?");
             try{       
                 ps.setString(1,nilai_field);
-                ps.executeUpdate(); 
+                barisHapus=ps.executeUpdate(); // RSPK 
                 JOptionPane.showMessageDialog(null,"Proses hapus berhasil...!!!!");
              }catch(Exception e){
                 System.out.println("Notifikasi : "+e);
@@ -836,7 +836,7 @@ public final class sekuel {
             ps=connect.prepareStatement("delete from "+table+" where "+field+"=?");
             try{       
                 ps.setString(1,nilai_field);
-                ps.executeUpdate(); 
+                barisHapus=ps.executeUpdate(); // RSPK 
              }catch(Exception e){
                 System.out.println("Notifikasi : "+e);
              }finally{
@@ -2133,8 +2133,14 @@ public final class sekuel {
             
     }
     
+    /** RSPK: jumlah baris terhapus oleh meghapus*(); 0 = tidak ada yang terhapus (tidak dilaporkan ke Telegram), -1 = tidak diketahui. */
+    private int barisHapus=-1;
+
     public void SimpanTrack(String sql){
-        TelegramHapus.catat(sql); // RSPK: laporan penghapusan data ke Telegram (diatur di Pengaturan WA & Telegram)
+        if(barisHapus!=0){
+            TelegramHapus.catat(sql); // RSPK: laporan penghapusan data ke Telegram (diatur di Pengaturan WA & Telegram)
+        }
+        barisHapus=-1;
         if(AKTIFKANTRACKSQL.equals("yes")){
             try {
                 ps=connect.prepareStatement("insert into trackersql values(now(),?,?)");
