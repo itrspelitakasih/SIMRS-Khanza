@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,6 +26,8 @@ import java.util.regex.Pattern;
  * RSPK: laporan penghapusan data ke Telegram. Dipanggil dari {@link sekuel#SimpanTrack(String)} untuk setiap
  * perintah DELETE yang lewat fungsi pusat sekuel. Isi laporan: waktu, petugas, komputer/IP, nama tabel dan
  * kondisi hapus (kunci data seperti No.Rawat/No.RM) - tanpa nama pasien.
+ * Pesan ditulis dalam bahasa biasa: nama tabel & kolom diterjemahkan (lihat {@link KamusHapus}), kode
+ * barang/tindakan/dokter dilengkapi namanya, dan nama menu (form) asal penghapusan ikut disebut.
  *
  * Tidak memperlambat form: catat() hanya memasukkan baris ke antrean memori; pengiriman dikumpulkan dan
  * dikirim tiap {@link #JEDA_DETIK} detik di thread latar. Pengiriman tidak memakai koneksi DB (agar tidak
@@ -39,7 +42,21 @@ public final class TelegramHapus {
     private static final File FILE_ANTREAN = new File("cache", "telegram-antrian.txt");
     private static final String PEMISAH = "\n\u0000\n";
 
-    private static final ConcurrentLinkedQueue<String> ANTREAN = new ConcurrentLinkedQueue<>();
+    private static final ConcurrentLinkedQueue<Catatan> ANTREAN = new ConcurrentLinkedQueue<>();
+
+    /** Satu perintah DELETE yang dicatat; diubah menjadi kalimat saat dikirim (di thread latar). */
+    static final class Catatan {
+        final Date waktu;
+        final String kode, petugas, menu, tabel, kondisi;
+        Catatan(Date waktu, String kode, String petugas, String menu, String tabel, String kondisi) {
+            this.waktu = waktu;
+            this.kode = kode;
+            this.petugas = petugas;
+            this.menu = menu;
+            this.tabel = tabel;
+            this.kondisi = kondisi;
+        }
+    }
     private static final Map<String,String> NAMA_PETUGAS = new ConcurrentHashMap<>();
     private static volatile ScheduledExecutorService pengirim = null;
     private static volatile String polaCache = null;
@@ -71,9 +88,7 @@ public final class TelegramHapus {
                 kondisi = kondisi.substring(0, 300) + "...";
             }
             String kode = akses.getkode() == null ? "-" : akses.getkode();
-            ANTREAN.add(new SimpleDateFormat("dd-MM-yyyy HH:mm:ss").format(new Date())
-                    + " | " + kode + namaPetugas(kode)
-                    + "\n   " + tabel + " : " + kondisi);
+            ANTREAN.add(new Catatan(new Date(), kode, namaPetugas(kode), KamusHapus.menuPemanggil(), tabel, kondisi));
             mulai();
         } catch (Throwable e) {
             System.out.println("Notif Telegram Hapus : " + e.getMessage());
@@ -122,7 +137,7 @@ public final class TelegramHapus {
                 ps.setString(2, kd);
                 ps.setString(3, kd);
                 try (java.sql.ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? " (" + rs.getString(1) + ")" : "";
+                    return rs.next() ? rs.getString(1) : "";
                 }
             } catch (Exception e) {
                 return "";
@@ -158,17 +173,15 @@ public final class TelegramHapus {
             List<String> pesan = bacaSisa();
             String kepala = "\uD83D\uDDD1 Penghapusan data SIMRS\nKomputer: " + PengaturanRSPK.namaKomputer()
                     + " (" + (akses.getalamatip() == null ? "-" : akses.getalamatip()) + ")\n";
-            StringBuilder b = new StringBuilder();
-            String baris;
-            while ((baris = ANTREAN.poll()) != null) {
-                if (b.length() > 0 && b.length() + baris.length() + 1 > MAKS_PESAN) {
-                    pesan.add(kepala + b);
-                    b.setLength(0);
-                }
-                b.append(b.length() > 0 ? "\n" : "").append(baris);
+            List<Catatan> daftar = new ArrayList<>();
+            Catatan c;
+            while ((c = ANTREAN.poll()) != null) {
+                daftar.add(c);
             }
-            if (b.length() > 0) {
-                pesan.add(kepala + b);
+            if (!daftar.isEmpty()) {
+                for (String isi : susunPesan(daftar, true)) {
+                    pesan.add(kepala + isi);
+                }
             }
             List<String> gagal = new ArrayList<>();
             for (String p : pesan) {
@@ -228,13 +241,70 @@ public final class TelegramHapus {
             return;
         }
         List<String> sisa = bacaSisa();
-        StringBuilder b = new StringBuilder("\uD83D\uDDD1 Penghapusan data SIMRS (tertunda)\nKomputer: " + PengaturanRSPK.namaKomputer() + "\n");
-        String baris;
-        while ((baris = ANTREAN.poll()) != null) {
-            b.append(baris).append("\n");
+        List<Catatan> daftar = new ArrayList<>();
+        Catatan c;
+        while ((c = ANTREAN.poll()) != null) {
+            daftar.add(c);
         }
-        sisa.add(b.toString());
+        // saat aplikasi ditutup tidak mencari nama barang/tindakan ke database (cepat), kode tetap tampil
+        for (String isi : susunPesan(daftar, false)) {
+            sisa.add("\uD83D\uDDD1 Penghapusan data SIMRS (tertunda)\nKomputer: " + PengaturanRSPK.namaKomputer() + "\n" + isi);
+        }
         tulisSisa(sisa);
+    }
+
+    /**
+     * Susun catatan menjadi teks pesan (dipecah per ~3800 karakter). Catatan berurutan dari petugas & menu
+     * yang sama dalam menit yang sama digabung di bawah satu judul. cariNama: lengkapi kode dengan nama dari DB
+     * lewat koneksi terpisah (tidak memakai koneksi bersama form).
+     */
+    static List<String> susunPesan(List<Catatan> daftar, boolean cariNama) {
+        List<String> hasil = new ArrayList<>();
+        Map<String,String> nama = new HashMap<>();
+        java.sql.Connection db = null;
+        try {
+            if (cariNama) {
+                try {
+                    db = koneksiDB.newTransactionalConnection();
+                } catch (Exception e) {
+                    System.out.println("Notif Telegram Hapus : " + e.getMessage());
+                }
+            }
+            SimpleDateFormat jam = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+            StringBuilder b = new StringBuilder();
+            String grupSebelum = "";
+            for (Catatan c : daftar) {
+                String judul = "\n" + jam.format(c.waktu) + " \u2022 "
+                        + (c.petugas.isEmpty() ? c.kode : c.petugas + " (" + c.kode + ")")
+                        + (c.menu.isEmpty() ? "" : "\nMenu: " + c.menu) + "\n";
+                String baris = "\u2022 " + KamusHapus.kalimat(c.tabel, c.kondisi, db, nama) + "\n";
+                boolean grupBaru = !judul.equals(grupSebelum);
+                int tambah = (grupBaru ? judul.length() : 0) + baris.length();
+                if (b.length() > 0 && b.length() + tambah > MAKS_PESAN) {
+                    hasil.add(b.toString().trim());
+                    b.setLength(0);
+                    grupBaru = true;
+                }
+                if (grupBaru) {
+                    b.append(judul);
+                    grupSebelum = judul;
+                }
+                b.append(baris);
+            }
+            if (b.length() > 0) {
+                hasil.add(b.toString().trim());
+            }
+        } finally {
+            if (db != null) {
+                try {
+                    db.rollback();
+                    db.close();
+                } catch (Exception e) {
+                    // abaikan
+                }
+            }
+        }
+        return hasil;
     }
 
     /** Kirim pesan; dipakai juga oleh tombol Kirim Pesan Uji di UI. */
