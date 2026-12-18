@@ -30,6 +30,11 @@ Fitur Baru:
   lain, saat closing billing pilih kelas jatahnya (misal Kelas 1)
   agar Lab, Radiologi dan Tindakan dikembalikan ke tarif kelas
   jatah.
+- Popup Update kini juga menghitung ulang harga Obat Rawat Inap
+  sesuai kelas tujuan, memakai persen di menu Set Harga Obat
+  Ranap (per jenis bayar & kelas) atau Harga Barang Tetap per
+  kelas. Bisa dipilih lewat centang Obat. Jurnal koreksi
+  pendapatan obat dibuat otomatis.
 
 Perbaikan:
 - Proses simpan/hapus yang terdiri dari beberapa langkah tidak

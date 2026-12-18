@@ -37,7 +37,10 @@ public final class HargaBarangTetap {
                     boolean ok = false;
                     try {
                         Connection c = koneksiDB.condb();
-                        try (Statement st = c.createStatement()) {
+                        // DDL lewat koneksi terpisah: CREATE TABLE memicu commit implisit, sedangkan aktif() bisa
+                        // dipanggil di tengah transaksi koneksi bersama (mis. Update Tarif Kelas obat).
+                        try (Connection ddl = koneksiDB.newTransactionalConnection();
+                             Statement st = ddl.createStatement()) {
                             st.execute(DDL);
                             ok = true;
                         } catch (Exception e) {

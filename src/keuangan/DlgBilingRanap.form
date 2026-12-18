@@ -2076,7 +2076,7 @@
                 </Property>
                 <Property name="mnemonic" type="int" value="85"/>
                 <Property name="text" type="java.lang.String" value="Update"/>
-                <Property name="toolTipText" type="java.lang.String" value="Alt+U, pilih &amp; update tarif Lab, Radiologi &amp; Tindakan sesuai kelas kamar inap / kelas jatah"/>
+                <Property name="toolTipText" type="java.lang.String" value="Alt+U, pilih &amp; update tarif Lab, Radiologi &amp; Tindakan sesuai kelas kamar inap / kelas jatah, termasuk obat"/>
                 <Property name="horizontalAlignment" type="int" value="2"/>
                 <Property name="horizontalTextPosition" type="int" value="4"/>
                 <Property name="name" type="java.lang.String" value="BtnUpdateTarifKelas" noResource="true"/>
