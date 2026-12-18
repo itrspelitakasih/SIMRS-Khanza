@@ -1968,7 +1968,7 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         BtnUpdateTarifKelas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/add-file-16x16.png"))); // NOI18N
         BtnUpdateTarifKelas.setMnemonic('U');
         BtnUpdateTarifKelas.setText("Update");
-        BtnUpdateTarifKelas.setToolTipText("Alt+U, pilih & update tarif Lab, Radiologi & Tindakan sesuai kelas kamar inap / kelas jatah");
+        BtnUpdateTarifKelas.setToolTipText("Alt+U, pilih & update tarif Lab, Radiologi & Tindakan sesuai kelas kamar inap / kelas jatah, termasuk obat");
         BtnUpdateTarifKelas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         BtnUpdateTarifKelas.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         BtnUpdateTarifKelas.setName("BtnUpdateTarifKelas"); // NOI18N
