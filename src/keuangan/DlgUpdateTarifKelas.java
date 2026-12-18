@@ -124,6 +124,8 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         CmbKelas.setEnabled(!keRalan);
         isiKelas=false;
         update.setKelasTujuan(null);
+        ChkResepRalan.setSelected(false);
+        update.setObatRalan(false);
         segarkan();
     }
 
@@ -152,12 +154,14 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
                 "Pemeriksaan Lab/Radiologi akan disesuaikan ke tarif & kode "+kelasTujuan()+" berdasarkan nama perawatan, status diubah menjadi Ranap.\n"+
                 "Tindakan Ranap kelas lain (mis. pasien pindah kelas) diganti ke kode & tarif "+kelasTujuan()+". Tindakan Ralan tidak diubah.\n"+
                 "Harga Obat Ranap dihitung ulang dengan persen Set Harga Obat Ranap (jenis bayar & "+kelasTujuan()+") atau Harga Barang Tetap.\n"+
+                "Centang Resep Ralan bila obat/resep IGD/poli juga ikut dipindah ke Ranap dengan harga "+kelasTujuan()+".\n"+
                 "Kelas tujuan bisa diganti (mis. dikembalikan ke kelas jatah pasien yang ditempatkan di kamar kelas lain).\n")+
                 "Hanya baris yang dicentang (kolom P) yang diproses. Jurnal koreksi dibuat otomatis, master tarif tidak diubah.\n"+
                 "Item yang jasa medisnya sudah dibayar akan dilewati.\n\n"+
                 (jumlah>0?"Centang item yang mau diupdate di tab Perbandingan Tarif, lalu klik Proses.\n":"Tidak ada item yang perlu diproses.\n"));
         ChkTindakan.setEnabled(!keRalan);
         ChkObat.setEnabled(!keRalan);
+        ChkResepRalan.setEnabled(!keRalan);
         BtnKeluar.setEnabled(true);
         LblStatus.setText(jumlah>0?"Siap diproses":"Tidak ada data");
         TabProses.setSelectedIndex(0);
@@ -251,6 +255,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         ChkRad.setEnabled(false);
         ChkTindakan.setEnabled(false);
         ChkObat.setEnabled(false);
+        ChkResepRalan.setEnabled(false);
         BtnProses.setEnabled(false);
         BtnKeluar.setEnabled(false);
         TLog.append("\n");
@@ -299,6 +304,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
             ChkRad.setEnabled(true);
             ChkTindakan.setEnabled(!keRalan);
             ChkObat.setEnabled(!keRalan);
+            ChkResepRalan.setEnabled(!keRalan);
         }
         TLog.setCaretPosition(TLog.getDocument().getLength());
         if(setelahSelesai!=null){
@@ -343,6 +349,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         ChkRad = new widget.CekBox();
         ChkTindakan = new widget.CekBox();
         ChkObat = new widget.CekBox();
+        ChkResepRalan = new widget.CekBox();
         LblStatus = new widget.Label();
         BtnProses = new widget.Button();
         BtnKeluar = new widget.Button();
@@ -517,6 +524,18 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         });
         panelBawah.add(ChkObat);
 
+        ChkResepRalan.setText("Resep Ralan");
+        ChkResepRalan.setToolTipText("Ikutkan obat/resep Ralan (IGD/poli sebelum masuk kamar): status jadi Ranap, harga mengikuti Set Harga Obat Ranap kelas tujuan");
+        ChkResepRalan.setName("ChkResepRalan"); // NOI18N
+        ChkResepRalan.setOpaque(false);
+        ChkResepRalan.setPreferredSize(new java.awt.Dimension(110, 23));
+        ChkResepRalan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ChkResepRalanActionPerformed(evt);
+            }
+        });
+        panelBawah.add(ChkResepRalan);
+
         LblStatus.setText("Siap diproses");
         LblStatus.setName("LblStatus"); // NOI18N
         LblStatus.setPreferredSize(new java.awt.Dimension(180, 23));
@@ -583,6 +602,11 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
         pilihKelompok("OBT",ChkObat.isSelected());
     }//GEN-LAST:event_ChkObatActionPerformed
 
+    private void ChkResepRalanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkResepRalanActionPerformed
+        update.setObatRalan(ChkResepRalan.isSelected());
+        segarkan();
+    }//GEN-LAST:event_ChkResepRalanActionPerformed
+
     private void ChkLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkLabActionPerformed
         pilihKelompok("LAB",ChkLab.isSelected());
     }//GEN-LAST:event_ChkLabActionPerformed
@@ -601,6 +625,7 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
     private widget.CekBox ChkLab;
     private widget.CekBox ChkRad;
     private widget.CekBox ChkObat;
+    private widget.CekBox ChkResepRalan;
     private widget.CekBox ChkTindakan;
     private widget.ComboBox CmbKelas;
     private widget.Label LblJumlah;

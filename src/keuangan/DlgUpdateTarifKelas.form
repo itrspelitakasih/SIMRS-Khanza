@@ -323,6 +323,20 @@
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ChkObatActionPerformed"/>
               </Events>
             </Component>
+            <Component class="widget.CekBox" name="ChkResepRalan">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Resep Ralan"/>
+                <Property name="toolTipText" type="java.lang.String" value="Ikutkan obat/resep Ralan (IGD/poli sebelum masuk kamar): status jadi Ranap, harga mengikuti Set Harga Obat Ranap kelas tujuan"/>
+                <Property name="name" type="java.lang.String" value="ChkResepRalan" noResource="true"/>
+                <Property name="opaque" type="boolean" value="false"/>
+                <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
+                  <Dimension value="[110, 23]"/>
+                </Property>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ChkResepRalanActionPerformed"/>
+              </Events>
+            </Component>
             <Component class="widget.Label" name="LblStatus">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Siap diproses"/>

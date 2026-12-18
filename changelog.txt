@@ -9,6 +9,11 @@ Fitur Baru:
   sudah sesuai kelas tujuan (beserta persen yang dipakai) dan obat
   IGD/Rawat Jalan yang tidak diubah. Klik kotak centang baris yang
   tidak bisa dicentang untuk melihat alasannya.
+- Popup Update punya pilihan baru centang Resep Ralan: obat/resep
+  IGD atau poli sebelum pasien masuk kamar ikut dipindah ke Rawat
+  Inap dengan harga Set Harga Obat Ranap kelas tujuan. Bila tidak
+  dicentang, obat IGD/Rawat Jalan tetap tidak diubah. Embalase dan
+  tuslah tidak berubah. Jurnal koreksi dibuat otomatis.
 
 Versi 202612.21 (18-12-2026)
 ----------------------------------------
