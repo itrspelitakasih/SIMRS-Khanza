@@ -65,6 +65,23 @@ public class DlgUpdateTarifKelas extends javax.swing.JDialog {
                 hitungTotal();
             }
         });
+        // baris yang tidak bisa dicentang: tampilkan alasannya (kolom Keterangan sering tertutup di kanan)
+        tbBanding.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int row=tbBanding.rowAtPoint(e.getPoint());
+                if(row<0||berjalan||tbBanding.columnAtPoint(e.getPoint())!=0){
+                    return;
+                }
+                int i=tbBanding.convertRowIndexToModel(row);
+                if(i<baris.size()&&!baris.get(i).bisaDipilih){
+                    UpdateTarifKelasLabRad.Banding b=baris.get(i);
+                    javax.swing.JOptionPane.showMessageDialog(DlgUpdateTarifKelas.this,
+                            b.jenis+" : "+b.nama+"\n\n"+b.keterangan+"\n\nBaris ini hanya keterangan, tidak bisa dicentang.",
+                            "Keterangan",javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        });
 
         update.setPantau(new UpdateTarifKelasLabRad.Pantau() {
             @Override
