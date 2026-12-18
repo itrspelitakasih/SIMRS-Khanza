@@ -1,6 +1,15 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.22 (18-12-2026)
+----------------------------------------
+Fitur Baru:
+- Billing Rawat Inap tombol Update: popup menampilkan keterangan
+  obat yang tidak berubah, yaitu jumlah obat Ranap yang harganya
+  sudah sesuai kelas tujuan (beserta persen yang dipakai) dan obat
+  IGD/Rawat Jalan yang tidak diubah. Klik kotak centang baris yang
+  tidak bisa dicentang untuk melihat alasannya.
+
 Versi 202612.21 (18-12-2026)
 ----------------------------------------
 Fitur Baru:
@@ -35,11 +44,6 @@ Fitur Baru:
   Ranap (per jenis bayar & kelas) atau Harga Barang Tetap per
   kelas. Bisa dipilih lewat centang Obat. Jurnal koreksi
   pendapatan obat dibuat otomatis.
-- Popup Update menampilkan keterangan obat yang tidak berubah:
-  jumlah obat Ranap yang harganya sudah sesuai kelas tujuan
-  (beserta persen yang dipakai) dan obat IGD/Rawat Jalan yang
-  tidak diubah. Klik kotak centang baris yang tidak bisa
-  dicentang untuk melihat alasannya.
 
 Perbaikan:
 - Proses simpan/hapus yang terdiri dari beberapa langkah tidak
