@@ -351,7 +351,8 @@ public class UpdateTarifKelasLabRad {
                 }
             }
             if(!keRalan){
-                for(Periksa p:bacaObat(norawat)){
+                List<Periksa> obat=bacaObat(norawat);
+                for(Periksa p:obat){
                     Banding b=new Banding();
                     b.jenis=p.namaJenis();
                     b.kelompok="OBT";
@@ -372,6 +373,7 @@ public class UpdateTarifKelasLabRad {
                     }
                     hasil.add(b);
                 }
+                tambahKeteranganObat(norawat,hasil,obat.size());
             }
         } catch (Exception e) {
             System.out.println("Notifikasi Banding Tarif Kelas : "+e);
@@ -1296,6 +1298,7 @@ public class UpdateTarifKelasLabRad {
      */
     private List<Periksa> bacaObat(String norawat) throws Exception{
         List<Periksa> daftar=new ArrayList<>();
+        obatSesuai=0;obatSesuaiTotal=0;obatTetap=0;
         String kolom=fungsi.HargaBarangTetap.kolomKelas(kelas);
         String persen="";
         try (PreparedStatement ps=koneksi.prepareStatement("select hargajual from set_harga_obat_ranap where kd_pj=? and kelas=?")){
@@ -1319,7 +1322,8 @@ public class UpdateTarifKelasLabRad {
                     p.hBeli=rs.getDouble(7);p.biaya=rs.getDouble(8);p.jml=rs.getDouble(9);
                     p.embalase=rs.getDouble(10);p.tuslah=rs.getDouble(11);p.total=rs.getDouble(12);
                     double tetap=rs.getDouble(13);
-                    if(!rs.wasNull()){
+                    boolean hargaTetap=!rs.wasNull();
+                    if(hargaTetap){
                         p.biayaBaru=bulatHargaObat(tetap);
                     }else if(persen.equals("")){
                         p.alasanObat="Persen jenis bayar "+kdpj+" "+kelas+" belum diset di Set Harga Obat Ranap";
@@ -1331,13 +1335,91 @@ public class UpdateTarifKelasLabRad {
                         p.biayaBaru=bulatHargaObat(p.hBeli*(1+Double.parseDouble(persen)/100));
                     }
                     if(p.alasanObat.equals("")&&p.biayaBaru==p.biaya){
-                        continue; // sudah sesuai kelas tujuan
+                        obatSesuai++; // sudah sesuai kelas tujuan
+                        obatSesuaiTotal+=p.total;
+                        if(hargaTetap){
+                            obatTetap++;
+                        }
+                        continue;
                     }
                     daftar.add(p);
                 }
             }
         }
+        obatPersen=persen;
         return daftar;
+    }
+
+    // ringkasan bacaObat terakhir: baris yang harganya sudah sesuai kelas tujuan (tidak tampil sebagai baris obat)
+    private int obatSesuai,obatTetap;
+    private double obatSesuaiTotal;
+    private String obatPersen="";
+
+    /** Persen dengan koma desimal, mis. 40.91 -> 40,91%. */
+    private String teksPersen(String persen){
+        return persen.equals("")?"belum diset":new java.math.BigDecimal(persen.trim()).stripTrailingZeros().toPlainString().replace(".",",")+"%";
+    }
+
+    /**
+     * Baris keterangan (tidak bisa dicentang) untuk obat yang tidak berubah, supaya daftar Obat tidak kosong
+     * tanpa penjelasan: obat Ranap yang harganya sudah sesuai kelas tujuan dan obat Ralan/UGD yang tidak diubah.
+     */
+    private void tambahKeteranganObat(String norawat,List<Banding> hasil,int obatBerubah){
+        if(obatSesuai>0){
+            Banding b=new Banding();
+            b.jenis="Obat Ranap";
+            b.kelompok="OBT";
+            b.waktu="-";
+            b.nama=obatSesuai+" baris obat Ranap"+(obatBerubah>0?" lainnya":"")+" (sudah sesuai)";
+            b.status="Ranap";
+            b.kdSekarang="-";
+            b.kdTujuan="-";
+            b.tarifSekarang=obatSesuaiTotal;
+            b.tarifTujuan=obatSesuaiTotal;
+            b.keterangan="Harga sudah sesuai "+kelas+" (persen "+kdpj+" "+kelas+" = "+teksPersen(obatPersen)+
+                    (obatTetap>0?", "+obatTetap+" baris Harga Barang Tetap":"")+"), tidak ada perubahan";
+            b.bisaDipilih=false;
+            hasil.add(b);
+        }else if(obatBerubah==0){
+            Banding b=new Banding();
+            b.jenis="Obat Ranap";
+            b.kelompok="OBT";
+            b.waktu="-";
+            b.nama="Tidak ada obat Ranap";
+            b.status="Ranap";
+            b.kdSekarang="-";
+            b.kdTujuan="-";
+            b.keterangan="Belum ada pemberian obat berstatus Ranap";
+            b.bisaDipilih=false;
+            hasil.add(b);
+        }
+        double[] ralan=new double[2];
+        try (PreparedStatement ps=koneksi.prepareStatement(
+                "select count(*),ifnull(sum(total),0) from detail_pemberian_obat where no_rawat=? and status='Ralan'")){
+            ps.setString(1,norawat);
+            try (ResultSet rs=ps.executeQuery()){
+                if(rs.next()){
+                    ralan[0]=rs.getDouble(1);ralan[1]=rs.getDouble(2);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notifikasi Keterangan Obat Ralan : "+e);
+        }
+        if(ralan[0]>0){
+            Banding b=new Banding();
+            b.jenis="Obat Ralan/UGD";
+            b.kelompok="OBT";
+            b.waktu="-";
+            b.nama=fmt(ralan[0])+" baris obat Ralan/UGD (tidak diubah)";
+            b.status="Ralan";
+            b.kdSekarang="-";
+            b.kdTujuan="-";
+            b.tarifSekarang=ralan[1];
+            b.tarifTujuan=ralan[1];
+            b.keterangan="Mengikuti Set Harga Obat Ralan, tidak diubah";
+            b.bisaDipilih=false;
+            hasil.add(b);
+        }
     }
 
     /** Sama seperti Valid.roundUp(harga,100) di form beri obat. */
