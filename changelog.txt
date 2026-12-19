@@ -1,6 +1,37 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.23 (19-12-2026)
+----------------------------------------
+Fitur Baru:
+- Billing Rawat Inap & Rawat Jalan: panel Informasi Pasien di kanan
+  tab Data Tagihan (No.R.M., nama, umur, tgl lahir, no peserta,
+  telepon, alamat, jenis bayar, perusahaan) dengan tombol cepat:
+  Ubah Jenis Bayar, Ubah Info Pasien, Input Diagnosa, Pemberian
+  Obat, Tindakan Ralan/Ranap, Pemeriksaan Lab dan Radiologi.
+- Tombol Ubah Info Pasien: ubah penanggung jawab, instansi, NIP/NRP,
+  telepon keluarga/wali langsung dari billing.
+- Billing Rawat Inap: info Diskon Jenis Bayar kini tampil di panel
+  Informasi Pasien, di bawah alamat pasien.
+- Billing Rawat Inap: Tagihan Operasi/VK, Tambahan Biaya, Potongan
+  Biaya dan Ubah Lama Inap juga tersedia sebagai tombol di panel
+  Informasi Pasien (selain di menu klik kanan).
+- Tambah Biaya kini punya kolom Tanggal. Pilih dari daftar tanggal
+  tindakan pasien (mis. tanggal operasi) atau ketik sendiri; biaya
+  seperti Jasa Tim dan Sevoflurane tampil di nota pada tanggal itu.
+  Bila kosong, dipakai tanggal operasi.
+- Sevoflurane yang diinput di Tambahan Biaya masuk kelompok Obat,
+  Alkes & BHP Operasi di Billing Ranap, Ekspor Rincian dan semua
+  nota billing ranap.
+- Nota billing ranap: BHP Operasi dicetak di akhir tiap tanggal,
+  diikuti rincian obat/alkes operasinya beserta harga masing-masing.
+- Nota billing ranap: tindakan dan biaya racik masuk Pelayanan Medis.
+- Nota billing ranap: nama obat/alkes dan Tambahan Biaya yang ditulis
+  huruf besar semua dirapikan (mis. "Otsu Water Inj 25 ml").
+- Rawat Jalan: nama pasien selalu tampil dengan umurnya, juga saat
+  memilih baris di tabel.
+
+
 Versi 202612.22 (18-12-2026)
 ----------------------------------------
 Fitur Baru:
