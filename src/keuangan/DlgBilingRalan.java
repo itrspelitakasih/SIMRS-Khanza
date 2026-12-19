@@ -196,9 +196,19 @@ public class DlgBilingRalan extends javax.swing.JDialog {
      * @param parent
      * @param modal */
 
+    private PanelInfoPasienBilling panelInfoPasien; // RSPK
+
     public DlgBilingRalan(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        // RSPK: panel Informasi Pasien + tombol cepat di kanan tab Data Tagihan
+        panelInfoPasien=PanelInfoPasienBilling.pasang(TabRawat,0,"Ralan",()->MnPenjabActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.OBAT,()->MnPemberianObatActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.RALAN,()->MnRawatJalanActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.RANAP,null); // billing ralan: tanpa tindakan ranap
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.LAB,()->MnCariPeriksaLabActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.RADIOLOGI,()->MnCariRadiologiActionPerformed(null));
+        panelInfoPasien.tambahTombol(BtnEksporRincian); // RSPK: Ekspor Rincian pindah ke panel
         
         tabModeRwJlDr=new DefaultTableModel(null,new Object[]{
             "Pilih","Keterangan","Tagihan/Tindakan/Terapi","","Biaya","Jml","Tambahan","Total Biaya",""}){
@@ -4172,6 +4182,7 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
             // RSPK: diskon jenis bayar otomatis (Obat/Alkes/Tindakan/Operasi/Lab/Radiologi/Kamar) sebagai Potongan, hanya bila billing belum disimpan
                             
             if(i==0){ fungsi.DiskonPenjamin.terapkan(TNoRw.getText(),"Ralan"); }
+            panelInfoPasien.isi(TNoRw.getText());
                             
             pscarirm=koneksi.prepareStatement("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?");
             try{
@@ -5052,6 +5063,13 @@ private void MnPeriksaLabActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
         MnPoli.setEnabled(akses.getregistrasi());
         MnDokter.setEnabled(akses.getregistrasi());
         MnPenjab.setEnabled(akses.getregistrasi());
+        panelInfoPasien.setUbahPenjabEnabled(akses.getregistrasi());
+        panelInfoPasien.setDiagnosaEnabled(akses.getdiagnosa_pasien());
+        panelInfoPasien.setInfoPasienEnabled(akses.getpasien());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.OBAT,akses.getberi_obat());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.RALAN,akses.gettindakan_ralan());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.LAB,akses.getperiksa_lab());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.RADIOLOGI,akses.getperiksa_radiologi());
         
         if(pengaturanbillingralan.getTampilkanTombolNotaRalan().equals("Yes")){
             BtnNota.setVisible(true);

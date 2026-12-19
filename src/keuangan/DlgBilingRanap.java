@@ -239,18 +239,31 @@ public class DlgBilingRanap extends javax.swing.JDialog {
     /** Creates new form DlgBiling
      * @param parent
      * @param modal */
-    private final widget.Label LblDiskonJenisBayar=new widget.Label(); // RSPK
+    private PanelInfoPasienBilling panelInfoPasien; // RSPK
+    // RSPK 20261219: pilihan kolom Tanggal di form Tambah Biaya (tanggal tindakan pasien, bisa diketik)
+    private final widget.ComboBox pilihTanggalTambahan=new widget.ComboBox();
+    {
+        pilihTanggalTambahan.setEditable(true);
+        pilihTanggalTambahan.setFont(new java.awt.Font("Tahoma",0,12));
+    }
 
     public DlgBilingRanap(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        // RSPK: info setting Diskon Jenis Bayar pasien di bagian atas billing
-        LblDiskonJenisBayar.setForeground(new java.awt.Color(0,100,160));
-        LblDiskonJenisBayar.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
-        LblDiskonJenisBayar.setName("LblDiskonJenisBayar");
-        LblDiskonJenisBayar.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
-        LblDiskonJenisBayar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0,4,0,16));
-        panelGlass1.add(LblDiskonJenisBayar);
+        // RSPK: panel Informasi Pasien + tombol cepat di kanan tab Data Tagihan
+        panelInfoPasien=PanelInfoPasienBilling.pasang(TabRawat,0,"Ranap",()->MnPenjabActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.OBAT,()->MnDataObatActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.RALAN,()->MnRawatJalanActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.RANAP,()->MnRawatInapActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.LAB,()->MnCariPeriksaLabActionPerformed(null));
+        panelInfoPasien.setAksi(PanelInfoPasienBilling.RADIOLOGI,()->MnCariRadiologiActionPerformed(null));
+        // RSPK 20261219: menu klik kanan yang sering dipakai juga tersedia sebagai tombol di panel informasi pasien
+        panelInfoPasien.tambahAksi(MnTagihanOperasi,"/picture/5859116_hospital_hygiene_masks_medical_surgery_icon.png",()->MnTagihanOperasiActionPerformed(null));
+        panelInfoPasien.tambahAksi(MnTambahan,"/picture/10999_bag_cash_coin_money_icon.png",()->MnTambahanActionPerformed(null));
+        panelInfoPasien.tambahAksi(MnPotongan,"/picture/3440908_ecommerce_label_price_shop_shopping_icon.png",()->MnPotonganActionPerformed(null));
+        panelInfoPasien.tambahAksi(MnUbahLamaInap,"/picture/6090058_bed_rent_room_icon.png",()->MnUbahLamaInapActionPerformed(null));
+        panelInfoPasien.tambahTombol(BtnUpdateTarifKelas); // RSPK: Update & Ekspor Rincian pindah ke panel
+        panelInfoPasien.tambahTombol(BtnEksporRincian);
         //this.setLocation(8,1);
         //setSize(891,640);
 
@@ -338,12 +351,12 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         });
 
         //tambahan biaya
-        Object[] rowTambahan={"Tambahan Biaya","Besar Biaya"};
+        Object[] rowTambahan={"Tambahan Biaya","Besar Biaya","Tanggal"}; // RSPK 20261219: + Tanggal (tabel tambahan_biaya_tgl)
         tabModeTambahan=new DefaultTableModel(null,rowTambahan){
-              @Override 
+              @Override
               public boolean isCellEditable(int rowIndex, int colIndex){return true;}
              Class[] types = new Class[] {
-                java.lang.Object.class, java.lang.Object.class
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
              };
              @Override
              public Class getColumnClass(int columnIndex) {
@@ -356,15 +369,26 @@ public class DlgBilingRanap extends javax.swing.JDialog {
         tbTambahan.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbTambahan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < 3; i++) {
             TableColumn column = tbTambahan.getColumnModel().getColumn(i);
             if(i==0){
                 column.setPreferredWidth(300);
             }else if(i==1){
                 column.setPreferredWidth(150);
+            }else if(i==2){
+                column.setPreferredWidth(250);
             }
         }
         tbTambahan.setDefaultRenderer(Object.class, new WarnaTable());
+        // RSPK 20261219: kolom Tanggal = pilihan tanggal tindakan pasien (bisa diketik), diisi ulang di tampilTambahan()
+        tbTambahan.getColumnModel().getColumn(2).setCellEditor(new javax.swing.DefaultCellEditor(pilihTanggalTambahan){
+            @Override
+            public Object getCellEditorValue(){
+                Object v=super.getCellEditorValue();
+                String t=TanggalTambahanBiaya.normalisasi(v);
+                return t!=null?t:(v==null?"":v.toString().trim());
+            }
+        });
         
         //potongan biaya
         Object[] rowPotongan={"Potongan Biaya","Besar Potongan"};
@@ -3436,17 +3460,33 @@ private void norawattambahanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST
 }//GEN-LAST:event_norawattambahanKeyPressed
 
 private void BtnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnTambahActionPerformed
-    tabModeTambahan.addRow(new Object[]{"",""});
+    // RSPK 20261219: tanggal awal = tanggal input (hari ini); bisa dipilih dari tanggal tindakan pasien
+    tabModeTambahan.addRow(new Object[]{"","",java.time.LocalDate.now().toString()});
 }//GEN-LAST:event_BtnTambahActionPerformed
 
 private void BtnSimpan3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpan3ActionPerformed
+    if(tbTambahan.isEditing()){
+        tbTambahan.getCellEditor().stopCellEditing();
+    }
     if(norawattambahan.getText().trim().equals("")||(tbTambahan.getRowCount()<=0)){
         Valid.textKosong(norawattambahan,"Data");
     }else{
+        // RSPK 20261219: tanggal harus sah (yyyy-MM-dd / dd-MM-yyyy) atau dikosongkan
+        for(int r=0;r<tbTambahan.getRowCount();r++){
+            String tgl=tbTambahan.getValueAt(r,2)==null?"":tbTambahan.getValueAt(r,2).toString().trim();
+            if(!tgl.equals("")&&(TanggalTambahanBiaya.normalisasi(tgl)==null)){
+                JOptionPane.showMessageDialog(rootPane,"Tanggal \""+tgl+"\" pada "+tbTambahan.getValueAt(r,0)+" tidak sah.\nGunakan format tahun-bulan-tanggal, mis. "+java.time.LocalDate.now());
+                tbTambahan.changeSelection(r,2,false,false);
+                return;
+            }
+        }
         for(int r=0;r<tbTambahan.getRowCount();r++){
             if(Valid.SetAngka(tbTambahan.getValueAt(r,1).toString())>0){
                 Sequel.menyimpan("tambahan_biaya","'"+norawattambahan.getText()+"','"+tbTambahan.getValueAt(r,0).toString()+
                         "','"+tbTambahan.getValueAt(r,1).toString()+"'","Tambahan Biaya");
+                // RSPK 20261219: tanggal ke tabel pendamping (baris lama yang tanggalnya diubah ikut tersimpan)
+                TanggalTambahanBiaya.simpan(koneksi,norawattambahan.getText(),tbTambahan.getValueAt(r,0).toString(),
+                        TanggalTambahanBiaya.normalisasi(tbTambahan.getValueAt(r,2)));
             }
         }
         isRawat();
@@ -5039,8 +5079,8 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             
             if(i==0){ fungsi.DiskonPenjamin.terapkan(TNoRw.getText(),"Ranap"); }
             String infoDiskon=fungsi.DiskonPenjamin.ringkasan(TNoRw.getText(),"Ranap");
-            LblDiskonJenisBayar.setText(infoDiskon.equals("")?"Diskon Jenis Bayar : tidak ada":"Diskon Jenis Bayar : "+infoDiskon);
-            LblDiskonJenisBayar.setPreferredSize(null); panelGlass1.revalidate(); panelGlass1.repaint();
+            panelInfoPasien.isi(TNoRw.getText());
+            panelInfoPasien.setDiskon(infoDiskon.equals("")?"tidak ada":infoDiskon); // RSPK 20261219: di bawah Alamat pasien
             
             pscarirm=koneksi.prepareStatement("select reg_periksa.no_rkm_medis from reg_periksa where reg_periksa.no_rawat=?");
             try {
@@ -5386,6 +5426,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
 
     private void prosesCariObat(String norawat) {
         boolean obatnonok=false,obatok=false;
+        double sevook=0; // RSPK: Sevoflurane (Tambahan Biaya) yang ditampilkan di kelompok operasi, hanya untuk teks total
         double[] persenDiskon=fungsi.DiskonPenjamin.persenTerpasang(norawat,"Ranap");
         java.util.Map<String,double[]> diskonObat=fungsi.DiskonPenjamin.diskonBarisBilling(norawat,persenDiskon[0],persenDiskon[1]);
         subttl=0;
@@ -5520,6 +5561,23 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         subttlok=subttlok+totalbaris;
                     }
                 }
+                // RSPK 20261219: Sevoflurane yang diketik di Tambahan Biaya ditampilkan di kelompok Obat, Alkes & BHP Operasi.
+                // Status baris tetap "Tambahan" -> total per status, jurnal, simpan billing & nota tidak berubah;
+                // prosesCariTambahan melewati baris ini agar tidak tampil dobel.
+                for(Object[] sv:tambahanObatOK(norawat)){
+                    if(grupok==false){
+                        grupok=true;
+                        if(subttl>0){
+                            obatnonok=true;
+                            tabModeRwJlDr.addRow(new Object[]{true,"","Total Obat & BHP : "+angka0(subttl),"",null,null,null,null,"TtlObat"});
+                        }
+                        x++;
+                        tabModeRwJlDr.addRow(new Object[]{true,x+". Obat, Alkes & BHP Operasi",":","",null,null,null,null,"Obat"});
+                    }
+                    tabModeRwJlDr.addRow(new Object[]{true,"                           ",sv[0],":",sv[1],1,0,sv[1],"Tambahan"});
+                    subttlok=subttlok+(double)sv[1];
+                    sevook=sevook+(double)sv[1];
+                }
                 // RSPK: subtotal kelompok Obat, Alkes & BHP Operasi (depo OK01)
                 if(grupok){
                     obatok=true;
@@ -5540,11 +5598,11 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             System.out.println("Notifikasi : "+e);
         }
         
-        if(subttl>1){
-            ttlobat=subttl;
+        if((subttl+sevook)>1){
+            ttlobat=subttl; // tanpa Sevoflurane Tambahan Biaya (dasar PPN obat)
             if(obatnonok&&obatok){
                 // RSPK: dua kelompok sudah punya subtotal masing-masing; ini total keduanya
-                tabModeRwJlDr.addRow(new Object[]{true,"","Total Semua Obat, Alkes & BHP : "+angka0(subttl),"",null,null,null,null,"TtlObat"});
+                tabModeRwJlDr.addRow(new Object[]{true,"","Total Semua Obat, Alkes & BHP : "+angka0(subttl+sevook),"",null,null,null,null,"TtlObat"});
             }else if(!obatok){
                 tabModeRwJlDr.addRow(new Object[]{true,"","Total Obat & BHP : "+angka0(subttl),"",null,null,null,null,"TtlObat"});
             }
@@ -5601,9 +5659,9 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             if(pengaturanbillingranap.getTampilkanPpnObatRanap().equals("Yes")){
                 ppnobat=Math.round((ttlobat+ttlretur)*0.11);
                 tabModeRwJlDr.addRow(new Object[]{true,"","PPN Obat",":",ppnobat,1,0,ppnobat,"Obat"});
-                tabModeRwJlDr.addRow(new Object[]{true,"","Total Obat Bersih : "+Valid.SetAngka3(ttlobat+ttlretur+ppnobat),"",null,null,null,null,"TtlRetur Obat"});
+                tabModeRwJlDr.addRow(new Object[]{true,"","Total Obat Bersih : "+Valid.SetAngka3(ttlobat+ttlretur+ppnobat+sevook),"",null,null,null,null,"TtlRetur Obat"});
             }else{
-                tabModeRwJlDr.addRow(new Object[]{true,"","Total Obat Bersih : "+Valid.SetAngka3(ttlobat+ttlretur),"",null,null,null,null,"TtlRetur Obat"});
+                tabModeRwJlDr.addRow(new Object[]{true,"","Total Obat Bersih : "+Valid.SetAngka3(ttlobat+ttlretur+sevook),"",null,null,null,null,"TtlRetur Obat"});
             }            
         } 
         
@@ -6021,6 +6079,14 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         MnReturJual.setEnabled(akses.getretur_dari_pembeli());
         MnHapusTagihan.setEnabled(akses.gethapus_nota_salah());
         MnPenjab.setEnabled(akses.getregistrasi());
+        panelInfoPasien.setUbahPenjabEnabled(akses.getregistrasi());
+        panelInfoPasien.setDiagnosaEnabled(akses.getdiagnosa_pasien());
+        panelInfoPasien.setInfoPasienEnabled(akses.getpasien());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.OBAT,akses.getberi_obat());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.RALAN,akses.gettindakan_ralan());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.RANAP,akses.gettindakan_ranap());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.LAB,akses.getperiksa_lab());
+        panelInfoPasien.setIzin(PanelInfoPasienBilling.RADIOLOGI,akses.getperiksa_radiologi());
         MnTagihanOperasi.setEnabled(akses.getoperasi());
         MnDataObat.setEnabled(akses.getberi_obat());
         MnDataResepPulang.setEnabled(akses.getresep_pulang());
@@ -6723,22 +6789,50 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         }
     }
 
-    private void prosesCariTambahan(String norawat) {             
-             x++;  
+    /** RSPK 20261219: Biaya Tambahan yang tampil di kelompok Obat, Alkes & BHP Operasi (pola di NotaPAMAExcel, = nota PHP). */
+    private static boolean isTambahanObatOK(String nama){
+        return NotaPAMAExcel.isTambahanObatOK(nama);
+    }
+
+    /** RSPK 20261219: Biaya Tambahan Sevoflurane milik no.rawat ini: {nama, besar}. */
+    private java.util.List<Object[]> tambahanObatOK(String norawat){
+        java.util.List<Object[]> hasil=new java.util.ArrayList<>();
+        try(PreparedStatement ps=koneksi.prepareStatement(sqlpstambahanbiaya)){
+            ps.setString(1,norawat);
+            try(ResultSet rs=ps.executeQuery()){
+                while(rs.next()){
+                    if(isTambahanObatOK(rs.getString("nama_biaya"))){
+                        hasil.add(new Object[]{rs.getString("nama_biaya"),rs.getDouble("besar_biaya")});
+                    }
+                }
+            }
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
+        }
+        return hasil;
+    }
+
+    private void prosesCariTambahan(String norawat) {
+             x++;
              subttl=0;
              try {
                 pstambahanbiaya=koneksi.prepareStatement(sqlpstambahanbiaya);
                 try {
                     pstambahanbiaya.setString(1,norawat);
                     rstambahanbiaya=pstambahanbiaya.executeQuery();
-                    rstambahanbiaya.last();
-                    if(rstambahanbiaya.getRow()>0){
-                        tabModeRwJlDr.addRow(new Object[]{true,"Tambahan Biaya",":","",null,null,null,null,"Tambahan"});     
+                    // RSPK 20261219: Sevoflurane sudah tampil di kelompok Obat, Alkes & BHP Operasi
+                    int jmltambahan=0;
+                    while(rstambahanbiaya.next()){
+                        if(!isTambahanObatOK(rstambahanbiaya.getString("nama_biaya"))) jmltambahan++;
+                    }
+                    if(jmltambahan>0){
+                        tabModeRwJlDr.addRow(new Object[]{true,"Tambahan Biaya",":","",null,null,null,null,"Tambahan"});
                     }else{
-                        tabModeRwJlDr.addRow(new Object[]{false,"Tambahan Biaya",":","",null,null,null,null,"Tambahan"});     
+                        tabModeRwJlDr.addRow(new Object[]{false,"Tambahan Biaya",":","",null,null,null,null,"Tambahan"});
                     }
                     rstambahanbiaya.beforeFirst();
-                    while(rstambahanbiaya.next()){                    
+                    while(rstambahanbiaya.next()){
+                        if(isTambahanObatOK(rstambahanbiaya.getString("nama_biaya"))) continue;
                         tabModeRwJlDr.addRow(new Object[]{true,"                           ",rstambahanbiaya.getString("nama_biaya"),":",
                                    rstambahanbiaya.getDouble("besar_biaya"),1,0,rstambahanbiaya.getDouble("besar_biaya"),"Tambahan"});
                         subttl=subttl+rstambahanbiaya.getDouble("besar_biaya");
@@ -6802,14 +6896,25 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     public void tampilTambahan(String NoRawat) {
         norawattambahan.setText(NoRawat);
         Valid.tabelKosong(tabModeTambahan);
+        // RSPK 20261219: pilihan kolom Tanggal = tanggal tindakan pasien ini (+ hari ini)
+        pilihTanggalTambahan.removeAllItems();
+        String hariIni=java.time.LocalDate.now().toString();
+        boolean adaHariIni=false;
+        for(String t:TanggalTambahanBiaya.tanggalTindakan(koneksi,NoRawat)){
+            pilihTanggalTambahan.addItem(t);
+            if(t.startsWith(hariIni)) adaHariIni=true;
+        }
+        if(!adaHariIni) pilihTanggalTambahan.insertItemAt(hariIni+" (Hari ini)",0);
+        java.util.Map<String,String> tanggal=TanggalTambahanBiaya.baca(koneksi,NoRawat);
         try{
             pstambahanbiaya=koneksi.prepareStatement(sqlpstambahanbiaya);
             try {
                 pstambahanbiaya.setString(1,norawattambahan.getText());
                 rstambahanbiaya=pstambahanbiaya.executeQuery();
                 while(rstambahanbiaya.next()){
-                    tabModeTambahan.addRow(new Object[]{rstambahanbiaya.getString(1),rstambahanbiaya.getString(2)});
-                }  
+                    String tgl=tanggal.get(TanggalTambahanBiaya.kunci(rstambahanbiaya.getString(1)));
+                    tabModeTambahan.addRow(new Object[]{rstambahanbiaya.getString(1),rstambahanbiaya.getString(2),tgl==null?"":tgl});
+                }
             } catch (Exception e) {
                 System.out.println("Notifikasi : "+e);
             } finally{

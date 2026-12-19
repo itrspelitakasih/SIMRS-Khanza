@@ -40,7 +40,8 @@ import javax.swing.table.TableModel;
 public final class EksporRincianPerTanggal {
     private static final String TANPA_TANGGAL="~";
     private static final String[] URUTAN_KELOMPOK={
-        "Tindakan","Laboratorium","Radiologi","Operasi","Obat & BHP","Alkes & BHP","Obat, Alkes & BHP Operasi","Retur Obat","Resep Pulang"
+        "Tindakan","Laboratorium","Radiologi","Operasi","Obat & BHP","Alkes & BHP","Obat, Alkes & BHP Operasi","Retur Obat","Resep Pulang",
+        "Tambahan Biaya" // RSPK 20261219: Biaya Tambahan yang diberi tanggal
     };
     /** status baris billing yang kolom Tambahan-nya (ketikan kasir) tidak ikut terbaca dari tabel transaksi */
     private static final Set<String> STATUS_TAMBAHAN_KASIR=new HashSet<>(Arrays.asList(
@@ -77,6 +78,8 @@ public final class EksporRincianPerTanggal {
     private final boolean ralan,ranap;
     /** tanggal (yyyy-MM-dd) -> kelompok -> baris */
     private final TreeMap<String,Map<String,List<Baris>>> perTanggal=new TreeMap<>();
+    /** RSPK 20261219: no. rawat yang dikumpulkan (ibu & bayi), untuk mencari tanggal operasi */
+    private final List<String> daftarRawat=new ArrayList<>();
 
     private EksporRincianPerTanggal(String jenis,boolean ralan,boolean ranap){
         this.ranapMode=jenis.equals("Ranap");
@@ -174,6 +177,7 @@ public final class EksporRincianPerTanggal {
     // ===================== pengumpulan data per tanggal =====================
 
     private void kumpulkanSemua(String noRawat,String akhiran) throws Exception {
+        daftarRawat.add(noRawat);
         if(ralan){
             tindakan(noRawat,akhiran,"rawat_jl_dr","jns_perawatan",true,"t.biaya_rawat");
             tindakan(noRawat,akhiran,"rawat_jl_drpr","jns_perawatan",true,"t.biaya_rawat");
@@ -314,12 +318,56 @@ public final class EksporRincianPerTanggal {
         daftar.add(b);
     }
 
+    private Map<String,String> tglTambahan=null;
+    private String tglOperasi=null;
+
+    /**
+     * RSPK 20261219: billing ranap -> Biaya Tambahan dipindah dari "Biaya Lain (tanpa tanggal)" ke tanggalnya:
+     * tanggal isian petugas (tambahan_biaya_tgl) bila ada; bila kosong, Sevoflurane & Jasa Tim memakai tanggal operasi
+     * (sama dengan nota & sheet Per Kelompok). Kelompok: Sevoflurane -> Obat, Alkes & BHP Operasi, Jasa Tim -> Operasi,
+     * lainnya -> Tambahan Biaya. Total tidak berubah. Kembalian {tanggal, kelompok}, null bila tetap tanpa tanggal.
+     */
+    private String[] tujuanTambahan(TableModel m,int r){
+        if(!ranapMode||!"Tambahan".equals(String.valueOf(m.getValueAt(r,8)))||!(m.getValueAt(r,7) instanceof Number)){
+            return null;
+        }
+        String nama=teks(m.getValueAt(r,2));
+        String kelompok=NotaPAMAExcel.isTambahanObatOK(nama)?"Obat, Alkes & BHP Operasi":
+                (NotaPAMAExcel.isTambahanJasaTim(nama)?"Operasi":"Tambahan Biaya");
+        if(tglTambahan==null){
+            tglTambahan=TanggalTambahanBiaya.baca(koneksi,daftarRawat.toArray(new String[0]));
+        }
+        String tgl=tglTambahan.get(TanggalTambahanBiaya.kunci(nama));
+        if(tgl==null){
+            if(kelompok.equals("Tambahan Biaya")){
+                return null;
+            }
+            if(tglOperasi==null){
+                tglOperasi=NotaPAMAExcel.tanggalOperasi(koneksi,daftarRawat.toArray(new String[0]));
+            }
+            tgl=tglOperasi;
+        }
+        return new String[]{tgl,kelompok};
+    }
+
+    private void pindahTambahanOperasi(TableModel m){
+        for(int r=0;r<m.getRowCount();r++){
+            String[] tujuan=tujuanTambahan(m,r);
+            if(tujuan==null){
+                continue;
+            }
+            String item=teks(m.getValueAt(r,2)).trim();
+            tambah(tujuan[0],tujuan[1],new Baris("Tambahan Biaya",item,angka(m.getValueAt(r,4)),angka(m.getValueAt(r,5)),
+                    0,((Number)m.getValueAt(r,7)).doubleValue()));
+        }
+    }
+
     /** biaya tanpa tanggal, diambil dari tabel billing */
-    private static List<Baris> biayaLain(TableModel m){
+    private List<Baris> biayaLain(TableModel m){
         List<Baris> hasil=new ArrayList<>();
         for(int r=0;r<m.getRowCount();r++){
             String st=String.valueOf(m.getValueAt(r,8));
-            if(st.startsWith("Ttl")){
+            if(st.startsWith("Ttl")||(tujuanTambahan(m,r)!=null)){
                 continue;
             }
             String ket=teks(m.getValueAt(r,1));
@@ -394,6 +442,7 @@ public final class EksporRincianPerTanggal {
     private double tulisPerTanggal(org.apache.poi.ss.usermodel.Sheet sh,Gaya g,TableModel m,String[][] identitas,String judul,double totalRincian){
         int b=tulisKepala(sh,g,judul,identitas);
         double total=0;
+        pindahTambahanOperasi(m);
         for(Map.Entry<String,Map<String,List<Baris>>> tgl:perTanggal.entrySet()){
             String label=labelTanggal(tgl.getKey());
             org.apache.poi.ss.usermodel.Row row=sh.createRow(b++);

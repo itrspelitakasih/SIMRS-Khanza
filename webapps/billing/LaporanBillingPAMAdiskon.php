@@ -27,7 +27,11 @@
  // Kode kategori_perawatan yang selalu masuk Lain-lain bagian bawah (mis. KP026 = Administrasi)
  $KATEGORI_AKHIR = array('KP026');
  // Tindakan / biaya tambahan yang namanya cocok selalu masuk PELAYANAN MEDIS (mengalahkan aturan di atas)
- $PAKSA_MEDIS = '/Jasa\s+Tim\b/i';
+ $PAKSA_MEDIS = '/Jasa\w*\s+Tim\b|racik/i';   // RSPK 20261215: biaya tambahan racik (mis. "Biaya Racik Cream") masuk Pelayanan Medis
+ // RSPK 20261219: Jasa Tim dari Biaya Tambahan dicetak pada tanggal operasi (juga salah ketik "Jasas Tim")
+ $POLA_JASA_TIM = '/Jasa\w*\s+Tim\b/i';
+ // RSPK 20261219: Biaya Tambahan Sevoflurane (juga salah ketik "Sevolfurane") masuk Obat, Alkes & BHP Operasi pada tanggal operasi
+ $TAMBAHAN_OBAT_OK = '/sev\w*rane/i';
  // Kwitansi dicetak sebagai halaman pertama sebelum nota perincian
  $TAMPILKAN_KWITANSI = true;
  $KOTA_KWITANSI      = 'Sangatta';      // kota pada "Sangatta, 04 Oktober 2026"
@@ -138,6 +142,41 @@
      return $cache[$sebut];
  }
 
+ function tanggalOperasi($inrawat){
+     // RSPK 20261219: Biaya Tambahan tidak punya tanggal. Item operasi yang diketik di sana (Jasa Tim, Sevoflurane) diberi
+     // tanggal operasi = tanggal paling awal dari jadwal operasi, paket obat/BHP operasi, obat depo OK01, atau tindakan
+     // ranap bernama "operasi" (mis. BHP Operasi). Bila tidak ada sama sekali: tanpa tanggal (di akhir).
+     static $cache = array();
+     if(!isset($cache[$inrawat])){
+         $tgl = getOne("select ifnull(min(tgl),'') from (".
+             "select date(tgl_operasi) as tgl from operasi where no_rawat in ($inrawat) union all ".
+             "select date(tanggal) from beri_obat_operasi where no_rawat in ($inrawat) union all ".
+             "select tgl_perawatan from detail_pemberian_obat where kd_bangsal='OK01' and no_rawat in ($inrawat) union all ".
+             "select r.tgl_perawatan from rawat_inap_dr r inner join jns_perawatan_inap j on r.kd_jenis_prw=j.kd_jenis_prw where r.no_rawat in ($inrawat) and j.nm_perawatan like '%operasi%' union all ".
+             "select r.tgl_perawatan from rawat_inap_drpr r inner join jns_perawatan_inap j on r.kd_jenis_prw=j.kd_jenis_prw where r.no_rawat in ($inrawat) and j.nm_perawatan like '%operasi%' union all ".
+             "select r.tgl_perawatan from rawat_inap_pr r inner join jns_perawatan_inap j on r.kd_jenis_prw=j.kd_jenis_prw where r.no_rawat in ($inrawat) and j.nm_perawatan like '%operasi%') x");
+         $cache[$inrawat] = ($tgl!="")?$tgl:"9999-12-31";
+     }
+     return $cache[$inrawat];
+ }
+
+ function tanggalTambahan($inrawat,$nama){
+     // RSPK 20261219: tanggal Biaya Tambahan yang diisi petugas di form Tambah Biaya (tabel tambahan_biaya_tgl);
+     // bila kosong (data lama / tabel belum ada) memakai tanggal operasi.
+     static $peta = null;
+     if($peta===null){
+         $peta = array();
+         if(getOne("show tables like 'tambahan_biaya_tgl'")!=""){
+             $h = bukaquery("select nama_biaya,tanggal from tambahan_biaya_tgl where no_rawat in ($inrawat)");
+             while($t = mysqli_fetch_array($h)){
+                 $peta[strtolower(rtrim($t['nama_biaya']))] = $t['tanggal'];
+             }
+         }
+     }
+     $k = strtolower(rtrim($nama));
+     return isset($peta[$k])?$peta[$k]:tanggalOperasi($inrawat);
+ }
+
  function petaTindakan($nama,$kdkategori){
      // Hasil: array(kelompok, label, urutan aturan) -- urutan dipakai untuk mengurutkan baris Lain-lain
      global $PETA_TINDAKAN,$KATEGORI_AKHIR,$PAKSA_MEDIS;
@@ -206,6 +245,101 @@
      }
      return 4;
  }
+// RSPK 20261219: BHP Operasi (barang depo OK01 + retur, paket obat/BHP operasi, Sevoflurane dari Biaya Tambahan)
+// dicetak di akhir tiap tanggal: judul tebal "BHP Operasi" tanpa harga (index 8), lalu rincian item beserta harganya
+// (index 9 = menjorok). Total tidak berubah karena judul bernilai kosong.
+function susunBhpOk($daftar, $obatok)
+{
+    $daftar = rapiDaftarObat($daftar);
+    $obatok = rapiDaftarObat($obatok);
+    $bhpok = array();
+    foreach (urutkanObat($obatok) as $b) {
+        $bhpok[$b[0]][] = $b;
+    }
+    ksort($bhpok);
+    $susun = array();
+    foreach (urutkanObat($daftar) as $b) {
+        foreach (array_keys($bhpok) as $t) {
+            if ($t >= $b[0]) break;
+            blokBhpOk($susun, $t, $bhpok[$t]);
+            unset($bhpok[$t]);
+        }
+        $susun[] = $b;
+    }
+    foreach ($bhpok as $t => $isi) {
+        blokBhpOk($susun, $t, $isi);
+    }
+    return $susun;
+}
+function blokBhpOk(&$susun, $t, $isi)
+{
+    $susun[] = array($t, "BHP Operasi", "", "", null, 9, 0, false, true);
+    foreach ($isi as $o) {
+        $susun[] = array($t, $o[1], $o[2], $o[3], $o[4], 9, 0, false, false, true);
+    }
+}
+// RSPK 20261219: nama barang dari databarang ditulis HURUF BESAR SEMUA; di nota dirapikan jadi kapital awal tiap kata,
+// satuan sesudah angka ditulis kecil (500 ml, 8 mg, 10 cc, 50mg/ml), singkatan tetap kapital (RL, NS, BD, IV, D5, NaCl).
+// Nama yang sudah memakai huruf kecil (tindakan "BHP Kecil", "Sevoflurane") dibiarkan apa adanya.
+function rapiNamaObat($nama)
+{
+    static $khusus = array('NACL' => 'NaCl', 'KCL' => 'KCl', 'HCL' => 'HCl', 'CACL' => 'CaCl', 'MGSO' => 'MgSO');
+    // satuan sesudah angka; G = ukuran jarum (23G) bila nama barang jarum/kateter, selain itu gram (189 g)
+    static $satuan = array('ML' => 'ml', 'MG' => 'mg', 'MCG' => 'mcg', 'CC' => 'cc', 'GR' => 'gr', 'GRAM' => 'gram', 'KG' => 'kg',
+                           'IU' => 'IU', 'UI' => 'UI', 'MEQ' => 'mEq', 'MMOL' => 'mmol', 'CM' => 'cm', 'MM' => 'mm', 'MTR' => 'mtr',
+                           'M' => 'm', 'G' => 'g', 'L' => 'L', 'GTT' => 'gtt', 'FR' => 'Fr', 'S' => "'s", 'TAB' => 'tab', 'CAPS' => 'caps');
+    static $tetap  = array('IV', 'IM', 'LMA', 'OK', 'ETT', 'ORS', 'DHA', 'EDTA', 'USP', 'UV', 'IUD', 'EKG', 'ECG', 'PE', 'OTC', 'ASI',
+                           'AA', 'EO', 'ICU', 'USG', 'IPV', 'UDV', 'OM', 'BCG', 'DPT', 'OPV', 'TT', 'HB', 'MR', 'XR', 'SR', 'CR', 'DS', 'DD');
+    $teks  = (string)$nama;
+    $awal  = '';
+    if (preg_match('/^(\s*Retur\s+)(.*)$/s', $teks, $m)) {
+        $awal = $m[1];
+        $teks = $m[2];
+    }
+    $teks = preg_replace('/(\d\s*[A-Z]*\s*)x(\s*\d)/', '$1X$2', $teks); // 4M x 10CM
+    $jarum = preg_match('/NEEDLE|JARUM|CATH|SPINAL|NOVOFINE|IV ?CAT/', $teks);
+    if ((trim($teks) === '') || preg_match('/[a-z]/', $teks) || !preg_match('/[A-Z]{2}/', $teks)) return $nama;
+    $bag = preg_split('/([A-Z]+)/', $teks, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $ukuran = false; // kata sebelumnya angka/satuan (untuk "10 CM X 4,5 M")
+    for ($i = 1; $i < count($bag); $i += 2) {
+        $w = $bag[$i];
+        $sebelum = $bag[$i - 1];
+        $sesudah = isset($bag[$i + 1]) ? $bag[$i + 1] : '';
+        $angkaSesudah = preg_match('/^\s*\d/', $sesudah);
+        $angkaRapat   = preg_match('/\d$/', $sebelum);
+        $angkaDekat   = preg_match('/\d\s*$/', $sebelum) || preg_match('/\d\s*[A-Za-z]*\/$/', $sebelum);
+        $ukuranLalu   = $ukuran && preg_match('/^\s*$/', $sebelum);
+        $ukuran = false;
+        if (($w === 'X') && ($angkaDekat || $ukuranLalu) && $angkaSesudah) {
+            $bag[$i] = 'x';                                  // 5X6 CM, 10 CM X 4,5 M
+        } else if (preg_match('/^(CM|MM|M|G)X$/', $w, $u) && $angkaDekat && $angkaSesudah) {
+            $bag[$i] = (($u[1] === 'G') && $jarum ? 'G' : $satuan[$u[1]]) . 'x'; // 3CMX5CM, 31GX5MM
+        } else if (($w === 'G') && $angkaDekat && $jarum) {
+            $bag[$i] = 'G';                                  // ukuran jarum 23G, 32 G
+            $ukuran = true;
+        } else if (isset($satuan[$w]) && $angkaDekat && !preg_match('/^\d/', $sesudah)) {
+            $bag[$i] = $satuan[$w];                          // 500 ML, 50MG/ML, 14 FR, 10S
+            if ($w === 'S') $bag[$i - 1] = rtrim($sebelum);  // 100 S -> 100's
+            $ukuran = true;
+        } else if (isset($khusus[$w])) {
+            $bag[$i] = $khusus[$w];
+        } else if (preg_match('/^\d/', $sesudah) || $angkaRapat) {
+            // menempel angka (D5, B12, 3TC, 2WAY): biarkan kapital
+        } else if (in_array($w, $tetap) || !preg_match('/[AEIOUY]/', $w)) {
+            // singkatan tanpa huruf hidup (RL, NS, BD) atau daftar tetap: biarkan kapital
+        } else {
+            $bag[$i] = ucfirst(strtolower($w));
+        }
+    }
+    return $awal . implode('', $bag);
+}
+function rapiDaftarObat($daftar)
+{
+    foreach ($daftar as $i => $b) {
+        if (isset($b[1])) $daftar[$i][1] = rapiNamaObat($b[1]);
+    }
+    return $daftar;
+}
  function urutkanObat($baris){
      foreach($baris as $i=>$b){
          $baris[$i][6] = $i;
@@ -604,7 +738,7 @@
                 }
                 // Jumlah tindakan hanya ditulis bila lebih dari 1 (mis. "Observasi <2 Jam 3"); injeksi selalu ditulis banyak pemberiannya
                 foreach($medis as $i=>$b){
-                    $medis[$i][2] = (($b[2]>1)||preg_match('/injek/i',$b[1]))?qtyNota($b[2]):"";
+                    $medis[$i][2] = (($b[2]>1)||preg_match('/injek|nebu/i',$b[1]))?qtyNota($b[2]):"";
                 }
                 $lab  = urutkanTanggal($lab);
                 $radiologi = urutkanTanggal($radiologi);
@@ -708,8 +842,10 @@
                                 $penutup[] = array("",namaPotongan($nama),"","",$r['totalbiaya']);
                                 break;
                             default:
-                                if(preg_match($PAKSA_MEDIS,$nama)){
-                                    $medis[] = array("9999-12-31",$nama,"","",$r['totalbiaya'],0);
+                                if(preg_match($TAMBAHAN_OBAT_OK,$nama)){
+                                    $obatok[] = array(tanggalTambahan($inrawat,$nama),$nama,"","",$r['totalbiaya'],8,0,false);
+                                }else if(preg_match($PAKSA_MEDIS,$nama)){
+                                    $medis[] = array(preg_match($POLA_JASA_TIM,$nama)?tanggalTambahan($inrawat,$nama):"9999-12-31",$nama,"","",$r['totalbiaya'],0);
                                 }else if(preg_match($TAMBAHAN_ALKES,$nama)){
                                     $alkes[] = array("9999-12-31",$nama,"","",$r['totalbiaya'],8);
                                 }else{
@@ -723,8 +859,10 @@
                     }
                     $hasil = bukaquery("select nama_biaya,besar_biaya from tambahan_biaya where no_rawat in ($inrawat)");
                     while($r = mysqli_fetch_array($hasil)){
-                        if(preg_match($PAKSA_MEDIS,$r['nama_biaya'])){
-                            $medis[] = array("9999-12-31",trim($r['nama_biaya']),"","",$r['besar_biaya'],0);
+                        if(preg_match($TAMBAHAN_OBAT_OK,$r['nama_biaya'])){
+                            $obatok[] = array(tanggalTambahan($inrawat,$r['nama_biaya']),trim($r['nama_biaya']),"","",$r['besar_biaya'],8,0,false);
+                        }else if(preg_match($PAKSA_MEDIS,$r['nama_biaya'])){
+                            $medis[] = array(preg_match($POLA_JASA_TIM,$r['nama_biaya'])?tanggalTambahan($inrawat,$r['nama_biaya']):"9999-12-31",trim($r['nama_biaya']),"","",$r['besar_biaya'],0);
                         }else if(preg_match($TAMBAHAN_ALKES,$r['nama_biaya'])){
                             $alkes[] = array("9999-12-31",trim($r['nama_biaya']),"","",$r['besar_biaya'],8);
                         }else{
@@ -774,6 +912,7 @@
                 foreach($rekapawal as $nama=>$v){
                     $lain[] = array("",$nama,"","",$v[1]);
                 }
+                $tambahan = rapiDaftarObat($tambahan); // RSPK 20261219: nama Tambahan Biaya huruf besar semua dirapikan
                 $lain = array_merge($lain,$tambahan);
                 if(count($perawatan)>0){
                     $lain[] = array("judul","Biaya Perawatan".(($tglmasuk!="")?" tgl ".tglNota($tglmasuk)." - ".tglNota($tglkeluar):"")." :","","",0);
@@ -848,7 +987,7 @@
                     }
                     foreach($obatok as $i=>$b){
                         $p = $b[7] ? $persenalkes : $persenobat;
-                        if(($p<=0)||in_array($b[1],$tidakdiskon)) continue;
+                        if(($p<=0)||($b[5]==8)||in_array($b[1],$tidakdiskon)) continue; // RSPK 20261219: Sevoflurane dari Biaya Tambahan (8) tidak didiskon
                         $baru = (float)$b[4]-round(round((float)$b[4]*$p/100,2)); // diskon per obat 2 desimal, 0,5 dianggap 1
                         $potongan += $baru-(float)$b[4];
                         $obatok[$i][4] = $baru;
@@ -871,18 +1010,9 @@
                 // Pelayanan Medis: tetap dikelompokkan per tanggal, di tiap tanggal visite ditaruh paling atas
                 $medis = urutkanMedis($medis);
 
-                // BHP Operasi: barang dari depo OK01 (retur ikut dikurangkan) + paket obat/BHP operasi digabung
-                // menjadi satu baris tebal "BHP Operasi" di akhir tanggalnya (index 8 = cetak tebal)
-                $bhpok = array();
-                foreach($obatok as $b){
-                    if(!isset($bhpok[$b[0]])) $bhpok[$b[0]] = 0;
-                    $bhpok[$b[0]] += (float)$b[4];
-                }
-                foreach($bhpok as $tgl=>$ttl){
-                    if($ttl!=0) $alkes[] = array($tgl,"BHP Operasi","","",$ttl,9,0,false,true);
-                }
+                $obat = rapiDaftarObat($obat);
+                $alkes = susunBhpOk($alkes, $obatok); // RSPK 20261219: blok BHP Operasi + rincian di akhir tanggalnya
                 $obatok = array();
-                $alkes = urutkanObat($alkes);
                 // Jasa Tim Bedah / Anestesi tanpa jumlah, hanya nama dokter
                 foreach($medis as $i=>$b){
                     if(preg_match('/^Jasa Tim /',$b[1])) $medis[$i][2] = "";
@@ -1054,7 +1184,7 @@
                         }else{
                             $tgltampil  = ($b[0]!==$tglsebelum)?tglNota($b[0]):"";
                             $tglsebelum = $b[0];
-                            echo "<tr><td>".$tgltampil."</td><td>".(!empty($b[8])?"<b>".isiNota($b[1])."</b>":isiNota($b[1]))."</td><td class='kanan'>".isiNota($b[2])."</td><td>&nbsp;".isiNota($b[3])."</td><td class='kanan'>".rpNota($b[4])."</td></tr>";
+                            echo "<tr><td>".$tgltampil."</td><td" . (!empty($b[9]) ? " style='padding-left:14px'" : "") . ">" . (!empty($b[8]) ? "<b>" . isiNota($b[1]) . "</b>" : isiNota($b[1]))."</td><td class='kanan'>".isiNota($b[2])."</td><td>&nbsp;".isiNota($b[3])."</td><td class='kanan'>".(($b[4] === null) ? "" : rpNota($b[4]))."</td></tr>";
                         }
                     }
                     echo "<tr class='spasi'><td colspan='5'></td></tr>

@@ -34,7 +34,13 @@ final class NotaPAMAExcel {
         {Pattern.compile("Biaya Administrasi",Pattern.CASE_INSENSITIVE),"AKHIR",null}
     };
     private static final List<String> KATEGORI_AKHIR=Arrays.asList("KP026");
-    private static final Pattern PAKSA_MEDIS=Pattern.compile("Jasa\\s+Tim\\b",Pattern.CASE_INSENSITIVE);
+    // RSPK 20261215: biaya racik juga Pelayanan Medis; 20261219: salah ketik "Jasas Tim" ikut
+    private static final Pattern PAKSA_MEDIS=Pattern.compile("Jasa\\w*\\s+Tim\\b|racik",Pattern.CASE_INSENSITIVE);
+    // RSPK 20261219: Jasa Tim dari Biaya Tambahan dicetak pada tanggal operasi (= nota PHP $POLA_JASA_TIM)
+    private static final Pattern POLA_JASA_TIM=Pattern.compile("Jasa\\w*\\s+Tim\\b",Pattern.CASE_INSENSITIVE);
+    // RSPK 20261219: Biaya Tambahan Sevoflurane (juga "Sevolfurane") masuk Obat, Alkes & BHP Operasi (= nota PHP $TAMBAHAN_OBAT_OK);
+    // dipakai juga oleh layar Billing Ranap dan sheet Per Tanggal Ekspor Rincian
+    private static final Pattern TAMBAHAN_OBAT_OK=Pattern.compile("sev\\w*rane",Pattern.CASE_INSENSITIVE);
     private static final Pattern EKG=Pattern.compile("\\b(EKG|ECG)\\b",Pattern.CASE_INSENSITIVE);
     private static final String KATEGORI_ALKES="K13";
     private static final Pattern DISKON_BUKAN_OBAT=Pattern.compile("^\\s*Diskon\\s+(Alkes|Tindakan|Operasi|Laboratorium|Radiologi|Kamar)\\b",Pattern.CASE_INSENSITIVE);
@@ -348,8 +354,10 @@ final class NotaPAMAExcel {
                     }
                     break;
                 default:
-                    if(PAKSA_MEDIS.matcher(nama).find()){
-                        medis.add(new R(TANPA_TGL,nama,null,"",total,0));
+                    if(isTambahanObatOK(nama)){
+                        obatok.add(new R(tglTambahan(nama),nama,null,"",total,8));
+                    }else if(PAKSA_MEDIS.matcher(nama).find()){
+                        medis.add(new R(POLA_JASA_TIM.matcher(nama).find()?tglTambahan(nama):TANPA_TGL,nama,null,"",total,0));
                     }else if(TAMBAHAN_ALKES.matcher(nama).find()){
                         alkes.add(new R(TANPA_TGL,nama,null,"",total,8));
                     }else{
@@ -842,6 +850,67 @@ final class NotaPAMAExcel {
     }
 
     // ===================== bantuan =====================
+
+    /** RSPK 20261219: nama Biaya Tambahan yang ditampilkan di kelompok Obat, Alkes & BHP Operasi (Sevoflurane). */
+    static boolean isTambahanObatOK(String nama){
+        return nama!=null&&TAMBAHAN_OBAT_OK.matcher(nama).find();
+    }
+
+    /** RSPK 20261219: nama Biaya Tambahan Jasa Tim Bedah/Anestesi (dicetak pada tanggal operasi). */
+    static boolean isTambahanJasaTim(String nama){
+        return nama!=null&&POLA_JASA_TIM.matcher(nama).find();
+    }
+
+    /**
+     * RSPK 20261219: Biaya Tambahan tidak punya tanggal; item operasi (Jasa Tim, Sevoflurane) diberi tanggal operasi =
+     * tanggal paling awal dari jadwal operasi, paket obat/BHP operasi, obat depo OK01, atau tindakan ranap bernama
+     * "operasi" (sama dengan tanggalOperasi() di nota PHP). Kembalian yyyy-MM-dd, "" bila tidak ada.
+     */
+    static String tanggalOperasi(Connection koneksi,String... noRawat){
+        StringBuilder q=new StringBuilder();
+        for(int i=0;i<noRawat.length;i++) q.append(i==0?"?":",?");
+        String in="("+q+")";
+        String[] sub={
+            "select date(tgl_operasi) as tgl from operasi where no_rawat in "+in,
+            "select date(tanggal) from beri_obat_operasi where no_rawat in "+in,
+            "select tgl_perawatan from detail_pemberian_obat where kd_bangsal='OK01' and no_rawat in "+in,
+            "select r.tgl_perawatan from rawat_inap_dr r inner join jns_perawatan_inap j on r.kd_jenis_prw=j.kd_jenis_prw where r.no_rawat in "+in+" and j.nm_perawatan like '%operasi%'",
+            "select r.tgl_perawatan from rawat_inap_drpr r inner join jns_perawatan_inap j on r.kd_jenis_prw=j.kd_jenis_prw where r.no_rawat in "+in+" and j.nm_perawatan like '%operasi%'",
+            "select r.tgl_perawatan from rawat_inap_pr r inner join jns_perawatan_inap j on r.kd_jenis_prw=j.kd_jenis_prw where r.no_rawat in "+in+" and j.nm_perawatan like '%operasi%'"
+        };
+        try (PreparedStatement ps=koneksi.prepareStatement("select ifnull(date_format(min(tgl),'%Y-%m-%d'),'') from ("+String.join(" union all ",sub)+") x")) {
+            int p=1;
+            for(int s=0;s<sub.length;s++) for(String nr:noRawat) ps.setString(p++,nr);
+            try (ResultSet rs=ps.executeQuery()) {
+                return rs.next()&&rs.getString(1)!=null?rs.getString(1):"";
+            }
+        } catch (Exception e) {
+            System.out.println("Notif Tanggal Operasi : "+e);
+            return "";
+        }
+    }
+
+    private String tglOperasiCache=null;
+
+    /** tanggal operasi rawat ini (ibu & bayi gabung), TANPA_TGL bila tidak ada */
+    private String tglOperasi(){
+        if(tglOperasiCache==null){
+            String t=tanggalOperasi(koneksi,rawat.toArray(new String[0]));
+            tglOperasiCache=t.equals("")?TANPA_TGL:t;
+        }
+        return tglOperasiCache;
+    }
+
+    private Map<String,String> tglTambahanCache=null;
+
+    /** RSPK 20261219: tanggal Biaya Tambahan yang diisi petugas (tambahan_biaya_tgl), bila kosong tanggal operasi */
+    private String tglTambahan(String nama){
+        if(tglTambahanCache==null){
+            tglTambahanCache=TanggalTambahanBiaya.baca(koneksi,rawat.toArray(new String[0]));
+        }
+        String t=tglTambahanCache.get(TanggalTambahanBiaya.kunci(nama));
+        return t!=null?t:tglOperasi();
+    }
 
     private interface Baca { void baca(ResultSet rs) throws Exception; }
 
