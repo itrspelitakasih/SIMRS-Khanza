@@ -36,7 +36,7 @@ import javax.swing.Timer;
  *
  * Konfigurasi di setting/database-extra.xml:
  * - LOKETANTRIAN : nomor loket bawaan PC ini (mis. 1, 2, 3)
- * - URLAPIOHR    : alamat server OHR Mobile (mis. http://192.168.1.10:8000 atau https://ohr.rspelitakasih.id)
+ * - URLAPIOHR    : alamat server OHR Mobile (mis. http://192.168.1.10:8000 atau https://apps.rspelitakasih.id)
  * - TOKENAPIOHR  : samakan dengan ANTRIAN_API_TOKEN di .env OHR Mobile
  */
 public class DlgPanggilLoketOHR extends JDialog {

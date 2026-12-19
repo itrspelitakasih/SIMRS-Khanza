@@ -16183,7 +16183,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
 
     private void LaporITActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LaporITActionPerformed
         try {
-            java.awt.Desktop.getDesktop().browse(new java.net.URI("https://ohr.rspelitakasih.id/lapor"));
+            java.awt.Desktop.getDesktop().browse(new java.net.URI("https://apps.rspelitakasih.id/lapor"));
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal membuka halaman Lapor : " + e.getMessage());
         }
