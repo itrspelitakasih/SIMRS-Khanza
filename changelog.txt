@@ -30,6 +30,8 @@ Fitur Baru:
   huruf besar semua dirapikan (mis. "Otsu Water Inj 25 ml").
 - Rawat Jalan: nama pasien selalu tampil dengan umurnya, juga saat
   memilih baris di tabel.
+- Menu Extra > Lapor IT kini membuka https://apps.rspelitakasih.id/lapor
+  (alamat baru, menggantikan ohr.rspelitakasih.id).
 
 
 Versi 202612.22 (18-12-2026)
