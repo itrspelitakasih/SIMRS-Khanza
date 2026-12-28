@@ -31,6 +31,9 @@ Fitur Baru:
 - Excel nota PAMA: Pemeriksaan PA masuk Pelayanan Medis.
 - Menu Role User: kolom Hak Akses dilebarkan supaya namanya terbaca
   penuh, kolom nama database dikecilkan.
+- Penelusuran Login (tracker SQL): penghapusan lewat pengajuan kini
+  memuat nomor pengajuan dan nama pemohon. Pengajuan yang dibuat,
+  disetujui, ditolak dan dibatalkan juga tercatat.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------
