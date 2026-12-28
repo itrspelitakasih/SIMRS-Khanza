@@ -24,6 +24,11 @@ Fitur Baru:
   dengan jumlah 1, juga di ekspor Excel nota PAMA.
 - Nota billing ranap: Pemeriksaan PA dari Tambahan Biaya masuk
   Pelayanan Medis, pada tanggal yang diisi atau tanggal operasi.
+- Nota billing ranap & Excel nota PAMA: Tambahan Biaya yang diberi
+  tanggal kini tercetak di grup tanggalnya (jasa di Pelayanan Medis,
+  obat/alkes di kelompok Obat/Alkes). Administrasi, PPN, ekses dan
+  materai tetap di bagian bawah.
+- Excel nota PAMA: Pemeriksaan PA masuk Pelayanan Medis.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------
