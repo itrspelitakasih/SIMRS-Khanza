@@ -145,9 +145,8 @@
      return $cache[$inrawat];
  }
 
- function tanggalTambahan($inrawat,$nama){
-     // RSPK 20261219: tanggal Biaya Tambahan yang diisi petugas di form Tambah Biaya (tabel tambahan_biaya_tgl);
-     // bila kosong (data lama / tabel belum ada) memakai tanggal operasi.
+ function tanggalIsian($inrawat,$nama){
+     // RSPK 20261219: tanggal Biaya Tambahan yang diisi petugas di form Tambah Biaya (tabel tambahan_biaya_tgl), "" bila tidak diisi
      static $peta = null;
      if($peta===null){
          $peta = array();
@@ -159,7 +158,26 @@
          }
      }
      $k = strtolower(rtrim($nama));
-     return isset($peta[$k])?$peta[$k]:tanggalOperasi($inrawat);
+     return isset($peta[$k])?$peta[$k]:"";
+ }
+
+ function tanggalTambahan($inrawat,$nama){
+     $t = tanggalIsian($inrawat,$nama);
+     return ($t!="")?$t:tanggalOperasi($inrawat);
+ }
+
+ function grupTambahan($inrawat,$nama){
+     // RSPK 20261228: Biaya Tambahan yang tanggalnya diisi petugas dicetak pada tanggal itu: "OBAT", "ALKES", atau "MEDIS"
+     // (Pelayanan Medis). "" = tetap di tempat lama: tanggal tidak diisi, atau biaya administrasi, PPN, ekses, dan materai.
+     // Aturan yang sama ada di keuangan/NotaPAMAExcel.java (grupTambahan).
+     if((tanggalIsian($inrawat,$nama)=="")||preg_match('/\badmin|\bmat[ae]?rai|\bmet[ae]rai|\bppn\b|\bpajak|\be[xk][cs]*es+|selisih|pembulatan|\bdiskon/i',$nama)) return "";
+     if(preg_match('/jasa|biaya|racik|oksigen|oxygen|pemeriksaan/i',$nama)) return "MEDIS";
+     if(preg_match('/hand\s*s?c?o+n|han?sa\s*pla|plester|sarung\s+tangan|\bgloves?\b/i',$nama)) return "ALKES";
+     if(preg_match('/^\s*tambahan\s/i',$nama)) return "OBAT";
+     $n = addcslashes(addslashes(trim($nama)),"%_");
+     $jns = (strlen($n)>=4)?getOne("select kode_kategori from databarang where nama_brng like '$n%' order by nama_brng limit 1"):"";
+     if($jns=="") return "MEDIS";
+     return ($jns=="K13")?"ALKES":"OBAT";
  }
 
  function petaTindakan($nama,$kdkategori){
@@ -802,6 +820,10 @@ function rapiDaftarObat($daftar)
                             default:
                                 if(preg_match($TAMBAHAN_OBAT_OK,$nama)){
                                     $obatok[] = array(tanggalTambahan($inrawat,$nama),$nama,"1","",$r['totalbiaya'],8);
+                                }else if((($grup = grupTambahan($inrawat,$nama))!="")){ // RSPK 20261228: tanggal diisi -> masuk grup tanggalnya
+                                    // 1 = bukan barang stok, jadi tidak ikut didiskon
+                                    $brs = array(tanggalIsian($inrawat,$nama),rapiNamaObat($nama),"","",$r['totalbiaya'],($grup!="MEDIS")?1:0,0,false);
+                                    if($grup=="MEDIS"){ $medis[] = $brs; }else{ $obat[] = $brs; }
                                 }else if(preg_match($TAMBAHAN_PA,$nama)){
                                     $medis[] = array(tanggalTambahan($inrawat,$nama),$nama,"","",$r['totalbiaya'],0);
                                 }else if(preg_match($TAMBAHAN_MEDIS,$nama)){
@@ -819,6 +841,10 @@ function rapiDaftarObat($daftar)
                     while($r = mysqli_fetch_array($hasil)){
                         if(preg_match($TAMBAHAN_OBAT_OK,$r['nama_biaya'])){
                             $obatok[] = array(tanggalTambahan($inrawat,$r['nama_biaya']),trim($r['nama_biaya']),"1","",$r['besar_biaya'],8);
+                        }else if((($grup = grupTambahan($inrawat,$r['nama_biaya']))!="")){ // RSPK 20261228: tanggal diisi -> masuk grup tanggalnya
+                            // 1 = bukan barang stok, jadi tidak ikut didiskon
+                            $brs = array(tanggalIsian($inrawat,$r['nama_biaya']),rapiNamaObat(trim($r['nama_biaya'])),"","",$r['besar_biaya'],($grup!="MEDIS")?1:0,0,false);
+                            if($grup=="MEDIS"){ $medis[] = $brs; }else{ $obat[] = $brs; }
                         }else if(preg_match($TAMBAHAN_PA,$r['nama_biaya'])){
                             $medis[] = array(tanggalTambahan($inrawat,$r['nama_biaya']),trim($r['nama_biaya']),"","",$r['besar_biaya'],0);
                         }else if(preg_match($TAMBAHAN_MEDIS,$r['nama_biaya'])){
@@ -839,6 +865,7 @@ function rapiDaftarObat($daftar)
                     }
                 }
 
+                $obat = urutkanObat($obat); // RSPK 20261228: Biaya Tambahan bertanggal baru ditambahkan di atas
                 foreach($rekapperawatan as $nama=>$v){
                     $perawatan[] = array("indent",$nama,qtyNota($v[0]),"hari @ ".rpNota(($v[0]!=0)?$v[1]/$v[0]:0),$v[1]);
                 }

@@ -49,6 +49,10 @@ final class NotaPAMAExcel {
     private static final Pattern TAMBAHAN_ALKES=Pattern.compile("hand\\s*s?c?o+n|han?sa\\s*pla|plester|sarung\\s+tangan|\\bgloves?\\b",Pattern.CASE_INSENSITIVE);
     private static final List<String> STATUS_TINDAKAN=Arrays.asList(
         "Ralan Dokter","Ralan Dokter Paramedis","Ralan Paramedis","Ranap Dokter","Ranap Dokter Paramedis","Ranap Paramedis");
+    private static final Pattern TAMBAHAN_PA=Pattern.compile("pemeriksaan\\s+P\\.?\\s?A\\b",Pattern.CASE_INSENSITIVE);
+    /** Biaya Tambahan yang tetap di Lain-lain walau tanggalnya diisi */
+    private static final Pattern TAMBAHAN_TETAP=Pattern.compile("\\badmin|\\bmat[ae]?rai|\\bmet[ae]rai|\\bppn\\b|\\bpajak|\\be[xk][cs]*es+|selisih|pembulatan|\\bdiskon",Pattern.CASE_INSENSITIVE);
+    private static final Pattern TAMBAHAN_JASA=Pattern.compile("jasa|biaya|racik|oksigen|oxygen|pemeriksaan",Pattern.CASE_INSENSITIVE);
     private static final String TANPA_TGL="9999-12-31";
     private static final String BIAYA_TIM_BEDAH="operasi.biayaoperator1+operasi.biayaoperator2+operasi.biayaoperator3+operasi.biayaasisten_operator1+"+
         "operasi.biayaasisten_operator2+operasi.biayaasisten_operator3+operasi.biayainstrumen+operasi.biayadokter_anak+operasi.biayaperawaat_resusitas+"+
@@ -356,6 +360,11 @@ final class NotaPAMAExcel {
                 default:
                     if(isTambahanObatOK(nama)){
                         obatok.add(new R(tglTambahan(nama),nama,1.0,"",total,8)); // RSPK 20261219: jumlah 1 seperti nota
+                    }else if(!grupTambahan(nama).equals("")){ // RSPK 20261228: tanggal diisi -> masuk grup tanggalnya, seperti nota
+                        String grup=grupTambahan(nama);
+                        (grup.equals("MEDIS")?medis:(grup.equals("ALKES")?alkes:obat)).add(new R(tglTambahan(nama),nama,null,"",total,grup.equals("MEDIS")?0:1));
+                    }else if(TAMBAHAN_PA.matcher(nama).find()){ // RSPK 20261228: Pemeriksaan PA = tindakan medis, seperti nota
+                        medis.add(new R(tglTambahan(nama),nama,null,"",total,0));
                     }else if(PAKSA_MEDIS.matcher(nama).find()){
                         medis.add(new R(POLA_JASA_TIM.matcher(nama).find()?tglTambahan(nama):TANPA_TGL,nama,null,"",total,0));
                     }else if(TAMBAHAN_ALKES.matcher(nama).find()){
@@ -409,6 +418,7 @@ final class NotaPAMAExcel {
             if(va!=vb) return va-vb;
             return a.asal-b.asal;
         });
+        urutkanTanggal(obat); // Biaya Tambahan bertanggal ditambahkan setelah pengurutan pertama
         // BHP Operasi: barang depo OK01 (retur ikut dikurangkan) + paket obat/BHP operasi = satu baris tebal per tanggal
         LinkedHashMap<String,Double> bhpok=new LinkedHashMap<>();
         for(R r:obatok){
@@ -910,6 +920,37 @@ final class NotaPAMAExcel {
         }
         String t=tglTambahanCache.get(TanggalTambahanBiaya.kunci(nama));
         return t!=null?t:tglOperasi();
+    }
+
+    private final Map<String,String> grupTambahanCache=new HashMap<>();
+
+    /**
+     * RSPK 20261228: grup Biaya Tambahan yang tanggalnya diisi petugas: "OBAT", "ALKES", atau "MEDIS" (Pelayanan Medis).
+     * "" = tanggal tidak diisi atau biaya administrasi/PPN/ekses/materai. Aturan sama dengan grupTambahan di nota PHP.
+     */
+    private String grupTambahan(String nama) throws Exception {
+        String grup=grupTambahanCache.get(nama);
+        if(grup==null){
+            tglTambahan(nama); // mengisi tglTambahanCache
+            if(!tglTambahanCache.containsKey(TanggalTambahanBiaya.kunci(nama))||TAMBAHAN_TETAP.matcher(nama).find()){
+                grup="";
+            }else if(TAMBAHAN_JASA.matcher(nama).find()){
+                grup="MEDIS";
+            }else if(TAMBAHAN_ALKES.matcher(nama).find()){
+                grup="ALKES";
+            }else if(nama.trim().toLowerCase().startsWith("tambahan ")){
+                grup="OBAT";
+            }else{
+                String[] jenis={null};
+                String awalan=nama.trim().replace("\\","\\\\").replace("%","\\%").replace("_","\\_");
+                if(awalan.length()>=4){
+                    queryParam("select kode_kategori from databarang where nama_brng like ? order by nama_brng limit 1",new String[]{awalan+"%"},rs->jenis[0]=rs.getString(1));
+                }
+                grup=jenis[0]==null||jenis[0].equals("")?"MEDIS":(KATEGORI_ALKES.equals(jenis[0])?"ALKES":"OBAT");
+            }
+            grupTambahanCache.put(nama,grup);
+        }
+        return grup;
     }
 
     private interface Baca { void baca(ResultSet rs) throws Exception; }
