@@ -355,7 +355,7 @@ final class NotaPAMAExcel {
                     break;
                 default:
                     if(isTambahanObatOK(nama)){
-                        obatok.add(new R(tglTambahan(nama),nama,null,"",total,8));
+                        obatok.add(new R(tglTambahan(nama),nama,1.0,"",total,8)); // RSPK 20261219: jumlah 1 seperti nota
                     }else if(PAKSA_MEDIS.matcher(nama).find()){
                         medis.add(new R(POLA_JASA_TIM.matcher(nama).find()?tglTambahan(nama):TANPA_TGL,nama,null,"",total,0));
                     }else if(TAMBAHAN_ALKES.matcher(nama).find()){

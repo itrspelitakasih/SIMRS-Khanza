@@ -20,6 +20,10 @@ Fitur Baru:
   aplikasi langsung menawarkan membuat pengajuan.
 - Penyetuju: Admin Utama, atau user yang diberi hak akses Setujui
   Pengajuan Hapus Data di Role User.
+- Nota billing ranap: Sevoflurane dari Tambahan Biaya kini tampil
+  dengan jumlah 1, juga di ekspor Excel nota PAMA.
+- Nota billing ranap: Pemeriksaan PA dari Tambahan Biaya masuk
+  Pelayanan Medis, pada tanggal yang diisi atau tanggal operasi.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------

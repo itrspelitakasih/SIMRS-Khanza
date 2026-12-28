@@ -27,6 +27,9 @@ $KATEGORI_AKHIR = array('KP026');
 $TAMBAHAN_MEDIS = '/racik/i';
 // RSPK 20261219: Biaya Tambahan Sevoflurane (juga salah ketik "Sevolfurane") masuk Obat, Alkes & BHP Operasi pada tanggal operasi
 $TAMBAHAN_OBAT_OK = '/sev\w*rane/i';
+// RSPK 20261219: Biaya Tambahan Pemeriksaan PA (Patologi Anatomi) masuk PELAYANAN MEDIS (tindakan medis), pada tanggal
+// yang diisi di form Tambah Biaya, bila kosong tanggal operasi
+$TAMBAHAN_PA = '/pemeriksaan\s+P\.?\s?A\b/i';
 // Kwitansi / Ringkasan dicetak sebagai halaman pertama sebelum nota perincian
 $TAMPILKAN_KWITANSI = true;
 $KOTA_KWITANSI      = 'Sangatta';      // kota pada "Sangatta, 04 Oktober 2026"
@@ -1029,7 +1032,9 @@ function urutkanRekap(&$rekap)
                             break;
                         default:
                             if (preg_match($TAMBAHAN_OBAT_OK, $nama)) {
-                                $obatok[] = array(tanggalTambahan($inrawat, $nama), $nama, "", "", $r['totalbiaya'], 8);
+                                $obatok[] = array(tanggalTambahan($inrawat, $nama), $nama, "1", "", $r['totalbiaya'], 8);
+                            } else if (preg_match($TAMBAHAN_PA, $nama)) {
+                                $medis[] = array(tanggalTambahan($inrawat, $nama), $nama, "", "", $r['totalbiaya'], 0);
                             } else if (preg_match($TAMBAHAN_MEDIS, $nama)) {
                                 $medis[] = array("9999-12-31", $nama, "", "", $r['totalbiaya'], 0);
                             } else {
@@ -1044,7 +1049,9 @@ function urutkanRekap(&$rekap)
                 $hasil = bukaquery("select nama_biaya,besar_biaya from tambahan_biaya where no_rawat in ($inrawat)");
                 while ($r = mysqli_fetch_array($hasil)) {
                     if (preg_match($TAMBAHAN_OBAT_OK, $r['nama_biaya'])) {
-                        $obatok[] = array(tanggalTambahan($inrawat, $r['nama_biaya']), trim($r['nama_biaya']), "", "", $r['besar_biaya'], 8);
+                        $obatok[] = array(tanggalTambahan($inrawat, $r['nama_biaya']), trim($r['nama_biaya']), "1", "", $r['besar_biaya'], 8);
+                    } else if (preg_match($TAMBAHAN_PA, $r['nama_biaya'])) {
+                        $medis[] = array(tanggalTambahan($inrawat, $r['nama_biaya']), trim($r['nama_biaya']), "", "", $r['besar_biaya'], 0);
                     } else if (preg_match($TAMBAHAN_MEDIS, $r['nama_biaya'])) {
                         $medis[] = array("9999-12-31", trim($r['nama_biaya']), "", "", $r['besar_biaya'], 0);
                     } else {
