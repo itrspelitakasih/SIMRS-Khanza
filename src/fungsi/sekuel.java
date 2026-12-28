@@ -1535,6 +1535,14 @@ public final class sekuel {
         return bool;
     }
     
+    /** RSPK: true bila cekTanggal48jam pernah menolak sejak terakhir dibaca; dipakai form untuk menawarkan Pengajuan Hapus Data. */
+    private boolean ditolak48jam=false;
+    public boolean ambilDitolak48jam(){
+        boolean hasil=ditolak48jam;
+        ditolak48jam=false;
+        return hasil;
+    }
+    
     public boolean cekTanggal48jam(String tanggalmulai,String tanggalinputdata){
         bool=false;
         try {
@@ -1543,6 +1551,7 @@ public final class sekuel {
             bedawaktu = (kegiatan.getTime()-waktumulai.getTime())/1000;
             if(bedawaktu>172800){
                 bool=false;
+                ditolak48jam=true;
                 JOptionPane.showMessageDialog(null,"Maaf, perubahan data / penghapusan data tidak boleh lebih dari 2 x 24 jam !");
             }else{
                 bool=true;

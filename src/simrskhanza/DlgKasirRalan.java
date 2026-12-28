@@ -339,6 +339,8 @@ public final class DlgKasirRalan extends javax.swing.JDialog {
         initComponents();
         fungsi.KelengkapanBerkasRME.pasangPanelDaftar(TabRawat,new javax.swing.JTable[]{tbKasirRalan,tbKasirRalan2},new int[]{11,10}); // RSPK: panel kelengkapan berkas RME
         initKasirRalan();
+        DlgPengajuanHapus.pasangMenu(jPopupMenu1,tbKasirRalan,11); // RSPK: klik kanan > Ajukan Hapus
+        DlgPengajuanHapus.pasangMenu(jPopupMenu2,tbKasirRalan2,10); // RSPK: klik kanan > Ajukan Hapus
 
         this.setLocation(8,1);
         setSize(885,674);

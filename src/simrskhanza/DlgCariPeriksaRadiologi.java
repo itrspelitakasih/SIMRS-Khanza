@@ -169,6 +169,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
     public DlgCariPeriksaRadiologi(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        DlgPengajuanHapus.pasangMenu(jPopupMenu1, tbDokter, 0, "Radiologi"); // RSPK: Ajukan Hapus paling atas
         initLayoutDicom();
         initACSN();
 

@@ -1,6 +1,26 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.24 (28-12-2026)
+----------------------------------------
+Fitur Baru:
+- Menu Program > Pengajuan Hapus Data: obat, tindakan, lab dan
+  radiologi yang sudah lewat 2x24 jam bisa diajukan untuk dihapus.
+  Pilih itemnya, isi alasan dan kronologi, lalu klik Ajukan.
+- Obat yang jumlahnya salah bisa diajukan ubah jumlah (mis. 15 jadi
+  10) di kolom Jml Jadi, tanpa menghapus obatnya.
+- Surat kronologi tercetak otomatis setelah pengajuan disimpan. Surat
+  tetap ditandatangani dan diserahkan seperti biasa.
+- Setelah disetujui, data langsung terhapus/berubah. Stok obat dan
+  jurnal ikut disesuaikan. Data yang billingnya sudah disimpan tetap
+  tidak bisa diubah.
+- Klik kanan pasien > Ajukan Hapus (paling atas) di Registrasi, Rawat
+  Inap dan Rawat Jalan, juga di daftar hasil Lab dan Radiologi.
+- Saat tombol Hapus obat/tindakan ditolak karena lewat 2x24 jam,
+  aplikasi langsung menawarkan membuat pengajuan.
+- Penyetuju: Admin Utama, atau user yang diberi hak akses Setujui
+  Pengajuan Hapus Data di Role User.
+
 Versi 202612.23 (19-12-2026)
 ----------------------------------------
 Fitur Baru:

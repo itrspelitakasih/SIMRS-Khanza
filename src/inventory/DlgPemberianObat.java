@@ -94,6 +94,7 @@ public class DlgPemberianObat extends javax.swing.JDialog {
     public DlgPemberianObat(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        pasangMenuPengajuanHapus();
         HTMLEditorKit kit = new HTMLEditorKit();
         LoadHTML.setEditable(true);
         LoadHTML.setEditorKit(kit);
@@ -839,6 +840,7 @@ public class DlgPemberianObat extends javax.swing.JDialog {
     }//GEN-LAST:event_btnObat1ActionPerformed
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
+        Sequel.ambilDitolak48jam();
         if(tbPemberianObat.getSelectedRow()!= -1){
             bangsal=tbPemberianObat.getValueAt(tbPemberianObat.getSelectedRow(),13).toString();
         }
@@ -907,6 +909,9 @@ public class DlgPemberianObat extends javax.swing.JDialog {
                 System.out.println("Notifikasi : "+e);
                 JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih terlebih dulu data yang mau anda hapus...\n Klik data pada table untuk memilih data...!!!!");
             }
+        }
+        if(Sequel.ambilDitolak48jam()&&tbPemberianObat.getSelectedRow()!= -1){
+            simrskhanza.DlgPengajuanHapus.tawarkan(this,java.util.Collections.singletonList(kunciPengajuanHapus()));
         }
 }//GEN-LAST:event_BtnHapusActionPerformed
 
@@ -2007,6 +2012,28 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         }else{
             JOptionPane.showMessageDialog(rootPane,"Hanya bisa lewat Kasir Ralan atau Kamar Inap");
         }
+    }
+
+    /** RSPK: kunci baris terpilih untuk DlgPengajuanHapus: no.rawat|tabel|kode|tgl|jam */
+    private String kunciPengajuanHapus(){
+        int baris=tbPemberianObat.getSelectedRow();
+        return tbPemberianObat.getValueAt(baris,2)+"|detail_pemberian_obat|"+tbPemberianObat.getValueAt(baris,5)+"|"+tbPemberianObat.getValueAt(baris,0)+"|"+tbPemberianObat.getValueAt(baris,1);
+    }
+
+    /** RSPK: klik kanan tabel > Pengajuan Hapus Data (obat & tindakan lewat 2x24 jam). */
+    private void pasangMenuPengajuanHapus(){
+        widget.PopupMenu menu=new widget.PopupMenu();
+        widget.MenuItem mnPengajuan=new widget.MenuItem();
+        mnPengajuan.setText("Pengajuan Hapus Data");
+        mnPengajuan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/stop_f2.png")));
+        mnPengajuan.setPreferredSize(new java.awt.Dimension(200,26));
+        mnPengajuan.addActionListener(evt -> {
+            boolean ada=tbPemberianObat.getSelectedRow()!= -1;
+            simrskhanza.DlgPengajuanHapus.buka(this,ada?tbPemberianObat.getValueAt(tbPemberianObat.getSelectedRow(),2).toString():TNoRw.getText(),
+                ada?java.util.Collections.singletonList(kunciPengajuanHapus().split("\\|",2)[1]):new java.util.ArrayList<>());
+        });
+        menu.add(mnPengajuan);
+        tbPemberianObat.setComponentPopupMenu(menu);
     }
 
     private void hapus() {
