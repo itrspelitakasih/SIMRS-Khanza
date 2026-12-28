@@ -29,6 +29,8 @@ Fitur Baru:
   obat/alkes di kelompok Obat/Alkes). Administrasi, PPN, ekses dan
   materai tetap di bagian bawah.
 - Excel nota PAMA: Pemeriksaan PA masuk Pelayanan Medis.
+- Menu Role User: kolom Hak Akses dilebarkan supaya namanya terbaca
+  penuh, kolom nama database dikecilkan.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------
