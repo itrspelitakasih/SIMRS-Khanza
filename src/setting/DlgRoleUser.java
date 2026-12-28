@@ -65,7 +65,10 @@ public final class DlgRoleUser extends javax.swing.JDialog {
             @Override public Class<?> getColumnClass(int c){return c==0?Boolean.class:Object.class;}
         };
         tbAkses.setModel(modeAkses);
-        aturKolom(tbAkses,new int[]{25,450,280});
+        aturKolom(tbAkses,new int[]{25,600,260});
+        // sisa lebar dipakai Hak Akses; nama kolom database cukup secukupnya
+        tbAkses.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tbAkses.getColumnModel().getColumn(2).setMaxWidth(320);
         modeAkses.addTableModelListener(e->{
             if(!memuat&&e.getColumn()==0&&e.getFirstRow()>=0){
                 for(int r=e.getFirstRow();r<=e.getLastRow()&&r<modeAkses.getRowCount();r++){
