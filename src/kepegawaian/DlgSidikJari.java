@@ -509,7 +509,7 @@ public final class DlgSidikJari extends javax.swing.JDialog {
                             Valid.MyReportqry("rptSidikJari.jasper","report","::[ Data Sidik Jari ]::",
                                 "select  pegawai.id,pegawai.nik,pegawai.nama,sidikjari.sidikjari  from pegawai "+
                                 "inner join sidikjari on pegawai.id=sidikjari.id where pegawai.nik like '%"+TCari.getText().trim()+"%' "+
-                                "or pegawai.nama like '%"+TCari.getText().trim()+"%' order by pegawai.nik",param);
+                                "or pegawai.nama like '%"+TCari.getText().trim()+"%' order by pegawai.nama",param);
                         break;
                 }
             }catch(Exception e){
@@ -628,7 +628,7 @@ public final class DlgSidikJari extends javax.swing.JDialog {
             ps=koneksi.prepareStatement(
                     "select  pegawai.id,pegawai.nik,pegawai.nama,sidikjari.sidikjari  from pegawai "+
                     "inner join sidikjari on pegawai.id=sidikjari.id where  pegawai.stts_aktif<>'KELUAR' and pegawai.nik like ? or  pegawai.stts_aktif<>'KELUAR' and pegawai.nama like ? "+
-                    "order by pegawai.nik"
+                    "order by pegawai.nama"
             );
             try{
                 ps.setString(1,"%"+TCari.getText().trim()+"%");

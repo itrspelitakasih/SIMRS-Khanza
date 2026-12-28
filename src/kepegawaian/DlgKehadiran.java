@@ -772,7 +772,7 @@ public final class DlgKehadiran extends javax.swing.JDialog {
             ps=koneksi.prepareStatement(
                    "select pegawai.nik,pegawai.nama,departemen.nama,pegawai.id,pegawai.wajibmasuk from pegawai inner join departemen on pegawai.departemen=departemen.dep_id "+
                    "inner join stts_kerja on stts_kerja.stts=pegawai.stts_kerja where pegawai.stts_aktif<>'KELUAR' and departemen.nama like ? and stts_kerja.ktg like ? "+
-                   (TCari.getText().trim().equals("")?"":" and (pegawai.nik like ? or pegawai.nama like ?) ")+"order by pegawai.nik ");    
+                   (TCari.getText().trim().equals("")?"":" and (pegawai.nik like ? or pegawai.nama like ?) ")+"order by pegawai.nama ");    
             try {
                 ps.setString(1,"%"+Departemen.getSelectedItem().toString().replaceAll("Semua","")+"%");
                 ps.setString(2,"%"+StatusKerja.getSelectedItem().toString().replaceAll("Semua","")+"%");

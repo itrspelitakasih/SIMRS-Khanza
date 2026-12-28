@@ -112,7 +112,7 @@ public final class DlgCariObat extends javax.swing.JDialog {
         initComponents();
         // RSPK: tombol Kalkulator Oksigen (aliran L/menit x lama -> liter, isi ke baris Oksigen)
         widget.Button btnKalkulatorOksigen=new widget.Button();
-        btnKalkulatorOksigen.setIcon(new javax.swing.ImageIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/calculator.png")).getImage().getScaledInstance(16,16,java.awt.Image.SCALE_SMOOTH)));
+        btnKalkulatorOksigen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/kalkulator_16.png")));
         btnKalkulatorOksigen.setToolTipText("Kalkulator Oksigen");
         btnKalkulatorOksigen.setName("btnKalkulatorOksigen");
         btnKalkulatorOksigen.setPreferredSize(new java.awt.Dimension(28, 23));

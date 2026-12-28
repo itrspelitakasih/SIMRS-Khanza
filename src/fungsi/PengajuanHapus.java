@@ -327,7 +327,7 @@ public final class PengajuanHapus {
             String noRawat = h.get(0)[0], pasien = h.get(0)[3];
             asal = no + ", pemohon " + pemohon(h.get(0)[2], h.get(0)[4]);
             if (!h.get(0)[1].equals(MENUNGGU)) throw new Exception("Pengajuan " + no + " sudah berstatus " + h.get(0)[1] + ".");
-            if (!"Admin Utama".equals(akses.getkode()) && h.get(0)[2].equalsIgnoreCase(akses.getkode()))
+            if (h.get(0)[2].equalsIgnoreCase(akses.getkode()))
                 throw new Exception("Pengajuan sendiri harus disetujui oleh orang lain.");
             baris("select no_rawat from reg_periksa where no_rawat=? for update", noRawat);
             List<String[]> d = baris("select d.no_urut," + KOLOM_DETAIL + " from pengajuan_hapus_detail d where d.no_pengajuan=? order by d.no_urut", no);

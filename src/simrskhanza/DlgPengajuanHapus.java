@@ -887,6 +887,29 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         buka(asal, noRawat, pilih);
     }
 
+    /**
+     * Untuk tombol Hapus di hasil lab/radiologi: true bila boleh dihapus langsung (belum lewat 2x24 jam atau Admin Utama), selain itu menawarkan pengajuan.
+     * jenis = awalan Item.jenis ("Laboratorium PK", "Radiologi"), kode = satu pemeriksaan atau "" untuk semua pemeriksaan pada tanggal & jam itu.
+     */
+    public static boolean bolehHapusLangsung(Component asal, String noRawat, String jenis, String kode, String tgl, String jam) {
+        PengajuanHapus.Item sesi = new PengajuanHapus.Item();
+        sesi.tgl = tgl;
+        sesi.jam = jam;
+        if ("Admin Utama".equals(akses.getkode()) || !sesi.lewat48Jam()) return true;
+        List<String> kunci = new ArrayList<>();
+        try {
+            PengajuanHapus.siapkan();
+            for (PengajuanHapus.Item i : PengajuanHapus.daftarItem(noRawat)) {
+                if (i.jenis.startsWith(jenis) && i.tgl.equals(tgl) && i.jam.equals(jam) && (kode.equals("") || i.kode.equals(kode))) kunci.add(noRawat + "|" + i.tabel + "|" + i.kode + "|" + i.tgl + "|" + i.jam);
+            }
+        } catch (Exception e) {
+            System.out.println("Notif Pengajuan Hapus : " + e);
+        }
+        if (kunci.isEmpty()) JOptionPane.showMessageDialog(asal, "Data yang lewat 2 x 24 jam harus dihapus lewat Pengajuan Hapus Data.");
+        else tawarkan(asal, kunci);
+        return false;
+    }
+
     public final void setNoRawat(String no, Collection<String> kunci) {
         noRawat = "";
         semua = new ArrayList<>();

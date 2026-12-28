@@ -360,7 +360,7 @@ public final class DlgBelum extends javax.swing.JDialog {
                    "or pegawai.stts_aktif<>'KELUAR' and departemen.nama like ? and pegawai.jk like ? and "+say+
                    "or pegawai.stts_aktif<>'KELUAR' and departemen.nama like ? and pegawai.jbtn like ? and "+say+
                    "or pegawai.stts_aktif<>'KELUAR' and departemen.nama like ? and pegawai.jnj_jabatan like ? and "+say+
-                   "or pegawai.stts_aktif<>'KELUAR' and departemen.nama like ? and pegawai.bidang like ? and "+say+" order by pegawai.nik "); 
+                   "or pegawai.stts_aktif<>'KELUAR' and departemen.nama like ? and pegawai.bidang like ? and "+say+" order by pegawai.nama "); 
             try {
                 ps.setString(1,"%"+Departemen.getSelectedItem().toString().replaceAll("Semua","")+"%");
                 ps.setString(2,"%"+TCari.getText().trim()+"%");

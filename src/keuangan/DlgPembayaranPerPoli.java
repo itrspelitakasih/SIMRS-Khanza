@@ -634,7 +634,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                 ttltotal=0;
                 while(rspoli.next()){
                     tabMode.addRow(new Object[]{rspoli.getString(2),null,null});
-                    psdokter=koneksi.prepareStatement("select dokter.kd_dokter,dokter.nm_dokter from reg_periksa inner join dokter on dokter.kd_dokter=reg_periksa.kd_dokter where reg_periksa.kd_poli=? and reg_periksa.tgl_registrasi=? group by dokter.kd_dokter");
+                    psdokter=koneksi.prepareStatement("select dokter.kd_dokter,dokter.nm_dokter from reg_periksa inner join dokter on dokter.kd_dokter=reg_periksa.kd_dokter where reg_periksa.kd_poli=? and reg_periksa.tgl_registrasi=? group by dokter.kd_dokter order by dokter.nm_dokter");
                     try {
                         i=1;
                         psdokter.setString(1,rspoli.getString("kd_poli"));

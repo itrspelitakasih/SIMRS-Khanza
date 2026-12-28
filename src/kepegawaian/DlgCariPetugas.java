@@ -394,7 +394,7 @@ public final class DlgCariPetugas extends javax.swing.JDialog {
             ps=koneksi.prepareStatement("select petugas.nip,petugas.nama,petugas.jk,petugas.tmp_lahir,petugas.tgl_lahir, "+
                     "petugas.gol_darah,petugas.agama,petugas.stts_nikah,petugas.alamat,jabatan.nm_jbtn,petugas.no_telp "+
                     "from petugas inner join jabatan on jabatan.kd_jbtn=petugas.kd_jbtn "+
-                    "where petugas.status='1' order by petugas.nip");
+                    "where petugas.status='1' order by petugas.nama");
             try {
                 rs=ps.executeQuery();
                 while(rs.next()){
@@ -450,13 +450,13 @@ public final class DlgCariPetugas extends javax.swing.JDialog {
             response = root.path("petugas");
             if(response.isArray()){
                 if(TCari.getText().trim().equals("")){
-                    for(JsonNode list:response){
+                    for(JsonNode list:urutNama(response)){
                         tabMode.addRow(new Object[]{
                             list.path("NIP").asText(),list.path("NamaPetugas").asText(),list.path("JK").asText(),list.path("TmpLahir").asText(),list.path("TglLahir").asText(),list.path("GD").asText(),list.path("Agama").asText(),list.path("SttsNikah").asText(),list.path("Alamat").asText(),list.path("Jabatan").asText(),list.path("NoTelp").asText()
                         });
                     }
                 }else{
-                    for(JsonNode list:response){
+                    for(JsonNode list:urutNama(response)){
                         if(list.path("NIP").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("NamaPetugas").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Jabatan").asText().toLowerCase().contains(TCari.getText().toLowerCase())){
                             tabMode.addRow(new Object[]{
                                 list.path("NIP").asText(),list.path("NamaPetugas").asText(),list.path("JK").asText(),list.path("TmpLahir").asText(),list.path("TglLahir").asText(),list.path("GD").asText(),list.path("Agama").asText(),list.path("SttsNikah").asText(),list.path("Alamat").asText(),list.path("Jabatan").asText(),list.path("NoTelp").asText()
@@ -479,6 +479,16 @@ public final class DlgCariPetugas extends javax.swing.JDialog {
         }
     } 
     
+    /** RSPK: isi cache petugas.iyem diurutkan berdasarkan nama (cache lama bisa masih urut NIP). */
+    private static java.util.List<JsonNode> urutNama(JsonNode daftar){
+        java.util.List<JsonNode> hasil=new java.util.ArrayList<>();
+        for(JsonNode n:daftar){
+            hasil.add(n);
+        }
+        hasil.sort((a,b)->a.path("NamaPetugas").asText().compareToIgnoreCase(b.path("NamaPetugas").asText()));
+        return hasil;
+    }
+
     public String tampil3(String kode) {
         try {
             if(Valid.daysOld("./cache/petugas.iyem")>7){
