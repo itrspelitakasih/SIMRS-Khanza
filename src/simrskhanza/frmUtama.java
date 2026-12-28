@@ -1349,6 +1349,7 @@ public class frmUtama extends javax.swing.JFrame {
         tambahMenuTemplatePesanWA();
         tambahMenuRoleUser();
         tambahMenuSetWATelegram();
+        tambahMenuPengajuanHapus();
         tambahMenuPanduan();
         tambahMenuInfoUpdate();
         tambahMenuSuratMenemaniBerobat();
@@ -16414,6 +16415,23 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         this.setCursor(Cursor.getDefaultCursor());
         dlg.setVisible(true);
     }
+    /** RSPK: Program > Pengajuan Hapus Data (obat & tindakan lewat 2x24 jam). Semua user bisa mengajukan; menyetujui perlu hak akses. */
+    private void tambahMenuPengajuanHapus(){
+        widget.MenuItem MnPengajuanHapus=new widget.MenuItem();
+        MnPengajuanHapus.setForeground(new java.awt.Color(50, 90, 40));
+        MnPengajuanHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/stop_f2.png")));
+        MnPengajuanHapus.setText("Pengajuan Hapus Data");
+        MnPengajuanHapus.setName("MnPengajuanHapus");
+        MnPengajuanHapus.setPreferredSize(new java.awt.Dimension(170, 30));
+        MnPengajuanHapus.addActionListener(evt -> {
+            if(akses.getkode()==null||akses.getkode().trim().equals("")){
+                JOptionPane.showMessageDialog(this,"Silahkan Log In terlebih dahulu.");
+                return;
+            }
+            DlgPengajuanHapus.buka(this,"",new java.util.ArrayList<>());
+        });
+        jMenu1.insert(MnPengajuanHapus,jMenu1.getPopupMenu().getComponentIndex(jSeparator14));
+    }
     /** Menu bar "Panduan": membuka panduan/index.html (folder panduan ikut hasil build di dist/panduan). */
     private void tambahMenuPanduan(){
         widget.Menu MnPanduan=new widget.Menu();
@@ -26998,7 +27016,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.23"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.24"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));

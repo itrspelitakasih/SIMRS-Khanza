@@ -68,6 +68,7 @@ public class DlgCariPeriksaLabPA extends javax.swing.JDialog {
     public DlgCariPeriksaLabPA(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        DlgPengajuanHapus.pasangMenu(jPopupMenu1, tbDokter, 0, "Laboratorium"); // RSPK: Ajukan Hapus paling atas
 
         Object[] row={"No.Rawat","Pasien","Petugas","Tgl.Periksa","Jam Periksa","Dokter Perujuk","Penanggung Jawab","Pemeriksaan","Biaya","Diagnosa Klinis","Makroskopik","Mikroskopik","Kesimpulan","Kesan","Kode Periksa","Cara Bayar"};
         tabMode=new DefaultTableModel(null,row){

@@ -1259,7 +1259,8 @@ public final class DaftarHakAkses {
         {"[U]Jam Diet Pasien","jam_diet_pasien"},
         {"[U]Ruang Operasi","ruang_ok"},
         {"[U]Integrasi Khanza Health Services","integrasi_khanza_health_services"},
-        {"[U]Set Resep Per Cara Bayar","set_resep_per_cara_bayar"}
+        {"[U]Set Resep Per Cara Bayar","set_resep_per_cara_bayar"},
+        {"[U]Setujui Pengajuan Hapus Data","setuju_hapus_data"}
     };
 
     private static final Map<String,String> LABEL=new HashMap<>();

@@ -273,6 +273,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         initComponents();
         fungsi.KelengkapanBerkasRME.pasangPanelDaftar(Scroll,new javax.swing.JTable[]{tbKamIn},new int[]{0}); // RSPK: panel kelengkapan berkas RME
         initKamarInap();
+        DlgPengajuanHapus.pasangMenu(jPopupMenu1,tbKamIn,0); // RSPK: klik kanan > Ajukan Hapus
         tabMode=new DefaultTableModel(null,new Object[]{
             "No.Rawat","Nomer RM","Nama Pasien","Alamat Pasien","Penanggung Jawab","Hubungan P.J.","Jenis Bayar","Kamar","Tarif Kamar",
             "Diagnosa Awal","Diagnosa Akhir","Tgl.Masuk","Jam Masuk","Tgl.Keluar","Jam Keluar",

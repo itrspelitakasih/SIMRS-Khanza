@@ -4567,6 +4567,8 @@ public final class DlgRawatInap extends javax.swing.JDialog {
 }//GEN-LAST:event_BtnBatalKeyPressed
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
+        Sequel.ambilDitolak48jam();
+        java.util.List<String> kunciPengajuan=kunciPengajuanHapus();
         switch (TabRawat.getSelectedIndex()) {
             case 0:
                 if(tabModeDr.getRowCount()==0){
@@ -5055,6 +5057,9 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         }
 
         BtnBatalActionPerformed(evt);
+        if(Sequel.ambilDitolak48jam()&&!kunciPengajuan.isEmpty()){
+            DlgPengajuanHapus.tawarkan(this,kunciPengajuan);
+        }
 }//GEN-LAST:event_BtnHapusActionPerformed
 
     private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
@@ -14262,6 +14267,51 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         FormMenu.add(BtnPenilaianTambahanPerilakuKekerasan);
         FormMenu.add(BtnPenilaianTambahanMelarikanDiri);
         FormMenu.add(BtnPenilaianDerajatDehidrasi);
+        pasangMenuPengajuanHapus();
+    }
+
+    /** RSPK: tindakan yang dicentang di tab aktif untuk DlgPengajuanHapus: no.rawat|tabel|kode|tgl|jam. Kosong di tab selain tindakan. */
+    private java.util.List<String> kunciPengajuanHapus(){
+        java.util.List<String> kunci=new java.util.ArrayList<>();
+        int tab=TabRawat.getSelectedIndex();
+        if(tab>2){
+            return kunci;
+        }
+        javax.swing.JTable tb=tab==0?tbRawatDr:(tab==1?tbRawatPr:tbRawatDrPr);
+        String tabel=tab==0?"rawat_inap_dr":(tab==1?"rawat_inap_pr":"rawat_inap_drpr");
+        for(int baris=0;baris<tb.getRowCount();baris++){
+            if("true".equals(String.valueOf(tb.getValueAt(baris,0)))){
+                kunci.add(tb.getValueAt(baris,1)+"|"+tabel+"|"+tb.getValueAt(baris,tab==2?12:10)+"|"+tb.getValueAt(baris,tab==2?9:7)+"|"+tb.getValueAt(baris,tab==2?10:8));
+            }
+        }
+        return kunci;
+    }
+
+    /** RSPK: klik kanan tabel tindakan > Pengajuan Hapus Data (obat & tindakan lewat 2x24 jam). */
+    private void pasangMenuPengajuanHapus(){
+        for(javax.swing.JTable tb:new javax.swing.JTable[]{tbRawatDr,tbRawatPr,tbRawatDrPr}){
+            widget.PopupMenu menu=new widget.PopupMenu();
+            widget.MenuItem mnPengajuan=new widget.MenuItem();
+            mnPengajuan.setText("Pengajuan Hapus Data");
+            mnPengajuan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/stop_f2.png")));
+            mnPengajuan.setPreferredSize(new java.awt.Dimension(200,26));
+            mnPengajuan.addActionListener(evt -> {
+                java.util.List<String> pilih=new java.util.ArrayList<>();
+                String norawat=TNoRw.getText();
+                for(String s:kunciPengajuanHapus()){
+                    String[] b=s.split("\\|",2);
+                    if(pilih.isEmpty()){
+                        norawat=b[0];
+                    }
+                    if(norawat.equals(b[0])){
+                        pilih.add(b[1]);
+                    }
+                }
+                DlgPengajuanHapus.buka(this,norawat,pilih);
+            });
+            menu.add(mnPengajuan);
+            tb.setComponentPopupMenu(menu);
+        }
     }
 
     private boolean cekKonsulSpesialis(String namaperawatan,String kodedokter,String namadokter){
