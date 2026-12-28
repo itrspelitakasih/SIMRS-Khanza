@@ -38,6 +38,15 @@ Fitur Baru:
   tanggal, tanpa jam, petugas dan nominal, kolom Mengetahui dihilangkan.
 - Surat Pengajuan Hapus: nama yang menyetujui tercetak otomatis dan bisa
   diganti lewat popup pegawai di form Pengajuan Hapus.
+- Hapus hasil Lab (PK, PA, MB) dan Radiologi yang sudah lewat 2x24 jam
+  kini harus lewat Pengajuan Hapus Data. Aplikasi langsung menawarkan
+  membuat pengajuannya.
+- Pengajuan Hapus Data: pengajuan sendiri tidak bisa disetujui sendiri,
+  berlaku juga untuk Admin Utama.
+- Menu User dan Reset Password User: daftar kini urut nama.
+- Pencarian petugas, data dokter/petugas, beberapa daftar kepegawaian
+  dan laporan per dokter kini urut nama, tidak lagi urut kode/NIP.
+- Pencarian obat: ikon Kalkulator Oksigen diperjelas.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------

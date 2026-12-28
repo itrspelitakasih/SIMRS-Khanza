@@ -733,7 +733,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                         "select dokter.kd_dokter,dokter.nm_dokter from dokter inner join reg_periksa on reg_periksa.kd_dokter=dokter.kd_dokter "+
                         "inner join kamar_inap on reg_periksa.no_rawat=kamar_inap.no_rawat inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar "+
                         "inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal where bangsal.kd_bangsal=? and kamar_inap.stts_pulang<>'Pindah Kamar' "+
-                        "and kamar_inap.tgl_masuk between ? and ? group by dokter.kd_dokter");
+                        "and kamar_inap.tgl_masuk between ? and ? group by dokter.kd_dokter order by dokter.nm_dokter");
                     try{
                         psdokter.setString(1,rsbangsal.getString(1));
                         psdokter.setString(2,Valid.SetTgl(Tgl1.getSelectedItem()+""));

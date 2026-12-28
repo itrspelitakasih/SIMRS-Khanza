@@ -1218,7 +1218,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                 while(rspoli.next()){
                     tabMode.addRow(new Object[]{i+". ",rspoli.getString(2),"","","","","",""});
                     psdokter=koneksi.prepareStatement(
-                        "select dokter.kd_dokter,dokter.nm_dokter from dokter inner join reg_periksa on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.kd_poli=? and reg_periksa.tgl_registrasi between ? and ? group by dokter.kd_dokter");
+                        "select dokter.kd_dokter,dokter.nm_dokter from dokter inner join reg_periksa on reg_periksa.kd_dokter=dokter.kd_dokter where reg_periksa.kd_poli=? and reg_periksa.tgl_registrasi between ? and ? group by dokter.kd_dokter order by dokter.nm_dokter");
                     try {
                         psdokter.setString(1,rspoli.getString(1));
                         psdokter.setString(2,Valid.SetTgl(Tgl1.getSelectedItem()+""));

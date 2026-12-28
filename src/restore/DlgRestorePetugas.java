@@ -436,7 +436,7 @@ public final class DlgRestorePetugas extends javax.swing.JDialog {
                     " petugas.status='0' and petugas.agama like ? or "+
                     " petugas.status='0' and petugas.alamat like ? or "+
                     " petugas.status='0' and petugas.no_telp like ? or "+
-                    " petugas.status='0' and jabatan.nm_jbtn like ? order by petugas.nip");
+                    " petugas.status='0' and jabatan.nm_jbtn like ? order by petugas.nama");
             try {
                 ps.setString(1, "%" + TCari.getText().trim() + "%");
                 ps.setString(2, "%" + TCari.getText().trim() + "%");

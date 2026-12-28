@@ -119,7 +119,7 @@ public class DlgRBObatDokterPeresep extends javax.swing.JDialog {
                 
         try {
              psdokter=koneksi.prepareStatement(
-                     "select kd_dokter,nm_dokter from dokter where  kd_dokter<>'-' and status='1' and kd_dokter like ?");             
+                     "select kd_dokter,nm_dokter from dokter where  kd_dokter<>'-' and status='1' and kd_dokter like ? order by nm_dokter");             
              psresep=koneksi.prepareStatement(
                      "select resep_obat.no_resep,resep_obat.tgl_perawatan,resep_obat.jam,"+
                      "resep_obat.no_rawat,pasien.nm_pasien,resep_obat.kd_dokter,databarang.nama_brng,"+

@@ -1922,7 +1922,7 @@ public class DlgCariPeriksaRadiologi extends javax.swing.JDialog {
                     JOptionPane.showMessageDialog(rootPane,
                             "Data billing sudah terverifikasi, data tidak boleh dihapus.\nSilahkan hubungi bagian kasir/keuangan ..!!");
                     TCari.requestFocus();
-                } else {
+                } else if(DlgPengajuanHapus.bolehHapusLangsung(this,tbDokter.getValueAt(tbDokter.getSelectedRow(),0).toString(),"Radiologi","",tbDokter.getValueAt(tbDokter.getSelectedRow(),3).toString(),tbDokter.getValueAt(tbDokter.getSelectedRow(),4).toString())){
                     int reply = JOptionPane.showConfirmDialog(rootPane,
                             "Eeiiiiiits, udah bener belum data yang mau dihapus..??", "Konfirmasi",
                             JOptionPane.YES_NO_OPTION);

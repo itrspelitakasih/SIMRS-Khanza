@@ -448,7 +448,7 @@ public final class DlgRestoreDokter extends javax.swing.JDialog {
                    "dokter.status='0' and spesialis.nm_sps like ? or "+
                    "dokter.status='0' and dokter.alumni like ? or "+
                    "dokter.status='0' and dokter.no_ijn_praktek like ? "+
-                   "order by dokter.kd_dokter");
+                   "order by dokter.nm_dokter");
             try {
                 ps.setString(1, "%" + TCari.getText().trim() + "%");
                 ps.setString(2, "%" + TCari.getText().trim() + "%");

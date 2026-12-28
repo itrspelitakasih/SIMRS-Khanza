@@ -5216,6 +5216,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 new SwingWorker<Void, Object[]>() {
                     @Override
                     protected Void doInBackground() throws Exception {
+                        UserAkun.siapkanTabel(koneksi);
                         ps=koneksi.prepareStatement(
                             "select AES_DECRYPT(user.id_user,'nur'),AES_DECRYPT(user.password,'windi'),user.penyakit,user.obat_penyakit,user.dokter,"+
                             "user.jadwal_praktek,user.petugas,user.pasien,user.registrasi,user.tindakan_ralan,user.kamar_inap,user.tindakan_ranap,user.operasi,"+
@@ -5458,7 +5459,11 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                             "user.hasil_usg_kepala,user.hasil_usg_mammae,user.hasil_spirometri,user.surat_pernyataan_bersedia_dirujuk,user.surat_kesediaan_menunggu_igd,user.penilaian_awal_medis_gigi_mulut,"+
                             "user.laporan_meso,user.pcra_icra_kelas_kewaspadaan,user.pcra_icra_matriks_kelas_kewaspadaan,user.pcra_icra_pengkajian_risiko_infeksi,user.pcra_icra_item_monitoring_infeksi,"+
                             "user.pcra_icra_monitoring_infeksi,user.pcra_icra_item_evaluasi,user.pcra_icra_evaluasi_akhir,user.pcra_icra_item_monitoring_konstruksi,user.pcra_icra_monitoring_konstruksi,"+
-                            "user.pcra_icra_item_evaluasi_konstruksi,user.pcra_icra_evaluasi_konstruksi,user.pcra_icra_rekap_status_proyek from user order by AES_DECRYPT(user.id_user,'nur')");
+                            "user.pcra_icra_item_evaluasi_konstruksi,user.pcra_icra_evaluasi_konstruksi,user.pcra_icra_rekap_status_proyek from user "+
+                            "left join dokter on dokter.kd_dokter=convert(AES_DECRYPT(user.id_user,'nur') using latin1) "+
+                            "left join petugas on petugas.nip=convert(AES_DECRYPT(user.id_user,'nur') using latin1) "+
+                            "left join user_kontak on user_kontak.id_user=user.id_user "+
+                            "order by coalesce(dokter.nm_dokter,petugas.nama,user_kontak.nama,'')='',coalesce(dokter.nm_dokter,petugas.nama,user_kontak.nama,''),AES_DECRYPT(user.id_user,'nur')");
                         try {
                             rs=ps.executeQuery();
                             i=0;

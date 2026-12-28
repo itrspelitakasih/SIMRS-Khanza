@@ -736,7 +736,7 @@ private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             ps=koneksi.prepareStatement(
                     "select dokter.kd_dokter,dokter.nm_dokter from dokter where dokter.status='1' "+
                     (TCari.getText().trim().equals("")?"":"and (dokter.kd_dokter like ? or dokter.nm_dokter like ?) ")+
-                    "order by dokter.kd_dokter");
+                    "order by dokter.nm_dokter");
             try {
                 if(!TCari.getText().trim().equals("")){
                     ps.setString(1,"%"+TCari.getText().trim()+"%");

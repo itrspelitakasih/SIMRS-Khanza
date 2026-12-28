@@ -216,7 +216,7 @@ public class DlgResetPasswordUser extends javax.swing.JDialog {
                 "left join dokter on dokter.kd_dokter=u.id left join spesialis on spesialis.kd_sps=dokter.kd_sps "+
                 "left join petugas on petugas.nip=u.id left join jabatan on jabatan.kd_jbtn=petugas.kd_jbtn "+
                 "left join user_kontak on user_kontak.id_user=u.id_user) t "+
-                "where t.id like ? or t.nama like ? or t.jabatan like ? order by t.id")) {
+                "where t.id like ? or t.nama like ? or t.jabatan like ? order by t.nama='',t.nama,t.id")) {
             ps.setString(1,cari);
             ps.setString(2,cari);
             ps.setString(3,cari);

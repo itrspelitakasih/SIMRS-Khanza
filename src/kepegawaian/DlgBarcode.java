@@ -746,7 +746,7 @@ public final class DlgBarcode extends javax.swing.JDialog {
                                             "inner join barcode ON pegawai.id = barcode.id where "+
                                "pegawai.nik like '%"+TCari.getText().trim()+"%' "+
                                "or pegawai.nama like '%"+TCari.getText().trim()+"%' "+
-                               "order by pegawai.nik",param);
+                               "order by pegawai.nama",param);
                         }
                         break;
                 }
@@ -918,7 +918,7 @@ public final class DlgBarcode extends javax.swing.JDialog {
         try{ 
             ps=koneksi.prepareStatement("select  pegawai.id,pegawai.nik,pegawai.nama,barcode.barcode  from pegawai "+
                     "left outer join barcode on pegawai.id=barcode.id where pegawai.stts_aktif<>'KELUAR' and pegawai.nik like ? or  pegawai.stts_aktif<>'KELUAR' and pegawai.nama like ? "+
-                    "or  pegawai.stts_aktif<>'KELUAR' and barcode.barcode like ? ");
+                    "or  pegawai.stts_aktif<>'KELUAR' and barcode.barcode like ? order by pegawai.nama");
             try{
                 ps.setString(1,"%"+TCari.getText().trim()+"%");
                 ps.setString(2,"%"+TCari.getText().trim()+"%");
