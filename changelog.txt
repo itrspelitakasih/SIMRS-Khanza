@@ -34,6 +34,10 @@ Fitur Baru:
 - Penelusuran Login (tracker SQL): penghapusan lewat pengajuan kini
   memuat nomor pengajuan dan nama pemohon. Pengajuan yang dibuat,
   disetujui, ditolak dan dibatalkan juga tercatat.
+- Surat Pengajuan Hapus: tanggal format Indonesia, data dikelompokkan per
+  tanggal, tanpa jam, petugas dan nominal, kolom Mengetahui dihilangkan.
+- Surat Pengajuan Hapus: nama yang menyetujui tercetak otomatis dan bisa
+  diganti lewat popup pegawai di form Pengajuan Hapus.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------

@@ -33,6 +33,8 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private static final int K_PILIH = 0, K_NAMA = 4, K_JADI = 7, K_KET = 10;
     private static final String[] GRUP = {"TINDAKAN", "LABORATORIUM", "RADIOLOGI", "OBAT/BHP"};
     private static final Color WARNA_GRUP = new Color(214, 232, 206), WARNA_ISIAN = new Color(255, 250, 215);
+    /** nama awal di kolom Menyetujui pada surat, bisa diganti lewat popup pegawai */
+    private static final String MENYETUJUI = "dr. F.V Slamet Sugiyanto";
     private static final int D_NO = 0, D_STATUS = 9;
     private final sekuel Sequel = new sekuel();
     private final validasi Valid = new validasi();
@@ -97,6 +99,8 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         TNoRw.setDocument(new batasInput((byte) 17).getKata(TNoRw));
         TCari.setDocument(new batasInput((byte) 100).getKata(TCari));
         TAlasan.setDocument(new batasInput((byte) 100).getKata(TAlasan));
+        TMenyetujui.setDocument(new batasInput((byte) 60).getKata(TMenyetujui));
+        TMenyetujui.setText(MENYETUJUI);
         TKronologi.setLineWrap(true);
         TKronologi.setWrapStyleWord(true);
         TKeterangan.setLineWrap(true);
@@ -260,6 +264,9 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         BtnSetujui = new widget.Button();
         BtnTolak = new widget.Button();
         BtnKeluar = new widget.Button();
+        jLabel11 = new widget.Label();
+        TMenyetujui = new widget.TextBox();
+        BtnMenyetujui = new widget.Button();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
@@ -600,6 +607,28 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         });
         panelGlass4.add(BtnKeluar);
 
+        jLabel11.setText("Menyetujui :");
+        jLabel11.setName("jLabel11"); // NOI18N
+        jLabel11.setPreferredSize(new java.awt.Dimension(80, 23));
+        panelGlass4.add(jLabel11);
+
+        TMenyetujui.setToolTipText("Nama yang tercetak di kolom Menyetujui pada surat");
+        TMenyetujui.setName("TMenyetujui"); // NOI18N
+        TMenyetujui.setPreferredSize(new java.awt.Dimension(240, 23));
+        panelGlass4.add(TMenyetujui);
+
+        BtnMenyetujui.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
+        BtnMenyetujui.setMnemonic('P');
+        BtnMenyetujui.setToolTipText("Pilih nama yang menyetujui dari data pegawai (Alt+P)");
+        BtnMenyetujui.setName("BtnMenyetujui"); // NOI18N
+        BtnMenyetujui.setPreferredSize(new java.awt.Dimension(28, 23));
+        BtnMenyetujui.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnMenyetujuiActionPerformed(evt);
+            }
+        });
+        panelGlass4.add(BtnMenyetujui);
+
         internalFrame1.add(panelGlass4, java.awt.BorderLayout.PAGE_END);
 
         getContentPane().add(internalFrame1, java.awt.BorderLayout.CENTER);
@@ -727,12 +756,24 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         dispose();
     }//GEN-LAST:event_BtnKeluarActionPerformed
 
+    private void BtnMenyetujuiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnMenyetujuiActionPerformed
+        // modal, karena form ini sendiri biasanya dibuka modal
+        kepegawaian.DlgCariPegawai pegawai = new kepegawaian.DlgCariPegawai(null, true);
+        pegawai.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
+        pegawai.setLocationRelativeTo(internalFrame1);
+        pegawai.setVisible(true);
+        int r = pegawai.getTable().getSelectedRow();
+        if (r >= 0) TMenyetujui.setText(pegawai.getTable().getValueAt(r, 1).toString().trim());
+        TMenyetujui.requestFocus();
+    }//GEN-LAST:event_BtnMenyetujuiActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private widget.Button BtnAjukan;
     private widget.Button BtnBatalkan;
     private widget.Button BtnCari;
     private widget.Button BtnCetak;
     private widget.Button BtnKeluar;
+    private widget.Button BtnMenyetujui;
     private widget.Button BtnSetujui;
     private widget.Button BtnTampil;
     private widget.Button BtnTolak;
@@ -743,6 +784,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private widget.InternalFrame internalFrame3;
     private widget.Label jLabel1;
     private widget.Label jLabel10;
+    private widget.Label jLabel11;
     private widget.Label jLabel2;
     private widget.Label jLabel3;
     private widget.Label jLabel4;
@@ -774,6 +816,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private widget.Tanggal Tgl2;
     private widget.TextArea TKeterangan;
     private widget.TextArea TKronologi;
+    private widget.TextBox TMenyetujui;
     private widget.TextBox TNoRw;
     private widget.TextBox TPasien;
     // End of variables declaration//GEN-END:variables
@@ -1055,6 +1098,11 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         if (!noRawat.equals("")) setNoRawat(noRawat, new ArrayList<>());
     }
 
+    /** Ekspresi SQL tanggal Indonesia, mis. 28 Desember 2026 */
+    private static String tglIndo(String kolom) {
+        return "concat(day(" + kolom + "),' ',elt(month(" + kolom + "),'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'),' ',year(" + kolom + "))";
+    }
+
     private void cetak(String no) {
         Map<String, Object> param = new HashMap<>();
         param.put("namars", akses.getnamars());
@@ -1063,11 +1111,12 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         param.put("propinsirs", akses.getpropinsirs());
         param.put("kontakrs", akses.getkontakrs());
         param.put("emailrs", akses.getemailrs());
+        param.put("menyetujui", TMenyetujui.getText().trim());
         param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
         Valid.MyReportqry("RSPKrptPengajuanHapus.jasper", "report", "::[ Surat Kronologi Pengajuan Hapus Data ]::",
-                "select h.no_pengajuan,date_format(h.tgl_pengajuan,'%d-%m-%Y %H:%i') as tgl_pengajuan,date_format(h.tgl_pengajuan,'%d-%m-%Y') as tanggal,h.no_rawat,h.no_rkm_medis,h.nm_pasien,"
-                + "h.nm_pemohon,h.kd_pemohon,h.alasan,h.kronologi,cast(d.no_urut as char) as no_urut,d.jenis,d.nama,d.pelaksana,concat(date_format(d.tgl_perawatan,'%d-%m-%Y'),' ',left(d.jam,5)) as waktu,"
-                + "d.jml,if(d.jml_baru is null,'Hapus',concat(d.jml_baru)) as jadi,d.selisih from pengajuan_hapus h inner join pengajuan_hapus_detail d on d.no_pengajuan=h.no_pengajuan where h.no_pengajuan='" + no + "' order by d.no_urut", param);
+                "select h.no_pengajuan,concat(" + tglIndo("h.tgl_pengajuan") + ",' ',date_format(h.tgl_pengajuan,'%H:%i')) as tgl_pengajuan," + tglIndo("h.tgl_pengajuan") + " as tanggal,h.no_rawat,h.no_rkm_medis,h.nm_pasien,"
+                + "h.nm_pemohon,h.kd_pemohon,h.alasan,h.kronologi,d.nama," + tglIndo("d.tgl_perawatan") + " as waktu,"
+                + "d.jml,if(d.jml_baru is null,'Hapus',concat(d.jml_baru)) as jadi from pengajuan_hapus h inner join pengajuan_hapus_detail d on d.no_pengajuan=h.no_pengajuan where h.no_pengajuan='" + no + "' order by d.tgl_perawatan,d.no_urut", param);
     }
 
     private interface Kerja { void jalan() throws Exception; }
