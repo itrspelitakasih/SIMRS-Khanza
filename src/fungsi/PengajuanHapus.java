@@ -304,6 +304,7 @@ public final class PengajuanHapus {
         } finally {
             c.setAutoCommit(autoAwal);
         }
+        catatTracker("PENGAJUAN " + no + " dibuat, no.rawat " + noRawat + ", " + items.size() + " item, alasan: " + polos(potong(alasan, 100)));
         kirimTelegram("\uD83D\uDCDD Pengajuan hapus/ubah data baru\nNo: " + no + "\nNo.Rawat: " + noRawat + "\nPemohon: " + nama + "\nJumlah: " + items.size() + " item\nAlasan: " + potong(alasan, 100)
                 + "\nBuka Program > Pengajuan Hapus Data untuk memeriksa.");
         return no;
@@ -313,7 +314,7 @@ public final class PengajuanHapus {
     public static String setujui(String no, String catatan) throws Exception {
         siapkan();
         if (!bolehSetuju()) throw new Exception("Anda tidak punya hak akses menyetujui pengajuan hapus data.");
-        String nama = namaUser();
+        String nama = namaUser(), asal = "";
         List<String> jejak = new ArrayList<>(); // dicatat setelah commit, supaya yang batal tidak dilaporkan
         StringBuilder info = new StringBuilder();
         int terhapus = 0, diubah = 0, hilang = 0;
@@ -324,6 +325,7 @@ public final class PengajuanHapus {
             List<String[]> h = baris("select no_rawat,status,kd_pemohon,concat(no_rkm_medis,' ',nm_pasien),nm_pemohon from pengajuan_hapus where no_pengajuan=? for update", no);
             if (h.isEmpty()) throw new Exception("Pengajuan " + no + " tidak ditemukan.");
             String noRawat = h.get(0)[0], pasien = h.get(0)[3];
+            asal = no + ", pemohon " + pemohon(h.get(0)[2], h.get(0)[4]);
             if (!h.get(0)[1].equals(MENUNGGU)) throw new Exception("Pengajuan " + no + " sudah berstatus " + h.get(0)[1] + ".");
             if (!"Admin Utama".equals(akses.getkode()) && h.get(0)[2].equalsIgnoreCase(akses.getkode()))
                 throw new Exception("Pengajuan sendiri harus disetujui oleh orang lain.");
@@ -358,7 +360,9 @@ public final class PengajuanHapus {
             c.setAutoCommit(autoAwal);
         }
         sekuel Sequel = new sekuel();
-        for (String s : jejak) Sequel.SimpanTrack(s);
+        // nomor & pemohon ditaruh di belakang: awal kalimat tetap "delete from ..." supaya terbaca laporan Telegram Hapus
+        catatTracker("PENGAJUAN " + no + " disetujui, " + asal.substring(no.length() + 2));
+        for (String s : jejak) Sequel.SimpanTrack(s + " [" + asal + "]");
         kirimTelegram("\u2705 Pengajuan hapus " + no + " disetujui " + nama + "\n" + info);
         return info.toString();
     }
@@ -368,6 +372,8 @@ public final class PengajuanHapus {
         if (!bolehSetuju()) throw new Exception("Anda tidak punya hak akses menolak pengajuan hapus data.");
         if (alasan.trim().equals("")) throw new Exception("Isi alasan penolakan.");
         putuskan(no, DITOLAK, alasan);
+        String[] h = baris("select kd_pemohon,nm_pemohon from pengajuan_hapus where no_pengajuan=?", no).get(0);
+        catatTracker("PENGAJUAN " + no + " ditolak, pemohon " + pemohon(h[0], h[1]) + ", alasan: " + polos(potong(alasan, 200)));
         kirimTelegram("\u274C Pengajuan hapus " + no + " ditolak " + namaUser() + "\nAlasan: " + alasan.trim());
     }
 
@@ -377,6 +383,21 @@ public final class PengajuanHapus {
         List<String[]> h = baris("select kd_pemohon from pengajuan_hapus where no_pengajuan=?", no);
         if (h.isEmpty() || !h.get(0)[0].equalsIgnoreCase(akses.getkode())) throw new Exception("Hanya pemohon yang bisa membatalkan pengajuan ini.");
         putuskan(no, DIBATALKAN, "Dibatalkan pemohon");
+        catatTracker("PENGAJUAN " + no + " dibatalkan pemohon");
+    }
+
+    /** Baris riwayat pengajuan di Penelusuran Login (trackersql); cari dengan nomor pengajuan. */
+    private static void catatTracker(String teks) {
+        new sekuel().SimpanTrack(teks);
+    }
+
+    private static String pemohon(String kode, String nama) {
+        return polos(kode.equalsIgnoreCase(nama) ? kode : kode + " " + nama);
+    }
+
+    /** Tanpa kutip, | dan baris baru: Penelusuran Login & laporan Telegram menafsirkan tanda itu. */
+    private static String polos(String s) {
+        return s.replaceAll("['|\\r\\n]+", " ").trim();
     }
 
     private static void putuskan(String no, String status, String catatan) throws Exception {
@@ -455,7 +476,7 @@ public final class PengajuanHapus {
         double jml = Double.parseDouble(b[3]), beda = i.jmlBaru - jml, jual = Double.parseDouble(b[5]) * beda, hpp = Double.parseDouble(b[1]) * beda;
         cekBerubah(i, jml, Double.parseDouble(b[2]));
         if (jalankan("update detail_pemberian_obat set jml=?,total=total+?" + syarat, i.jmlBaru, jual, noRawat, i.kode, i.tgl, i.jam, i.noBatch, i.noFaktur) != 1) throw new Exception(i.nama + " gagal diubah.");
-        jejak.add("update detail_pemberian_obat set jml='" + angka(i.jmlBaru) + "' where no_rawat='" + noRawat + "' and kode_brng='" + i.kode + "' and tgl_perawatan='" + i.tgl + "' and jam='" + i.jam + "'");
+        jejak.add("update detail_pemberian_obat set jml='" + angka(i.jmlBaru) + "' where no_rawat='" + noRawat + "' and kode_brng='" + i.kode + "' and tgl_perawatan='" + i.tgl + "' and jam='" + i.jam + "', semula " + angka(jml));
 
         boolean ranap = b[0].equals("Ranap");
         jurnalObat(noRawat, (beda < 0 ? "PENGURANGAN" : "PENAMBAHAN") + " JUMLAH OBAT RAWAT " + (ranap ? "INAP" : "JALAN") + " PASIEN " + pasien + " (" + no + ") OLEH " + akses.getkode(), ranap, -jual, -hpp);
