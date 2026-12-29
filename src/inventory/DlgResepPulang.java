@@ -53,6 +53,7 @@ import simrskhanza.DlgInputResepPulang;
  * @author perpustakaan
  */
 public final class DlgResepPulang extends javax.swing.JDialog {
+    private String norawathapus="",tglhapus="",jamhapus=""; // RSPK: data yang terakhir dihapus
     private final DefaultTableModel tabMode;
     private Connection koneksi=koneksiDB.condb();
     private sekuel Sequel=new sekuel();
@@ -607,6 +608,7 @@ public final class DlgResepPulang extends javax.swing.JDialog {
                     }
                     Sequel.AutoComitTrue();
                     if(sukses==true){
+                        norawathapus=tbResep.getValueAt(i,0).toString();tglhapus=tbResep.getValueAt(i,1).toString();jamhapus=tbResep.getValueAt(i,2).toString();
                         LCount1.setText(""+Valid.SetAngka(jumlahtotal-Double.parseDouble(tbResep.getValueAt(i,7).toString())));
                         tabMode.removeRow(i);
                         LCount.setText(""+tabMode.getRowCount());
@@ -1018,7 +1020,11 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
                 @Override
                 public void windowDeactivated(WindowEvent e) {}
             });
-            inputresep.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),"-",DTPCari1.getSelectedItem().toString(),Sequel.cariIsi("select current_time()"));
+            // RSPK: input ulang setelah menghapus memakai tanggal & jam data yang dihapus
+            boolean inputulang=TNoRw.getText().equals(norawathapus)&&JOptionPane.showConfirmDialog(rootPane,"Pakai tanggal & jam resep pulang yang baru saja dihapus ("+
+                new java.text.SimpleDateFormat("dd-MM-yyyy").format(Valid.SetTgl2(tglhapus))+" "+jamhapus+") ?","Input Ulang",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION;
+            norawathapus="";
+            inputresep.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText(),"-",inputulang?new java.text.SimpleDateFormat("dd-MM-yyyy").format(Valid.SetTgl2(tglhapus)):DTPCari1.getSelectedItem().toString(),inputulang?jamhapus:Sequel.cariIsi("select current_time()"));
             inputresep.tampil();
             inputresep.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
             inputresep.setLocationRelativeTo(internalFrame1);

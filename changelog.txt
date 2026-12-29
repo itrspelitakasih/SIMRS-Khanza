@@ -1,6 +1,19 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.27 (29-12-2026)
+----------------------------------------
+Fitur Baru:
+- Daftar Permintaan Resep: resep dokter dan resep pulang yang semua
+  obatnya sudah dihapus bisa divalidasi ulang. Pilih resepnya lalu klik
+  tombol validasi seperti biasa.
+
+Perbaikan:
+- Validasi resep dokter dan resep pulang dari hari sebelumnya kini
+  tersimpan dengan tanggal dan jam resepnya, bukan hari validasi.
+- Menu Resep Pulang: setelah menghapus, tombol tambah menawarkan tanggal
+  dan jam data yang baru dihapus.
+
 Versi 202612.26 (29-12-2026)
 ----------------------------------------
 Fitur Baru:
