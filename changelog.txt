@@ -49,6 +49,8 @@ Fitur Baru:
 - Pencarian obat: ikon Kalkulator Oksigen diperjelas.
 - Nama dokter, pegawai dan petugas yang memakai tanda kutip (mis.
   dr. Fitri Jafani) kini tampil benar, tidak lagi menjadi huruf acak.
+- Popup kalender di semua form: nama bulan dan hari kini Bahasa
+  Indonesia, apa pun bahasa Windows di komputernya.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------
