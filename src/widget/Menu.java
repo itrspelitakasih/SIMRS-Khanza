@@ -25,7 +25,7 @@ public class Menu extends JMenu {
     // RSPK: font & judul border diatur terpusat di widget.FontUI
     @Override
     public void setFont(java.awt.Font f) {
-        super.setFont(FontUI.ubah(f));
+        super.setFont(modeDesain() ? FontUI.ubah(f) : FontUI.ubahMenu(f));
     }
 
     @Override
@@ -41,7 +41,7 @@ public class Menu extends JMenu {
     static final Color TEKS        = new Color(50, 50, 50);
     static final Color SHORTCUT    = new Color(120, 120, 120);
     static final Color LATAR       = new Color(255, 255, 254);  
-    static final Font  FONT        = new Font("Tahoma", Font.PLAIN, 11);
+    static final Font  FONT        = new Font("Tahoma", Font.PLAIN, 12);
     static final Border PADDING    = new EmptyBorder(0, 6, 0, 6);
     static final int   TINGGI_MIN  = 24;
     static final int   R           = 4;   

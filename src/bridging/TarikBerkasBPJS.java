@@ -534,59 +534,14 @@ public final class TarikBerkasBPJS {
         return hasil;
     }
 
-    // ---- Laboratorium PK per waktu periksa (DlgCariPeriksaLab, rptPeriksaLab2RSPK)
+    // ---- Laboratorium PK per waktu periksa (format Model 2, sama dengan cetakan di DlgCariPeriksaLab)
     private static List<Dok> lab(String noRawat) throws Exception {
         List<Dok> hasil = new ArrayList<>();
         for (String[] w : baris("select distinct tgl_periksa,jam from periksa_lab where no_rawat=? and kategori='PK' order by tgl_periksa,jam", 2, noRawat)) {
-            Map<String, Object> p = paramRS();
-            try (PreparedStatement ps = kon().prepareStatement(
-                    "select periksa_lab.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,pasien.umur,petugas.nama,DATE_FORMAT(periksa_lab.tgl_periksa,'%d-%m-%Y') as tgl_periksa,periksa_lab.jam,periksa_lab.nip," +
-                    "periksa_lab.dokter_perujuk,periksa_lab.kd_dokter,concat(pasien.alamat,', ',ifnull(kelurahan.nm_kel,''),', ',ifnull(kecamatan.nm_kec,''),', ',ifnull(kabupaten.nm_kab,'')) as alamat,dokter.nm_dokter " +
-                    "from periksa_lab inner join reg_periksa on periksa_lab.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
-                    "inner join petugas on periksa_lab.nip=petugas.nip inner join dokter on periksa_lab.kd_dokter=dokter.kd_dokter " +
-                    "left join kelurahan on pasien.kd_kel=kelurahan.kd_kel left join kecamatan on pasien.kd_kec=kecamatan.kd_kec left join kabupaten on pasien.kd_kab=kabupaten.kd_kab " +
-                    "where periksa_lab.kategori='PK' and periksa_lab.tgl_periksa=? and periksa_lab.jam=? and periksa_lab.no_rawat=? limit 1")) {
-                ps.setString(1, w[0]);
-                ps.setString(2, w[1]);
-                ps.setString(3, noRawat);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) continue;
-                    String[] kamar = kamarAtauPoli(noRawat);
-                    p.put("noperiksa", rs.getString("no_rawat"));
-                    p.put("norm", rs.getString("no_rkm_medis"));
-                    p.put("namapasien", rs.getString("nm_pasien"));
-                    p.put("jkel", rs.getString("jk"));
-                    p.put("umur", rs.getString("umur"));
-                    p.put("pengirim", namaDokter(rs.getString("dokter_perujuk")));
-                    p.put("tanggal", rs.getString("tgl_periksa"));
-                    p.put("penjab", rs.getString("nm_dokter"));
-                    p.put("petugas", rs.getString("nama"));
-                    p.put("jam", rs.getString("jam"));
-                    p.put("alamat", rs.getString("alamat"));
-                    p.put("kamar", kamar[0]);
-                    p.put("namakamar", kamar[1]);
-                    p.put("finger", finger(rs.getString("nm_dokter"), rs.getString("kd_dokter"), rs.getString("tgl_periksa")));
-                    p.put("finger2", finger(rs.getString("nama"), rs.getString("nip"), rs.getString("tgl_periksa")));
-                }
+            JasperPrint jp = fungsi.CetakLabModel2.buat(noRawat, w[0], w[1]);
+            if (jp != null) {
+                hasil.add(Dok.jasper("Laboratorium " + tgl3(w[0]) + " " + jamFile(w[1]), jp));
             }
-            for (String[] pm : baris("select noorder,DATE_FORMAT(tgl_permintaan,'%d-%m-%Y'),jam_permintaan from permintaan_lab where no_rawat=? and tgl_hasil=? and jam_hasil=?", 3, noRawat, w[0], w[1])) {
-                p.put("nopermintaan", pm[0]);
-                p.put("tanggalpermintaan", pm[1]);
-                p.put("jampermintaan", pm[2]);
-            }
-            SEQUEL.queryu("delete from temporary_lab");
-            int i = 0;
-            for (String[] jns : baris("select jns_perawatan_lab.kd_jenis_prw,jns_perawatan_lab.nm_perawatan from periksa_lab inner join jns_perawatan_lab " +
-                    "on periksa_lab.kd_jenis_prw=jns_perawatan_lab.kd_jenis_prw where periksa_lab.kategori='PK' and periksa_lab.no_rawat=? and periksa_lab.tgl_periksa=? and periksa_lab.jam=?", 2, noRawat, w[0], w[1])) {
-                simpanTemporary("temporary_lab", i++, null, jns[1]);
-                for (String[] d : baris("select template_laboratorium.Pemeriksaan,detail_periksa_lab.nilai,template_laboratorium.satuan,detail_periksa_lab.nilai_rujukan,detail_periksa_lab.keterangan " +
-                        "from detail_periksa_lab inner join template_laboratorium on detail_periksa_lab.id_template=template_laboratorium.id_template " +
-                        "where detail_periksa_lab.no_rawat=? and detail_periksa_lab.kd_jenis_prw=? and detail_periksa_lab.tgl_periksa=? and detail_periksa_lab.jam=? order by template_laboratorium.urut", 5,
-                        noRawat, jns[0], w[0], w[1])) {
-                    simpanTemporary("temporary_lab", i++, null, "  " + d[0], d[1].replaceAll("'", "`"), d[2], d[3], d[4]);
-                }
-            }
-            hasil.add(Dok.jasper("Laboratorium " + tgl3(w[0]) + " " + jamFile(w[1]), isi("rptPeriksaLab2RSPK.jasper", p)));
         }
         return hasil;
     }

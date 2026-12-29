@@ -107,6 +107,18 @@ public final class FontUI {
         return f instanceof UIResource ? new FontUIResource(hasil) : hasil;
     }
 
+    /** Ukuran font semua item menu (klik kanan, sub menu, menu bar): seragam walau di form tertulis 11 atau 12. */
+    static final float UKURAN_MENU = 12f;
+
+    /** Font item menu: nama lewat {@link #ubah(Font)}, ukuran selalu {@link #UKURAN_MENU}. */
+    static Font ubahMenu(Font f) {
+        Font hasil = ubah(f);
+        if (hasil == null || !AKTIF || hasil instanceof UIResource || hasil.getSize2D() == UKURAN_MENU * SKALA) {
+            return hasil;
+        }
+        return hasil.deriveFont(UKURAN_MENU * SKALA);
+    }
+
     /** Ukuran font terkecil saat teks dipaskan ke lebar komponen (dikali ukuran asli). */
     static final float PAS_MIN = 0.8f;
 
