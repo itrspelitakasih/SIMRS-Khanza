@@ -417,7 +417,7 @@ public final class DlgCariPetugas extends javax.swing.JDialog {
             if (iyembuilder.length() > 0) {
                 iyembuilder.setLength(iyembuilder.length() - 1);
             }
-            fileWriter.write("{\"petugas\":["+iyembuilder+"]}");
+            fileWriter.write(sekuel.amanCache("{\"petugas\":["+iyembuilder+"]}"));
             fileWriter.flush();
             
             fileWriter.close();

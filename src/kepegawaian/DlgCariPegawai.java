@@ -430,7 +430,7 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
             if (iyembuilder.length() > 0) {
                 iyembuilder.setLength(iyembuilder.length() - 1);
             }
-            fileWriter.write("{\"pegawai\":["+iyembuilder+"]}");
+            fileWriter.write(sekuel.amanCache("{\"pegawai\":["+iyembuilder+"]}"));
             fileWriter.flush();
             
             fileWriter.close();
