@@ -18,7 +18,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
-import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -46,6 +45,11 @@ public class JDateTimePicker extends JComboBox {
     private static final Color BORDER = new Color(0x8DB4DB);
     private static final Color TINT   = new Color(0x1E, 0x78, 0xD2, 30);
     private static final Color TEKS   = new Color(0x1C2533);
+
+    // RSPK: nama bulan & hari selalu Bahasa Indonesia, tidak ikut bahasa Windows/Java
+    private static final String[] NAMA_BULAN = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
+    private static final String[] NAMA_HARI = {"Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"};
 
     private String displayFormat;
     private SimpleDateFormat sdf;
@@ -280,13 +284,10 @@ public class JDateTimePicker extends JComboBox {
         }
 
         private void render() {
-            DateFormatSymbols dfs = new DateFormatSymbols(locale);
-            String[] namaBulan = dfs.getMonths();
-            String[] namaHari = dfs.getShortWeekdays();
-            judul.setText(namaBulan[tampil.get(Calendar.MONTH)] + " " + tampil.get(Calendar.YEAR));
+            judul.setText(NAMA_BULAN[tampil.get(Calendar.MONTH)] + " " + tampil.get(Calendar.YEAR));
             int awal = tampil.getFirstDayOfWeek();
             for (int i = 0; i < 7; i++) {
-                kepala[i].setText(namaHari[(awal - 1 + i) % 7 + 1]);
+                kepala[i].setText(NAMA_HARI[(awal - 1 + i) % 7]);
             }
             Calendar c = (Calendar) tampil.clone();
             int geser = c.get(Calendar.DAY_OF_WEEK) - awal;
