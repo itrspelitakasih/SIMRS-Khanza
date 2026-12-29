@@ -9,6 +9,18 @@ Fitur Baru:
 - Pengajuan Hapus Data: kolom lokasi obat kini memuat nama petugas yang
   menginput (mis. Apotik - Avelina), muncul beberapa detik setelah
   daftar terbuka.
+- Cetak Hasil Lab dan PDF Hasil Lab Model 2: format baru dengan grup
+  pemeriksaan, tanda L/H dari nilai rujukan, response time, dan Note yang
+  diambil dari Saran (menu Kesan & Saran). Penanggung Jawab dihilangkan.
+- Hasil lab Model 2: QR petugas bisa di-scan untuk verifikasi, tampil nama
+  petugas pemeriksa di halaman verifikasi RS Pelita Kasih.
+- Kirim WA hasil lab dan Tarik Berkas BPJS memakai format Model 2 yang
+  baru.
+- Menu klik kanan di semua form: ukuran huruf kini seragam.
+
+Perbaikan:
+- Kirim WA hasil lab: hasil tanpa permintaan lab tidak lagi berisiko
+  mengirim PDF pasien sebelumnya. Bila PDF gagal dibuat, WA tidak dikirim.
 
 Versi 202612.25 (29-12-2026)
 ----------------------------------------

@@ -982,7 +982,7 @@ public final class DlgPeriksaLaboratorium extends javax.swing.JDialog {
                           Valid.MyReport("rptPeriksaLab.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
                           break;
                     case "Model 2":
-                          Valid.MyReport("rptPeriksaLab2.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
+                          cetakModel2(param);            
                           break;
                     case "Model 3":
                           Valid.MyReport("rptPeriksaLab3.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
@@ -1022,7 +1022,7 @@ public final class DlgPeriksaLaboratorium extends javax.swing.JDialog {
                           Valid.MyReport("rptPeriksaLabPermintaan.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
                           break;
                     case "Model 2":
-                          Valid.MyReport("rptPeriksaLab2Permintaan.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
+                          cetakModel2(param);            
                           break;
                     case "Model 3":
                           Valid.MyReport("rptPeriksaLab3Permintaan.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
@@ -3301,6 +3301,31 @@ private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         executor.shutdownNow();
         super.dispose();
     }
+    /** RSPK: Model 2 berformat LIS, baris yang dicentang di tabel (hasil bisa belum disimpan). */
+    private void cetakModel2(Map<String, Object> param){
+        java.util.List<fungsi.CetakLabModel2.Hasil> hasil=new java.util.ArrayList<>();
+        String jenis="",jenisTanpaItem="";
+        for(int b=0;b<tbPemeriksaan.getRowCount();b++){
+            boolean centang=tbPemeriksaan.getValueAt(b,0).toString().equals("true");
+            if(tbPemeriksaan.getValueAt(b,7).toString().equals("")){
+                if(!jenisTanpaItem.equals("")){
+                    hasil.add(new fungsi.CetakLabModel2.Hasil(jenisTanpaItem,"","","","",""));
+                }
+                jenis=tbPemeriksaan.getValueAt(b,1).toString();
+                jenisTanpaItem=centang?jenis:"";
+            }else if(centang){
+                jenisTanpaItem="";
+                hasil.add(new fungsi.CetakLabModel2.Hasil(jenis,tbPemeriksaan.getValueAt(b,1).toString(),tbPemeriksaan.getValueAt(b,2).toString(),
+                        tbPemeriksaan.getValueAt(b,3).toString(),tbPemeriksaan.getValueAt(b,4).toString(),tbPemeriksaan.getValueAt(b,6).toString()));
+            }
+        }
+        if(!jenisTanpaItem.equals("")){
+            hasil.add(new fungsi.CetakLabModel2.Hasil(jenisTanpaItem,"","","","",""));
+        }
+        fungsi.CetakLabModel2.cetakForm(param,TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+""),
+                CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem(),noorder,hasil);
+    }
+
     public void setOrderLISYPM(String order,String norawat,String posisi){
         noorder=order;
         TNoRw.setText(norawat);
