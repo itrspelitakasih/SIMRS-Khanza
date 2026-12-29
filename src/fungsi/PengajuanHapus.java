@@ -12,16 +12,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * RSPK: pengajuan hapus obat, tindakan, lab & radiologi (terutama yang lewat 2x24 jam) dan ubah jumlah obat. Petugas memilih item, mengisi kronologi dan
+ * RSPK: pengajuan hapus obat (termasuk resep pulang), tindakan, lab & radiologi (terutama yang lewat 2x24 jam) dan ubah jumlah obat. Petugas memilih item, mengisi kronologi dan
  * mencetak surat; saat disetujui (Admin Utama atau user dengan hak akses setuju_hapus_data) item langsung dihapus.
- * Cara hapus mengikuti tombol Hapus di DlgPemberianObat, DlgRawatJalan, DlgRawatInap, DlgCariPeriksaLab (PK/PA/MB)
+ * Cara hapus mengikuti tombol Hapus di DlgPemberianObat, DlgResepPulang, DlgRawatJalan, DlgRawatInap, DlgCariPeriksaLab (PK/PA/MB)
  * dan DlgCariPeriksaRadiologi, tetapi lab & radiologi dihapus per pemeriksaan: jurnal dibalik dan stok
  * obat dikembalikan, seluruhnya dalam satu transaksi. Struktur tabel: update_pengajuan_hapus.sql.
  */
 public final class PengajuanHapus {
     public static final String MENUNGGU = "Menunggu", DISETUJUI = "Disetujui", DITOLAK = "Ditolak", DIBATALKAN = "Dibatalkan";
     private static final long BATAS_MS = 172800000L;
-    public static final String OBAT = "detail_pemberian_obat", LAB = "periksa_lab", RADIOLOGI = "periksa_radiologi";
+    public static final String OBAT = "detail_pemberian_obat", RESEP_PULANG = "resep_pulang", LAB = "periksa_lab", RADIOLOGI = "periksa_radiologi";
     /** {tabel, jenis, punya dokter, punya petugas} */
     private static final String[][] TINDAKAN = {
         {"rawat_jl_dr", "Tindakan Ralan Dokter", "1", "0"},
@@ -45,6 +45,11 @@ public final class PengajuanHapus {
         public Double jmlBaru = null;
         /** nomor pengajuan yang masih menunggu untuk item ini, "" bila belum diajukan */
         public String diajukan = "";
+
+        /** pemberian obat & resep pulang: punya jumlah, stok, dan bisa diubah jumlahnya */
+        public boolean obat() {
+            return tabel.equals(OBAT) || tabel.equals(RESEP_PULANG);
+        }
 
         public String kunci() {
             return String.join("|", tabel, kode, tgl, jam, kdDokter, nip, noBatch, noFaktur).toLowerCase();
@@ -173,6 +178,13 @@ public final class PengajuanHapus {
             i.noBatch = b[4]; i.noFaktur = b[5]; i.jml = Double.parseDouble(b[6]); i.total = Double.parseDouble(b[7]); i.pelaksana = b[9]; i.harga = Double.parseDouble(b[10]);
             hasil.add(i);
         }
+        for (String[] b : baris("select o.kode_brng,d.nama_brng,o.tanggal,o.jam,o.no_batch,o.no_faktur,o.jml_barang,o.total,ifnull(b.nm_bangsal,''),o.harga "
+                + "from resep_pulang o inner join databarang d on d.kode_brng=o.kode_brng left join bangsal b on b.kd_bangsal=o.kd_bangsal where o.no_rawat=?", noRawat)) {
+            Item i = new Item();
+            i.tabel = RESEP_PULANG; i.jenis = "Resep Pulang"; i.kode = b[0]; i.nama = b[1]; i.tgl = b[2]; i.jam = b[3];
+            i.noBatch = b[4]; i.noFaktur = b[5]; i.jml = Double.parseDouble(b[6]); i.total = Double.parseDouble(b[7]); i.pelaksana = b[8]; i.harga = Double.parseDouble(b[9]);
+            hasil.add(i);
+        }
         for (String[] t : TINDAKAN) {
             boolean dr = t[2].equals("1"), pr = t[3].equals("1");
             for (String[] b : baris("select t.kd_jenis_prw," + NAMA + ",t.tgl_perawatan,t.jam_rawat," + (dr ? "t.kd_dokter,d.nm_dokter" : "'',''") + "," + (pr ? "t.nip,p.nama" : "'',''")
@@ -202,6 +214,41 @@ public final class PengajuanHapus {
         return hasil;
     }
 
+    /** Siapa yang menginput obat & resep pulang kunjungan ini: "tabel|kode|tgl|jam" -> nama. Tabel obat tidak menyimpannya, jadi dibaca dari trackersql.
+     *  Tabel itu besar dan tanpa indeks (beberapa detik): panggil dari thread latar. Memakai koneksi sendiri. */
+    public static Map<String, String> petugasInput(String noRawat) throws Exception {
+        Map<String, String> user = new HashMap<>(), nama = new HashMap<>();
+        try (Connection c = koneksiDB.newTransactionalConnection()) {
+            try (PreparedStatement ps = c.prepareStatement("select sqle,usere from trackersql where tanggal>=(select tgl_registrasi from reg_periksa where no_rawat=?) "
+                    + "and (sqle like ? or sqle like ?) order by tanggal")) {
+                ps.setQueryTimeout(60);
+                ps.setString(1, noRawat);
+                ps.setString(2, "%insert into " + OBAT + " values(|%|" + noRawat + "|%");
+                ps.setString(3, "%insert into " + RESEP_PULANG + " values(|" + noRawat + "|%");
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        String s = rs.getString(1);
+                        String[] b = s.substring(s.indexOf("(|") + 2).split("\\|", -1);
+                        // input ulang pada jam yang sama: yang terakhir yang berlaku
+                        if (s.contains(OBAT)) { if (b.length > 3) user.put(OBAT + "|" + b[3] + "|" + b[0] + "|" + b[1], rs.getString(2)); }
+                        else if (b.length > 7) user.put(RESEP_PULANG + "|" + b[1] + "|" + b[6] + "|" + b[7], rs.getString(2));
+                    }
+                }
+            }
+            try (PreparedStatement ps = c.prepareStatement("select nama from pegawai where nik=?")) {
+                for (String u : new java.util.HashSet<>(user.values())) {
+                    ps.setString(1, u);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        nama.put(u, rs.next() && rs.getString(1) != null ? rs.getString(1).trim() : u);
+                    }
+                }
+            }
+            c.rollback();
+        }
+        user.replaceAll((k, u) -> nama.get(u));
+        return user;
+    }
+
     private static final String KOLOM_DETAIL = "d.tabel,d.jenis,d.kode,d.nama,d.tgl_perawatan,d.jam,d.kd_dokter,d.nip,d.pelaksana,d.no_batch,d.no_faktur,d.jml,d.total,d.jml_baru";
     /** data lama bisa memakai kode yang sudah dihapus dari master */
     private static final String NAMA = "ifnull(j.nm_perawatan,concat('(kode ',t.kd_jenis_prw,' tidak ada di master)'))";
@@ -216,7 +263,7 @@ public final class PengajuanHapus {
         return i;
     }
 
-    private static final String JENIS = "case d.tabel when '" + OBAT + "' then 'Obat/BHP' when '" + LAB + "' then 'Laboratorium' when '" + RADIOLOGI + "' then 'Radiologi' else 'Tindakan' end";
+    private static final String JENIS = "case d.tabel when '" + OBAT + "' then 'Obat/BHP' when '" + RESEP_PULANG + "' then 'Obat/BHP' when '" + LAB + "' then 'Laboratorium' when '" + RADIOLOGI + "' then 'Radiologi' else 'Tindakan' end";
 
     /** {no, tgl, no.rawat, no.rm, pasien, pemohon, alasan, kronologi, jml item, selisih tagihan, status, penyetuju, tgl keputusan, catatan, kd pemohon, jenis data}.
      *  User tanpa hak setuju hanya melihat pengajuannya sendiri. Pengajuan yang masih menunggu selalu tampil, tanpa melihat tanggal.
@@ -249,7 +296,7 @@ public final class PengajuanHapus {
     private static void cekBilling(String noRawat, List<Item> items) throws Exception {
         sekuel Sequel = new sekuel();
         boolean adaObat = false, adaTindakan = false;
-        for (Item i : items) if (i.tabel.equals(OBAT)) adaObat = true; else adaTindakan = true; // lab & radiologi ikut aturan tindakan
+        for (Item i : items) if (i.tabel.equals(OBAT)) adaObat = true; else adaTindakan = true; // lab, radiologi & resep pulang ikut aturan tindakan
         if ((adaTindakan && Sequel.cariRegistrasi(noRawat) > 0) || (adaObat && Sequel.cariRegistrasiParsial(noRawat) > 0))
             throw new Exception("Billing kunjungan " + noRawat + " sudah disimpan atau registrasinya Batal, data tidak boleh dihapus.\nHubungi bagian kasir/keuangan untuk membuka billing lebih dulu.");
     }
@@ -278,7 +325,7 @@ public final class PengajuanHapus {
                 if (k == null) throw new Exception(i.nama + " sudah tidak ada pada kunjungan ini. Tampilkan ulang datanya.");
                 if (!k.diajukan.equals("")) throw new Exception(i.nama + " sudah diajukan di " + k.diajukan + ".");
                 if (i.jmlBaru != null) {
-                    if (!i.tabel.equals(OBAT)) throw new Exception("Hanya obat/BHP yang bisa diubah jumlahnya.");
+                    if (!i.obat()) throw new Exception("Hanya obat/BHP yang bisa diubah jumlahnya.");
                     if (!(i.jmlBaru > 0) || i.jmlBaru.isInfinite()) throw new Exception("Jumlah baru " + i.nama + " harus lebih dari 0. Untuk menghapus, kosongkan jumlah barunya.");
                     if (Math.abs(i.jmlBaru - k.jml) < 0.001) throw new Exception("Jumlah baru " + i.nama + " sama dengan jumlah sekarang.");
                 }
@@ -298,6 +345,7 @@ public final class PengajuanHapus {
             for (Item x : items) {
                 Item i = kini.get(x.kunci()); // jumlah & total terbaru, bukan yang tampil di layar
                 i.jmlBaru = x.jmlBaru;
+                if (i.obat()) i.pelaksana = x.pelaksana; // lokasi + petugas input yang sudah dimuat di layar
                 jalankan("insert into pengajuan_hapus_detail (no_pengajuan,no_urut,tabel,jenis,kode,nama,tgl_perawatan,jam,kd_dokter,nip,pelaksana,no_batch,no_faktur,jml,total,jml_baru,selisih) "
                         + "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", no, ++urut, i.tabel, i.jenis, i.kode, potong(i.nama, 150), i.tgl, i.jam, i.kdDokter, i.nip, potong(i.pelaksana, 120),
                         i.noBatch, i.noFaktur, i.jml, i.total, i.jmlBaru, i.selisih());
@@ -344,6 +392,7 @@ public final class PengajuanHapus {
             for (int n = 0; n < items.size(); n++) {
                 Item i = items.get(n);
                 String hasil = i.tabel.equals(OBAT) ? (i.jmlBaru == null ? hapusObat(noRawat, pasien, no, i, jejak) : ubahObat(noRawat, pasien, no, i, jejak))
+                        : i.tabel.equals(RESEP_PULANG) ? resepPulang(noRawat, pasien, no, i, jejak)
                         : i.tabel.equals(LAB) || i.tabel.equals(RADIOLOGI) ? hapusPenunjang(noRawat, i, perTabel, jejak) : hapusTindakan(noRawat, i, perTabel, jejak);
                 if (hasil.equals(TIDAK_ADA)) hilang++; else if (i.jmlBaru != null) diubah++; else terhapus++;
                 jalankan("update pengajuan_hapus_detail set hasil=? where no_pengajuan=? and no_urut=?", hasil, no, d.get(n)[0]);
@@ -448,6 +497,26 @@ public final class PengajuanHapus {
         return "Terhapus, " + ubahStok(noRawat, pasien, no, i, ranap, b[4], jml);
     }
 
+    /** Hapus atau ubah jumlah resep pulang. Sama dengan form Resep Pulang: tanpa jurnal (dijurnal saat billing disimpan), stok selalu ke lokasi asalnya. */
+    private static String resepPulang(String noRawat, String pasien, String no, Item i, List<String> jejak) throws Exception {
+        String syarat = " where no_rawat=? and kode_brng=? and tanggal=? and jam=? and no_batch=? and no_faktur=?";
+        Object[] kunci = {noRawat, i.kode, i.tgl, i.jam, i.noBatch, i.noFaktur};
+        List<String[]> r = baris("select jml_barang,total,harga,kd_bangsal from resep_pulang" + syarat + " for update", kunci);
+        if (r.isEmpty()) return TIDAK_ADA;
+        String[] b = r.get(0);
+        double jml = Double.parseDouble(b[0]);
+        cekBerubah(i, jml, Double.parseDouble(b[1]));
+        if (i.jmlBaru == null) {
+            if (hapus(jejak, "delete from resep_pulang" + syarat, kunci) != 1) throw new Exception(i.nama + " gagal dihapus.");
+            return "Terhapus, " + ubahStok(noRawat, pasien, no, i, false, b[3], jml);
+        }
+        double beda = i.jmlBaru - jml;
+        if (jalankan("update resep_pulang set jml_barang=?,total=total+?" + syarat, i.jmlBaru, Double.parseDouble(b[2]) * beda, noRawat, i.kode, i.tgl, i.jam, i.noBatch, i.noFaktur) != 1)
+            throw new Exception(i.nama + " gagal diubah.");
+        jejak.add("update resep_pulang set jml_barang='" + angka(i.jmlBaru) + "' where no_rawat='" + noRawat + "' and kode_brng='" + i.kode + "' and tanggal='" + i.tgl + "' and jam='" + i.jam + "', semula " + angka(jml));
+        return "Diubah " + angka(jml) + " jadi " + angka(i.jmlBaru) + ", " + ubahStok(noRawat, pasien, no, i, false, b[3], -beda);
+    }
+
     private static String angka(double n) {
         return new java.text.DecimalFormat("#.##").format(n);
     }
@@ -465,7 +534,7 @@ public final class PengajuanHapus {
             if (stok < -kembali) throw new Exception("Stok " + i.nama + " di lokasi " + bangsal + " tidak mencukupi: sisa " + angka(stok) + ", perlu tambahan " + angka(-kembali) + ".");
         }
         if (batch) jalankan("update data_batch set sisa=sisa+? where no_batch=? and kode_brng=? and no_faktur=?", kembali, noBatch, i.kode, noFaktur);
-        new inventory.riwayatobat().catatRiwayat(i.kode, Math.max(kembali, 0), Math.max(-kembali, 0), "Pemberian Obat", akses.getkode(), bangsal, kembali < 0 ? "Simpan" : "Hapus",
+        new inventory.riwayatobat().catatRiwayat(i.kode, Math.max(kembali, 0), Math.max(-kembali, 0), i.tabel.equals(RESEP_PULANG) ? "Resep Pulang" : "Pemberian Obat", akses.getkode(), bangsal, kembali < 0 ? "Simpan" : "Hapus",
                 noBatch, noFaktur, potong(noRawat + " " + pasien + " " + no, 150));
         jalankan("insert into gudangbarang (kode_brng,kd_bangsal,stok,no_batch,no_faktur) values (?,?,?,?,?) on duplicate key update stok=stok+values(stok)", i.kode, bangsal, kembali, noBatch, noFaktur);
         return kembali < 0 ? "stok keluar " + angka(-kembali) : "stok kembali " + angka(kembali);
