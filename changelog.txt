@@ -1,6 +1,15 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.26 (29-12-2026)
+----------------------------------------
+Fitur Baru:
+- Pengajuan Hapus Data: obat Resep Pulang kini ikut tampil, bisa diajukan
+  hapus atau ubah jumlah seperti obat biasa.
+- Pengajuan Hapus Data: kolom lokasi obat kini memuat nama petugas yang
+  menginput (mis. Apotik - Avelina), muncul beberapa detik setelah
+  daftar terbuka.
+
 Versi 202612.25 (29-12-2026)
 ----------------------------------------
 Fitur Baru:
@@ -14,11 +23,6 @@ Fitur Baru:
   berlaku juga untuk Admin Utama.
 - Pengajuan Hapus Data, tab Daftar Pengajuan: ada kolom dan filter Jenis
   (Obat/BHP, Tindakan, Laboratorium, Radiologi, Campuran).
-- Pengajuan Hapus Data: obat Resep Pulang kini ikut tampil, bisa diajukan
-  hapus atau ubah jumlah seperti obat biasa.
-- Pengajuan Hapus Data: kolom lokasi obat kini memuat nama petugas yang
-  menginput (mis. Apotik - Avelina), muncul beberapa detik setelah
-  daftar terbuka.
 - Menu User dan Reset Password User: daftar kini urut nama.
 - Pencarian petugas, data dokter/petugas, beberapa daftar kepegawaian
   dan laporan per dokter kini urut nama, tidak lagi urut kode/NIP.
