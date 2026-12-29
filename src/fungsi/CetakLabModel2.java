@@ -32,8 +32,8 @@ import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import net.sf.jasperreports.view.JasperViewer;
 
 /**
- * RSPK: cetak hasil laboratorium PK Model 2 dengan format cetakan LIS (grup pemeriksaan, tanda L/H, Note dari Saran,
- * tanpa Penanggung Jawab). Laporan: report/RSPKrptPeriksaLabModel2.jasper. Data langsung dikirim ke laporan, tidak
+ * RSPK: cetak hasil laboratorium PK Model 2, dan Model 3 (= Model 2 + Penanggung Jawab), dengan format cetakan LIS (grup pemeriksaan, tanda L/H, Note dari Saran,
+ * Penanggung Jawab hanya di Model 3). Laporan: report/RSPKrptPeriksaLabModel2.jasper. Data langsung dikirim ke laporan, tidak
  * lewat temporary_lab, sehingga dua komputer yang mencetak bersamaan tidak saling menimpa.
  */
 public final class CetakLabModel2 {
@@ -52,7 +52,7 @@ public final class CetakLabModel2 {
         "HEMATOLOGI|DIFF COUNT|Basofil;Eosionfil=Eosinofil;Eosinofil;Neutrofil;Limfosit;Monosit",
         "HEMATOLOGI|HEMOSTASIS|Waktu Pendarahan / BT;Waktu Pembekuan / CT;APTT;APTT Automatic;Protombine Time;Prothrombin Time Automatic;INR Automatic/PT APTT=INR Automatic;INR Automatic",
         "HEMATOLOGI||LED;Golongan Darah;Malaria Mikroskopik;Hapusan Darah Tepi;Feritin;Retikulosit",
-        "KIMIA DARAH|PROFIL LIPID|CHOLESTEROL=Cholesterol Total;TRIGLYCERIDES=Trigliserida;CHOL HDL DIRECT=Cholesterol HDL;Cholesterol LDL",
+        "KIMIA DARAH|PROFIL LIPID|CHOLESTEROL=Cholesterol Total;TRIGLYCERIDES=Trigliserida;CHOL HDL DIRECT=Cholesterol HDL;HDL=Cholesterol HDL;Cholesterol LDL;LDL=Cholesterol LDL",
         "KIMIA DARAH|DIABETES|GLUCOSE=Glukosa Sewaktu;Glukosa Puasa;Gula Darah Puasa=Glukosa Puasa;Glukosa 2 Jam PP;Gula Darah 2 Jam pp=Glukosa 2 Jam PP;HbA1c",
         "KIMIA DARAH|FUNGSI GINJAL|CREATININE=Creatinin;UREA UV=Urea/Bun;URIC ACID=Uric Acid;EGFR;Elfg=Elfg (ckd-epi);Elfg (ckd-epi)",
         "KIMIA DARAH|FUNGSI LIVER|AST=SGOT;ALT=SGPT;Gamma GT;Bilirubin Total;Bilirubin Direct;Bilirubin Indirect;Cholinesterase;Alkaliphosphate;Alkali Phosphate",
@@ -121,14 +121,15 @@ public final class CetakLabModel2 {
     private CetakLabModel2() {
     }
 
-    /** Cetak hasil yang sudah tersimpan. tanggal = yyyy-MM-dd. pdf = simpan & buka sebagai PDF. */
-    public static void cetak(String noRawat, String tanggal, String jam, boolean pdf) {
+    /** Cetak hasil yang sudah tersimpan. tanggal = yyyy-MM-dd. pdf = simpan & buka sebagai PDF. denganPJ = Model 3. */
+    public static void cetak(String noRawat, String tanggal, String jam, boolean pdf, boolean denganPJ) {
         try {
             Map<String, Object> param = paramTersimpan(noRawat, tanggal, jam);
             if (param == null) {
                 JOptionPane.showMessageDialog(null, "Maaf, data pemeriksaan laboratorium tidak ditemukan...!!!!");
                 return;
             }
+            param.put("tampilpj", denganPJ);
             tampilkan(isi(param, hasilTersimpan(noRawat, tanggal, jam)), pdf);
         } catch (Exception e) {
             gagal(e);
@@ -157,10 +158,11 @@ public final class CetakLabModel2 {
     }
 
     /** Cetak dari form input (hasil bisa belum tersimpan). param memakai nama yang sama dengan rptPeriksaLab*. tanggal = yyyy-MM-dd. */
-    public static void cetakForm(Map<String, Object> param, String noRawat, String tanggal, String jam, String noOrder, List<Hasil> hasil) {
+    public static void cetakForm(Map<String, Object> param, String noRawat, String tanggal, String jam, String noOrder, List<Hasil> hasil, boolean denganPJ) {
         try {
             Map<String, Object> p = new HashMap<>(param);
             lengkapi(p, noRawat, tanggal, jam, noOrder);
+            p.put("tampilpj", denganPJ);
             tampilkan(isi(p, hasil), false);
         } catch (Exception e) {
             gagal(e);
@@ -177,15 +179,17 @@ public final class CetakLabModel2 {
     static Map<String, Object> paramTersimpan(String noRawat, String tanggal, String jam) throws Exception {
         Map<String, Object> p = new HashMap<>();
         try (PreparedStatement ps = koneksiDB.condb().prepareStatement(
-                "select reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,DATE_FORMAT(pasien.tgl_lahir,'%d-%m-%Y') as lahir,pasien.alamat,periksa_lab.nip,"
+                "select reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,DATE_FORMAT(pasien.tgl_lahir,'%d-%m-%Y') as lahir,pasien.alamat,periksa_lab.nip,periksa_lab.kd_dokter,ifnull(pj.nm_dokter,'') as penjab,"
                 + "ifnull(petugas.nama,'') as petugas,ifnull(perujuk.nm_dokter,'') as perujuk,ifnull(poliklinik.nm_poli,'') as poli,"
                 + "(select concat(kamar_inap.kd_kamar,', ',bangsal.nm_bangsal) from kamar_inap inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar "
                 + "inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal where kamar_inap.no_rawat=periksa_lab.no_rawat "
                 + "order by kamar_inap.tgl_masuk desc,kamar_inap.jam_masuk desc limit 1) as kamar,"
-                + "(select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=periksa_lab.nip limit 1) as finger "
+                + "(select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=periksa_lab.nip limit 1) as finger,"
+                + "(select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=periksa_lab.kd_dokter limit 1) as fingerpj "
                 + "from periksa_lab inner join reg_periksa on periksa_lab.no_rawat=reg_periksa.no_rawat "
                 + "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "
                 + "left join petugas on periksa_lab.nip=petugas.nip left join dokter perujuk on periksa_lab.dokter_perujuk=perujuk.kd_dokter "
+                + "left join dokter pj on periksa_lab.kd_dokter=pj.kd_dokter "
                 + "left join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli "
                 + "where periksa_lab.kategori='PK' and periksa_lab.no_rawat=? and periksa_lab.tgl_periksa=? and periksa_lab.jam=? limit 1")) {
             isiKunci(ps, noRawat, tanggal, jam);
@@ -201,32 +205,28 @@ public final class CetakLabModel2 {
                 p.put("pengirim", rs.getString("perujuk"));
                 p.put("petugas", rs.getString("petugas"));
                 p.put("namakamar", teks(rs.getString("kamar")).isEmpty() ? rs.getString("poli") : rs.getString("kamar"));
-                String finger = teks(rs.getString("finger"));
-                p.put("finger2", qrPetugas(noRawat, tanggal, jam, teks(rs.getString("nip")), "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs()
-                        + "\nDitandatangani secara elektronik oleh " + rs.getString("petugas") + "\nID " + (finger.isEmpty() ? rs.getString("nip") : finger)
-                        + "\n" + LocalDate.parse(tanggal).format(TGL)));
+                p.put("finger2", qr("lab", noRawat, tanggal, jam, rs.getString("nip"), rs.getString("petugas"), rs.getString("finger")));
+                p.put("penjab", rs.getString("penjab"));
+                p.put("finger", qr("labpj", noRawat, tanggal, jam, rs.getString("kd_dokter"), rs.getString("penjab"), rs.getString("fingerpj")));
             }
         }
-        p.put("namars", akses.getnamars());
-        p.put("alamatrs", akses.getalamatrs());
-        p.put("kotars", akses.getkabupatenrs());
-        p.put("propinsirs", akses.getpropinsirs());
-        p.put("kontakrs", akses.getkontakrs());
-        p.put("emailrs", akses.getemailrs());
-        p.put("logo", new sekuel().cariGambar("select setting.logo from setting"));
         lengkapi(p, noRawat, tanggal, jam, "");
         return p;
     }
 
     /**
-     * Isi QR petugas: alamat verifyPDF (jenis "lab": no_rawat|tanggal|jam|kode petugas). Tanpa QRVERIFYKEY token bisa
-     * dipalsukan dan ditolak server, jadi dipakai teks lama.
+     * Isi QR tanda tangan: alamat verifyPDF (jenis "lab" = petugas, "labpj" = dokter penanggung jawab; isi
+     * no_rawat|tanggal|jam|kode). Tanpa QRVERIFYKEY token bisa dipalsukan dan ditolak server, jadi dipakai teks lama.
      */
-    static String qrPetugas(String noRawat, String tanggal, String jam, String nip, String teksLama) {
-        if (!TokenVerifikasi.adaKunci() || nip.isEmpty()) {
+    static String qr(String jenis, String noRawat, String tanggal, String jam, String kode, String nama, String finger) {
+        kode = teks(kode);
+        String teksLama = "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs()
+                + "\nDitandatangani secara elektronik oleh " + teks(nama) + "\nID " + (teks(finger).isEmpty() ? kode : teks(finger))
+                + "\n" + LocalDate.parse(tanggal).format(TGL);
+        if (!TokenVerifikasi.adaKunci() || kode.isEmpty()) {
             return teksLama;
         }
-        String url = TokenVerifikasi.url("lab", noRawat + "|" + tanggal + "|" + (jam.length() < 8 ? "0" + jam : jam) + "|" + nip);
+        String url = TokenVerifikasi.url(jenis, noRawat + "|" + tanggal + "|" + (jam.length() < 8 ? "0" + jam : jam) + "|" + kode);
         return url.contains("?id=2.") ? url : teksLama;
     }
 
@@ -426,14 +426,17 @@ public final class CetakLabModel2 {
 
     @SuppressWarnings("unchecked")
     static JasperPrint print(Object[] data) throws Exception {
-        return JasperFillManager.fillReport("./report/" + LAPORAN + ".jasper", (Map<String, Object>) data[0],
+        Map<String, Object> param = new HashMap<>((Map<String, Object>) data[0]);
+        // Kop surat resmi (logo + teks Cambria) berupa gambar: sama di Windows, Ubuntu dan PDF
+        param.put("kop", CetakLabModel2.class.getResourceAsStream("/picture/RSPKkopSurat.png"));
+        return JasperFillManager.fillReport("./report/" + LAPORAN + ".jasper", param,
                 new JRMapCollectionDataSource((Collection<Map<String, ?>>) data[1]));
     }
 
     private static void tampilkan(Object[] data, boolean pdf) throws Exception {
         JasperPrint print = print(data);
         if (pdf) {
-            File f = new File("./report/" + LAPORAN + ".pdf");
+            File f = new File("./report/" + LAPORAN.replace("Model2", Boolean.TRUE.equals(((Map<?, ?>) data[0]).get("tampilpj")) ? "Model3" : "Model2") + ".pdf");
             JasperExportManager.exportReportToPdfFile(print, f.getPath());
             Desktop.getDesktop().open(f);
             return;

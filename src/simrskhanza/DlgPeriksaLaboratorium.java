@@ -982,10 +982,10 @@ public final class DlgPeriksaLaboratorium extends javax.swing.JDialog {
                           Valid.MyReport("rptPeriksaLab.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
                           break;
                     case "Model 2":
-                          cetakModel2(param);            
+                          cetakModel2(param,false);            
                           break;
                     case "Model 3":
-                          Valid.MyReport("rptPeriksaLab3.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
+                          cetakModel2(param,true);            
                           break;
                     case "Model 4":
                           Valid.MyReport("rptPeriksaLab4.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
@@ -1022,10 +1022,10 @@ public final class DlgPeriksaLaboratorium extends javax.swing.JDialog {
                           Valid.MyReport("rptPeriksaLabPermintaan.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
                           break;
                     case "Model 2":
-                          cetakModel2(param);            
+                          cetakModel2(param,false);            
                           break;
                     case "Model 3":
-                          Valid.MyReport("rptPeriksaLab3Permintaan.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
+                          cetakModel2(param,true);            
                           break;
                     case "Model 4":
                           Valid.MyReport("rptPeriksaLab4Permintaan.jasper","report","::[ Pemeriksaan Laboratorium ]::",param);            
@@ -3301,8 +3301,8 @@ private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         executor.shutdownNow();
         super.dispose();
     }
-    /** RSPK: Model 2 berformat LIS, baris yang dicentang di tabel (hasil bisa belum disimpan). */
-    private void cetakModel2(Map<String, Object> param){
+    /** RSPK: Model 2 berformat LIS (denganPJ = Model 3), baris yang dicentang di tabel (hasil bisa belum disimpan). */
+    private void cetakModel2(Map<String, Object> param,boolean denganPJ){
         java.util.List<fungsi.CetakLabModel2.Hasil> hasil=new java.util.ArrayList<>();
         String jenis="",jenisTanpaItem="";
         for(int b=0;b<tbPemeriksaan.getRowCount();b++){
@@ -3323,7 +3323,7 @@ private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             hasil.add(new fungsi.CetakLabModel2.Hasil(jenisTanpaItem,"","","","",""));
         }
         fungsi.CetakLabModel2.cetakForm(param,TNoRw.getText(),Valid.SetTgl(Tanggal.getSelectedItem()+""),
-                CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem(),noorder,hasil);
+                CmbJam.getSelectedItem()+":"+CmbMenit.getSelectedItem()+":"+CmbDetik.getSelectedItem(),noorder,hasil,denganPJ);
     }
 
     public void setOrderLISYPM(String order,String norawat,String posisi){

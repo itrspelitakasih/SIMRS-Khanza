@@ -14,6 +14,13 @@ Fitur Baru:
   diambil dari Saran (menu Kesan & Saran). Penanggung Jawab dihilangkan.
 - Hasil lab Model 2: QR petugas bisa di-scan untuk verifikasi, tampil nama
   petugas pemeriksa di halaman verifikasi RS Pelita Kasih.
+- Cetak dan PDF Hasil Lab Model 3: kini sama dengan Model 2, ditambah
+  Penanggung Jawab dengan QR verifikasi sendiri.
+- Hasil lab Model 2 dan 3: kop surat resmi rumah sakit dan margin baru.
+- Hasil lab Model 2 dan 3: alamat pasien yang panjang tampil utuh, dan ada
+  jarak antara data pasien dan tabel hasil.
+- Hasil lab Model 2 dan 3: judul, grup dan hasil di luar rujukan dicetak
+  tebal, satuan dicetak miring.
 - Kirim WA hasil lab dan Tarik Berkas BPJS memakai format Model 2 yang
   baru.
 - Menu klik kanan di semua form: ukuran huruf kini seragam.
