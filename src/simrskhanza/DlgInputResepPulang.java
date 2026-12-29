@@ -147,8 +147,6 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
         ppBersihkan = new widget.MenuItem();
         TNoRw = new widget.TextBox();
         TKdPny = new widget.TextBox();
-        Tanggal = new widget.TextBox();
-        Jam = new widget.TextBox();
         KdPj = new widget.TextBox();
         kelas = new widget.TextBox();
         TNoRM = new widget.TextBox();
@@ -170,6 +168,12 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
         label12 = new widget.Label();
         Jeniskelas = new widget.ComboBox();
         BtnKeluar = new widget.Button();
+        panelisi4 = new widget.panelisi();
+        label13 = new widget.Label();
+        DTPTgl = new widget.Tanggal();
+        cmbJam = new widget.ComboBox();
+        cmbMnt = new widget.ComboBox();
+        cmbDtk = new widget.ComboBox();
 
         Popup.setName("Popup"); // NOI18N
 
@@ -192,12 +196,6 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
         TNoRw.setName("TNoRw"); // NOI18N
 
         TKdPny.setName("TKdPny"); // NOI18N
-
-        Tanggal.setHighlighter(null);
-        Tanggal.setName("Tanggal"); // NOI18N
-
-        Jam.setHighlighter(null);
-        Jam.setName("Jam"); // NOI18N
 
         KdPj.setHighlighter(null);
         KdPj.setName("KdPj"); // NOI18N
@@ -412,6 +410,39 @@ public final class DlgInputResepPulang extends javax.swing.JDialog {
 
         internalFrame1.add(panelisi3, java.awt.BorderLayout.PAGE_END);
 
+        panelisi4.setName("panelisi4"); // NOI18N
+        panelisi4.setPreferredSize(new java.awt.Dimension(100, 41));
+        panelisi4.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 9));
+
+        label13.setText("Tanggal :");
+        label13.setName("label13"); // NOI18N
+        label13.setPreferredSize(new java.awt.Dimension(60, 23));
+        panelisi4.add(label13);
+
+        DTPTgl.setForeground(new java.awt.Color(50, 70, 50));
+        DTPTgl.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "29-12-2026" }));
+        DTPTgl.setDisplayFormat("dd-MM-yyyy");
+        DTPTgl.setName("DTPTgl"); // NOI18N
+        DTPTgl.setPreferredSize(new java.awt.Dimension(100, 23));
+        panelisi4.add(DTPTgl);
+
+        cmbJam.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23" }));
+        cmbJam.setName("cmbJam"); // NOI18N
+        cmbJam.setPreferredSize(new java.awt.Dimension(62, 23));
+        panelisi4.add(cmbJam);
+
+        cmbMnt.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59" }));
+        cmbMnt.setName("cmbMnt"); // NOI18N
+        cmbMnt.setPreferredSize(new java.awt.Dimension(62, 23));
+        panelisi4.add(cmbMnt);
+
+        cmbDtk.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59" }));
+        cmbDtk.setName("cmbDtk"); // NOI18N
+        cmbDtk.setPreferredSize(new java.awt.Dimension(62, 23));
+        panelisi4.add(cmbDtk);
+
+        internalFrame1.add(panelisi4, java.awt.BorderLayout.PAGE_START);
+
         getContentPane().add(internalFrame1, java.awt.BorderLayout.CENTER);
 
         pack();
@@ -483,7 +514,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                 if(Sequel.menyimpantf("resep_pulang","?,?,?,?,?,?,?,?,?,?,?,?,?","data",13,new String[]{
                         TNoRw.getText(),tbKamar.getValueAt(i,1).toString(),tbKamar.getValueAt(i,0).toString(),
                         tbKamar.getValueAt(i,6).toString(),""+((Double.parseDouble(tbKamar.getValueAt(i,6).toString())*Double.parseDouble(tbKamar.getValueAt(i,0).toString()))+Valid.SetAngka(tbKamar.getValueAt(i,8).toString())+Valid.SetAngka(tbKamar.getValueAt(i,9).toString())),
-                        tbKamar.getValueAt(i,4).toString(),Tanggal.getText(),Jam.getText(),kdgudang.getText(),
+                        tbKamar.getValueAt(i,4).toString(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),jamSimpan(),kdgudang.getText(),
                         tbKamar.getValueAt(i,10).toString(),tbKamar.getValueAt(i,11).toString(),
                         ""+Valid.SetAngka(tbKamar.getValueAt(i,8).toString()),""+Valid.SetAngka(tbKamar.getValueAt(i,9).toString())
                     })==true){
@@ -507,7 +538,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
         }  
         
         if(!nopermintaan.equals("")){
-            Sequel.mengedit("permintaan_resep_pulang","no_permintaan='"+nopermintaan+"'","tgl_validasi='"+Tanggal.getText()+"',jam_validasi='"+Jam.getText()+"',status='Sudah'");
+            Sequel.mengedit("permintaan_resep_pulang","no_permintaan='"+nopermintaan+"'","tgl_validasi='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',jam_validasi='"+jamSimpan()+"',status='Sudah'");
         }
         
         if(sukses==true){
@@ -802,7 +833,7 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private widget.Button BtnKeluar;
     private widget.Button BtnSeek5;
     private widget.Button BtnSimpan;
-    private widget.TextBox Jam;
+    private widget.Tanggal DTPTgl;
     private widget.ComboBox Jeniskelas;
     private widget.TextBox KdPj;
     private widget.PopupMenu Popup;
@@ -812,15 +843,19 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
     private widget.TextBox TNoRM;
     private widget.TextBox TNoRw;
     private widget.TextBox TPasien;
-    private widget.TextBox Tanggal;
+    private widget.ComboBox cmbDtk;
+    private widget.ComboBox cmbJam;
+    private widget.ComboBox cmbMnt;
     private widget.InternalFrame internalFrame1;
     private widget.TextBox kdgudang;
     private widget.TextBox kelas;
     private widget.Label label12;
+    private widget.Label label13;
     private widget.Label label21;
     private widget.Label label9;
     private widget.TextBox nmgudang;
     private widget.panelisi panelisi3;
+    private widget.panelisi panelisi4;
     private widget.MenuItem ppBersihkan;
     private widget.Table tbKamar;
     // End of variables declaration//GEN-END:variables
@@ -1066,7 +1101,17 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
         return tbKamar;
     }
     
+    private String jamSimpan(){
+        return cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem();
+    }
+
     public void isCek(){        
+        if("no".equals(koneksiDB.TANGGALMUNDUR())&&!akses.getkode().equals("Admin Utama")){ // RSPK: sama dengan form Pemberian Obat
+            DTPTgl.setEnabled(false);
+            cmbJam.setEnabled(false);
+            cmbMnt.setEnabled(false);
+            cmbDtk.setEnabled(false);
+        }
         BtnSimpan.setEnabled(akses.getresep_pulang());
         if(akses.getakses_depo_obat()==true){
             kdgudang.setEditable(true);
@@ -1086,8 +1131,13 @@ private void JeniskelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:even
         TNoRw.setText(norwt);
         TNoRM.setText(norm);
         TPasien.setText(pasien);
-        Tanggal.setText(Valid.SetTgl(tanggal));
-        Jam.setText(jam);
+        // RSPK: pemanggil mengirim dd-MM-yyyy atau yyyy-MM-dd (Billing Ranap)
+        DTPTgl.setDate(Valid.SetTgl2(tanggal.matches("[0-9]{4}-.*")?tanggal:Valid.SetTgl(tanggal)));
+        if(jam.matches("[0-9]{2}:[0-9]{2}:[0-9]{2}.*")){
+            cmbJam.setSelectedItem(jam.substring(0,2));
+            cmbMnt.setSelectedItem(jam.substring(3,5));
+            cmbDtk.setSelectedItem(jam.substring(6,8));
+        }
         KdPj.setText(Sequel.cariIsi("select reg_periksa.kd_pj from reg_periksa where reg_periksa.no_rawat=?",norwt));
         kelas.setText(Sequel.cariIsi(
                 "select kamar.kelas from kamar inner join kamar_inap on kamar.kd_kamar=kamar_inap.kd_kamar "+
