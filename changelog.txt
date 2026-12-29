@@ -1,7 +1,27 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202612.24 (29-12-2026)
+Versi 202612.25 (29-12-2026)
+----------------------------------------
+Fitur Baru:
+- Popup kalender di semua form: nama bulan dan hari kini Bahasa
+  Indonesia, apa pun bahasa Windows di komputernya.
+- Menu Ajukan Hapus dipindah: klik kanan pasien > Hapus Data > Ajukan
+  Hapus di Rawat Inap dan Rawat Jalan (di Registrasi: Hapus & Ubah
+  Data > Ajukan Hapus). Di daftar hasil Lab dan Radiologi langsung di
+  klik kanan, paling atas.
+- Pengajuan Hapus Data: pengajuan sendiri tidak bisa disetujui sendiri,
+  berlaku juga untuk Admin Utama.
+- Pengajuan Hapus Data, tab Daftar Pengajuan: ada kolom dan filter Jenis
+  (Obat/BHP, Tindakan, Laboratorium, Radiologi, Campuran).
+- Menu User dan Reset Password User: daftar kini urut nama.
+- Pencarian petugas, data dokter/petugas, beberapa daftar kepegawaian
+  dan laporan per dokter kini urut nama, tidak lagi urut kode/NIP.
+- Pencarian obat: ikon Kalkulator Oksigen diperjelas.
+- Nama dokter, pegawai dan petugas yang memakai tanda kutip (mis.
+  dr. Fitri Jafani) kini tampil benar, tidak lagi menjadi huruf acak.
+
+Versi 202612.24 (28-12-2026)
 ----------------------------------------
 Fitur Baru:
 - Menu Program > Pengajuan Hapus Data: obat, tindakan, lab dan
@@ -14,9 +34,8 @@ Fitur Baru:
 - Setelah disetujui, data langsung terhapus/berubah. Stok obat dan
   jurnal ikut disesuaikan. Data yang billingnya sudah disimpan tetap
   tidak bisa diubah.
-- Klik kanan pasien > Hapus Data > Ajukan Hapus di Rawat Inap dan Rawat
-  Jalan (di Registrasi: Hapus & Ubah Data > Ajukan Hapus). Di daftar
-  hasil Lab dan Radiologi langsung di klik kanan, paling atas.
+- Klik kanan pasien > Ajukan Hapus (paling atas) di Registrasi, Rawat
+  Inap dan Rawat Jalan, juga di daftar hasil Lab dan Radiologi.
 - Saat tombol Hapus obat/tindakan ditolak karena lewat 2x24 jam,
   aplikasi langsung menawarkan membuat pengajuan.
 - Penyetuju: Admin Utama, atau user yang diberi hak akses Setujui
@@ -39,18 +58,6 @@ Fitur Baru:
   tanggal, tanpa jam, petugas dan nominal, kolom Mengetahui dihilangkan.
 - Surat Pengajuan Hapus: nama yang menyetujui tercetak otomatis dan bisa
   diganti lewat popup pegawai di form Pengajuan Hapus.
-- Pengajuan Hapus Data: pengajuan sendiri tidak bisa disetujui sendiri,
-  berlaku juga untuk Admin Utama.
-- Pengajuan Hapus Data, tab Daftar Pengajuan: ada kolom dan filter Jenis
-  (Obat/BHP, Tindakan, Laboratorium, Radiologi, Campuran).
-- Menu User dan Reset Password User: daftar kini urut nama.
-- Pencarian petugas, data dokter/petugas, beberapa daftar kepegawaian
-  dan laporan per dokter kini urut nama, tidak lagi urut kode/NIP.
-- Pencarian obat: ikon Kalkulator Oksigen diperjelas.
-- Nama dokter, pegawai dan petugas yang memakai tanda kutip (mis.
-  dr. Fitri Jafani) kini tampil benar, tidak lagi menjadi huruf acak.
-- Popup kalender di semua form: nama bulan dan hari kini Bahasa
-  Indonesia, apa pun bahasa Windows di komputernya.
 
 Versi 202612.23 (19-12-2026)
 ----------------------------------------
