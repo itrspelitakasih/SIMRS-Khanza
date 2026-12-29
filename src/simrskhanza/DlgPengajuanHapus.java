@@ -30,7 +30,7 @@ import javax.swing.table.DefaultTableModel;
  * mencentang item, mengisi kronologi dan mencetak surat; item terhapus/berubah otomatis saat disetujui. Prosesnya di fungsi.PengajuanHapus.
  */
 public class DlgPengajuanHapus extends javax.swing.JDialog {
-    private static final int K_PILIH = 0, K_NAMA = 4, K_JADI = 7, K_KET = 10;
+    private static final int K_PILIH = 0, K_NAMA = 4, K_PELAKSANA = 5, K_JADI = 7, K_KET = 10;
     private static final String[] GRUP = {"TINDAKAN", "LABORATORIUM", "RADIOLOGI", "OBAT/BHP"};
     private static final Color WARNA_GRUP = new Color(214, 232, 206), WARNA_ISIAN = new Color(255, 250, 215);
     /** nama awal di kolom Menyetujui pada surat, bisa diganti lewat popup pegawai */
@@ -67,7 +67,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             @Override public Class<?> getColumnClass(int k) { return k == K_PILIH ? Boolean.class : Object.class; }
         };
         tbItem.setModel(tmItem);
-        atur(tbItem, 25, 85, 60, 170, 290, 210, 45, 60, 85, 90, 200);
+        atur(tbItem, 25, 85, 60, 170, 290, 300, 45, 60, 85, 90, 200);
         tbItem.setDefaultRenderer(Boolean.class, new Centang());
         tbItem.setDefaultEditor(Boolean.class, new javax.swing.DefaultCellEditor(kotakCentang()));
         widget.TextBox isiJumlah = new widget.TextBox();
@@ -94,7 +94,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
 
         tmDetail = modelBaca("Jenis", "Tanggal", "Jam", "Nama Obat/Tindakan/Pemeriksaan", "Dokter/Petugas/Lokasi", "Jml", "Jadi", "Perubahan", "Hasil");
         tbDetail.setModel(tmDetail);
-        atur(tbDetail, 180, 75, 60, 290, 210, 45, 50, 85, 260);
+        atur(tbDetail, 180, 75, 60, 290, 300, 45, 50, 85, 260);
 
         TNoRw.setDocument(new batasInput((byte) 17).getKata(TNoRw));
         TCari.setDocument(new batasInput((byte) 100).getKata(TCari));
@@ -131,7 +131,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     }
 
     private static boolean obat(PengajuanHapus.Item i) {
-        return i.tabel.equals(PengajuanHapus.OBAT);
+        return i.obat();
     }
 
     /** indeks GRUP */
@@ -943,6 +943,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             });
         }
         tampilItem();
+        muatPetugasInput();
         for (int r = 0; r < tampil.size(); r++) {
             if (!tampil.get(r).judul && dipilih.contains(tampil.get(r).isi.get(0).kunci())) { // gulir ke item pertama yang sudah tercentang
                 java.awt.Rectangle kotak = tbItem.getCellRect(Math.max(0, r - 1), 0, true);
@@ -953,6 +954,33 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
                 break;
             }
         }
+    }
+
+    /** Lengkapi lokasi obat dengan nama petugas yang menginput, mis. "Apotik - Avelina". Dimuat di latar karena pencariannya beberapa detik. */
+    private void muatPetugasInput() {
+        List<PengajuanHapus.Item> milik = semua;
+        String no = noRawat;
+        if (milik.stream().noneMatch(PengajuanHapus.Item::obat)) return;
+        Thread t = new Thread(() -> {
+            try {
+                java.util.Map<String, String> petugas = PengajuanHapus.petugasInput(no);
+                SwingUtilities.invokeLater(() -> {
+                    if (semua != milik) return; // sudah pindah kunjungan atau ditampilkan ulang
+                    for (PengajuanHapus.Item i : milik) {
+                        String p = i.obat() ? petugas.get(i.tabel + "|" + i.kode + "|" + i.tgl + "|" + i.jam) : null;
+                        if (p != null) i.pelaksana += (i.pelaksana.equals("") ? "" : " - ") + p;
+                    }
+                    boolean awal = memuat;
+                    memuat = true;
+                    for (int r = 0; r < tampil.size(); r++) if (!tampil.get(r).judul) tmItem.setValueAt(tampil.get(r).isi.get(0).pelaksana, r, K_PELAKSANA);
+                    memuat = awal;
+                });
+            } catch (Exception e) {
+                System.out.println("Notif Petugas Input Obat : " + e);
+            }
+        }, "petugas-input-obat");
+        t.setDaemon(true);
+        t.start();
     }
 
     // ---------------- tampil ----------------
