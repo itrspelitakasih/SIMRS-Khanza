@@ -3758,8 +3758,8 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
                     }else if(NoRawat.equals("")){
                         JOptionPane.showMessageDialog(null,"Maaf, Silahkan pilih data resep dokter yang mau divalidasi..!!");
                     }else{
-                        if(Status.equals("Sudah Terlayani")){
-                            JOptionPane.showMessageDialog(rootPane,"Resep sudah tervalidasi ..!!");
+                        if(Status.equals("Sudah Terlayani")&&!validasiUlang(false)){
+                            // RSPK: pesan ditampilkan validasiUlang()
                         }else {
                             jmlparsial=0;
                             if(aktifkanparsial.equals("yes")){
@@ -3797,8 +3797,8 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
                     }else if(NoRawat.equals("")){
                         JOptionPane.showMessageDialog(null,"Maaf, Silahkan pilih data resep dokter yang mau divalidasi..!!");
                     }else{
-                        if(Status.equals("Sudah Terlayani")){
-                            JOptionPane.showMessageDialog(rootPane,"Resep sudah tervalidasi ..!!");
+                        if(Status.equals("Sudah Terlayani")&&!validasiUlang(false)){
+                            // RSPK: pesan ditampilkan validasiUlang()
                         }else {                           
                             if(Sequel.cariRegistrasi(NoRawat)>0){
                                 JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi ..!!");
@@ -3847,8 +3847,8 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
                     }else if(NoRawat.equals("")){
                         JOptionPane.showMessageDialog(null,"Maaf, Silahkan pilih data permintaan resep pulang yang mau divalidasi..!!");
                     }else{
-                        if(Status.equals("Sudah Terlayani")){
-                            JOptionPane.showMessageDialog(rootPane,"Permintaan Resep Pulang sudah tervalidasi ..!!");
+                        if(Status.equals("Sudah Terlayani")&&!validasiUlang(true)){
+                            // RSPK: pesan ditampilkan validasiUlang()
                         }else {                           
                             if(Sequel.cariRegistrasi(NoRawat)>0){
                                 JOptionPane.showMessageDialog(rootPane,"Data billing sudah terverifikasi ..!!");
@@ -6550,6 +6550,36 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         }  
     }
 
+    /** RSPK: resep dibuat sebelum hari ini. */
+    private boolean resepLampau(){
+        return TglPeresepan.compareTo(new java.text.SimpleDateFormat("yyyy-MM-dd").format(new Date()))<0&&JamPeresepan.length()>=8;
+    }
+
+    /** RSPK: jam resep; digeser sedetik bila catatan racikan dari validasi lama masih ada di jam itu (tidak ikut terhapus bersama obatnya). */
+    private String jamSimpan(){
+        java.time.LocalTime j=java.time.LocalTime.parse(JamPeresepan.substring(0,8));
+        while(Sequel.cariInteger("select count(obat_racikan.no_racik) from obat_racikan where obat_racikan.no_rawat=? and obat_racikan.tgl_perawatan=? and obat_racikan.jam=?",
+                NoRawat,TglPeresepan,j.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")))>0){
+            j=j.plusSeconds(1);
+        }
+        return j.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+    }
+
+    /** RSPK: resep yang sudah terlayani boleh divalidasi ulang bila SEMUA obat hasil validasinya sudah dihapus. */
+    private boolean validasiUlang(boolean pulang){
+        int sisa=pulang?
+            Sequel.cariInteger("select count(resep_pulang.kode_brng) from resep_pulang inner join permintaan_resep_pulang on resep_pulang.no_rawat=permintaan_resep_pulang.no_rawat "+
+                "and resep_pulang.tanggal=permintaan_resep_pulang.tgl_validasi and resep_pulang.jam=permintaan_resep_pulang.jam_validasi where permintaan_resep_pulang.no_permintaan=?",NoResep):
+            Sequel.cariInteger("select count(detail_pemberian_obat.kode_brng) from detail_pemberian_obat inner join resep_obat on detail_pemberian_obat.no_rawat=resep_obat.no_rawat "+
+                "and detail_pemberian_obat.tgl_perawatan=resep_obat.tgl_perawatan and detail_pemberian_obat.jam=resep_obat.jam where resep_obat.no_resep=?",NoResep);
+        if(sisa>0){
+            JOptionPane.showMessageDialog(rootPane,(pulang?"Permintaan Resep Pulang":"Resep")+" sudah tervalidasi ..!!\nMasih ada "+sisa+" obat dari resep ini. Validasi ulang hanya bisa bila semua obatnya sudah dihapus.");
+            return false;
+        }
+        return JOptionPane.showConfirmDialog(rootPane,"Semua obat dari resep "+NoResep+" sudah dihapus.\nValidasi ulang dengan tanggal resepnya ("+
+            new java.text.SimpleDateFormat("dd-MM-yyyy").format(Valid.SetTgl2(TglPeresepan))+") ?\n\nPastikan obatnya belum diinput ulang secara manual.","Validasi Ulang",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION;
+    }
+
     private void panggilform() {
         if (obatralan == null || !obatralan.isDisplayable()) {
             obatralan=new DlgCariObat(null,false);
@@ -6571,6 +6601,10 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         if (obatralan == null) return;
         if (!obatralan.isVisible()) {
             obatralan.setNoRm(NoRawat,NoRM,Pasien,TglPeresepan,JamPeresepan);
+            if(resepLampau()){ // RSPK: resep hari sebelumnya disimpan memakai tanggal & jam resepnya, bukan hari ini
+                String jamresep=jamSimpan();
+                obatralan.setNoRm2(NoRawat,NoRM,Pasien,Valid.SetTgl2(TglPeresepan),jamresep.substring(0,2),jamresep.substring(3,5),jamresep.substring(6,8),false);
+            }
             obatralan.isCek();
             obatralan.tampilobat3(NoResep); 
         }
@@ -6628,7 +6662,12 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         }
         if (obatranap == null) return;
         if (!obatranap.isVisible()) {
-            obatranap.setNoRm(NoRawat,NoRM,Pasien,Valid.SetTgl2(TglPeresepan));
+            if(resepLampau()){ // RSPK: jam ikut resepnya, supaya tidak tercatat sebelum/sesudah jam yang sebenarnya
+                String jamresep=jamSimpan();
+                obatranap.setNoRm(NoRawat,NoRM,Pasien,Valid.SetTgl2(TglPeresepan),jamresep.substring(0,2),jamresep.substring(3,5),jamresep.substring(6,8),false);
+            }else{
+                obatranap.setNoRm(NoRawat,NoRM,Pasien,Valid.SetTgl2(TglPeresepan));
+            }
             obatranap.isCek();
             obatranap.tampilobat3(NoResep);  
         }
@@ -6714,7 +6753,8 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         }
         if (reseppulang == null) return;
         if (!reseppulang.isVisible()) {
-            reseppulang.setNoRm(NoRawat,NoRM,Pasien,"-",DTPCari1.getSelectedItem().toString(),Sequel.cariIsi("select current_time()"));
+            // RSPK: tanggal permintaannya, bukan tanggal filter pencarian
+            reseppulang.setNoRm(NoRawat,NoRM,Pasien,"-",new java.text.SimpleDateFormat("dd-MM-yyyy").format(Valid.SetTgl2(TglPeresepan)),resepLampau()?JamPeresepan:Sequel.cariIsi("select current_time()"));
             reseppulang.isCek();
             reseppulang.tampil3(NoResep);  
         }
