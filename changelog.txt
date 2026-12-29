@@ -14,8 +14,9 @@ Fitur Baru:
 - Setelah disetujui, data langsung terhapus/berubah. Stok obat dan
   jurnal ikut disesuaikan. Data yang billingnya sudah disimpan tetap
   tidak bisa diubah.
-- Klik kanan pasien > Ajukan Hapus (paling atas) di Registrasi, Rawat
-  Inap dan Rawat Jalan, juga di daftar hasil Lab dan Radiologi.
+- Klik kanan pasien > Hapus Data > Ajukan Hapus di Rawat Inap dan Rawat
+  Jalan (di Registrasi: Hapus & Ubah Data > Ajukan Hapus). Di daftar
+  hasil Lab dan Radiologi langsung di klik kanan, paling atas.
 - Saat tombol Hapus obat/tindakan ditolak karena lewat 2x24 jam,
   aplikasi langsung menawarkan membuat pengajuan.
 - Penyetuju: Admin Utama, atau user yang diberi hak akses Setujui
@@ -40,6 +41,8 @@ Fitur Baru:
   diganti lewat popup pegawai di form Pengajuan Hapus.
 - Pengajuan Hapus Data: pengajuan sendiri tidak bisa disetujui sendiri,
   berlaku juga untuk Admin Utama.
+- Pengajuan Hapus Data, tab Daftar Pengajuan: ada kolom dan filter Jenis
+  (Obat/BHP, Tindakan, Laboratorium, Radiologi, Campuran).
 - Menu User dan Reset Password User: daftar kini urut nama.
 - Pencarian petugas, data dokter/petugas, beberapa daftar kepegawaian
   dan laporan per dokter kini urut nama, tidak lagi urut kode/NIP.

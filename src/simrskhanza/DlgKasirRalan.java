@@ -339,7 +339,7 @@ public final class DlgKasirRalan extends javax.swing.JDialog {
         initComponents();
         fungsi.KelengkapanBerkasRME.pasangPanelDaftar(TabRawat,new javax.swing.JTable[]{tbKasirRalan,tbKasirRalan2},new int[]{11,10}); // RSPK: panel kelengkapan berkas RME
         initKasirRalan();
-        DlgPengajuanHapus.pasangMenu(jPopupMenu1,tbKasirRalan,11); // RSPK: klik kanan > Ajukan Hapus
+        DlgPengajuanHapus.pasangMenu(MnHapusData,tbKasirRalan,11); // RSPK: klik kanan > Hapus Data > Ajukan Hapus
         DlgPengajuanHapus.pasangMenu(jPopupMenu2,tbKasirRalan2,10); // RSPK: klik kanan > Ajukan Hapus
 
         this.setLocation(8,1);
@@ -17749,10 +17749,9 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnCetakSuratKeteranganBerobat.setEnabled(akses.getsurat_keterangan_berobat());
         MnCetakSuratKeteranganMenemaniBerobat.setEnabled(akses.getsurat_keterangan_berobat());
         
-        if(akses.getkode().equals("Admin Utama")){
-            MnHapusData.setEnabled(true);
-        }else{
-            MnHapusData.setEnabled(false);
+        // RSPK: Ajukan Hapus di sub menu ini untuk semua user, isi lainnya tetap hanya Admin Utama
+        for(java.awt.Component mn:MnHapusData.getMenuComponents()){
+            mn.setEnabled(akses.getkode().equals("Admin Utama")||"MnAjukanHapus".equals(mn.getName()));
         } 
         
         if(akses.getkode().equals("Admin Utama")){

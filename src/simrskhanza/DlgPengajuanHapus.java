@@ -35,7 +35,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private static final Color WARNA_GRUP = new Color(214, 232, 206), WARNA_ISIAN = new Color(255, 250, 215);
     /** nama awal di kolom Menyetujui pada surat, bisa diganti lewat popup pegawai */
     private static final String MENYETUJUI = "dr. F.V Slamet Sugiyanto";
-    private static final int D_NO = 0, D_STATUS = 9;
+    private static final int D_NO = 0, D_STATUS = 10;
     private final sekuel Sequel = new sekuel();
     private final validasi Valid = new validasi();
     private final DefaultTableModel tmItem, tmDaftar, tmDetail;
@@ -87,9 +87,9 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             hitungPilihan();
         });
 
-        tmDaftar = modelBaca("No.Pengajuan", "Tgl.Pengajuan", "No.Rawat", "No.RM", "Nama Pasien", "Pemohon", "Alasan", "Item", "Perubahan", "Status", "Diputuskan Oleh", "Tgl.Keputusan");
+        tmDaftar = modelBaca("No.Pengajuan", "Tgl.Pengajuan", "No.Rawat", "No.RM", "Nama Pasien", "Pemohon", "Alasan", "Jenis", "Item", "Perubahan", "Status", "Diputuskan Oleh", "Tgl.Keputusan");
         tbDaftar.setModel(tmDaftar);
-        atur(tbDaftar, 110, 115, 120, 90, 180, 150, 150, 40, 85, 80, 150, 125);
+        atur(tbDaftar, 110, 115, 120, 90, 180, 150, 150, 235, 40, 85, 80, 150, 125);
         tbDaftar.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) tampilDetail(); });
 
         tmDetail = modelBaca("Jenis", "Tanggal", "Jam", "Nama Obat/Tindakan/Pemeriksaan", "Dokter/Petugas/Lokasi", "Jml", "Jadi", "Perubahan", "Hasil");
@@ -245,6 +245,8 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         Tgl2 = new widget.Tanggal();
         jLabel8 = new widget.Label();
         CmbStatus = new widget.ComboBox();
+        jLabel12 = new widget.Label();
+        CmbJenis = new widget.ComboBox();
         jLabel9 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -452,6 +454,22 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         });
         panelGlass3.add(CmbStatus);
 
+        jLabel12.setText("Jenis :");
+        jLabel12.setName("jLabel12"); // NOI18N
+        jLabel12.setPreferredSize(new java.awt.Dimension(45, 23));
+        panelGlass3.add(jLabel12);
+
+        CmbJenis.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Obat/BHP", "Tindakan", "Laboratorium", "Radiologi", "Campuran" }));
+        CmbJenis.setToolTipText("Pengajuan yang memuat jenis ini. Campuran = memuat lebih dari satu jenis");
+        CmbJenis.setName("CmbJenis"); // NOI18N
+        CmbJenis.setPreferredSize(new java.awt.Dimension(115, 23));
+        CmbJenis.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                CmbJenisItemStateChanged(evt);
+            }
+        });
+        panelGlass3.add(CmbJenis);
+
         jLabel9.setText("Key Word :");
         jLabel9.setName("jLabel9"); // NOI18N
         jLabel9.setPreferredSize(new java.awt.Dimension(70, 23));
@@ -459,7 +477,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
 
         TCari.setToolTipText("Cari nomor pengajuan, no.rawat, no.rm, pasien, pemohon atau alasan");
         TCari.setName("TCari"); // NOI18N
-        TCari.setPreferredSize(new java.awt.Dimension(180, 23));
+        TCari.setPreferredSize(new java.awt.Dimension(150, 23));
         TCari.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 TCariKeyPressed(evt);
@@ -665,6 +683,10 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         if (!memuat && evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) tampilDaftar();
     }//GEN-LAST:event_CmbStatusItemStateChanged
 
+    private void CmbJenisItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_CmbJenisItemStateChanged
+        if (!memuat && evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) tampilDaftar();
+    }//GEN-LAST:event_CmbJenisItemStateChanged
+
     private void TCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TCariKeyPressed
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) tampilDaftar();
     }//GEN-LAST:event_TCariKeyPressed
@@ -697,6 +719,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             TKronologi.setText("");
             setNoRawat(noRawat, new ArrayList<>());
             CmbStatus.setSelectedIndex(0);
+            CmbJenis.setSelectedIndex(0);
             TCari.setText("");
             tampilDaftar();
             TabHapus.setSelectedIndex(1);
@@ -777,6 +800,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private widget.Button BtnSetujui;
     private widget.Button BtnTampil;
     private widget.Button BtnTolak;
+    private widget.ComboBox CmbJenis;
     private widget.ComboBox CmbStatus;
     private widget.ComboBox CmbTampil;
     private widget.InternalFrame internalFrame1;
@@ -785,6 +809,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private widget.Label jLabel1;
     private widget.Label jLabel10;
     private widget.Label jLabel11;
+    private widget.Label jLabel12;
     private widget.Label jLabel2;
     private widget.Label jLabel3;
     private widget.Label jLabel4;
@@ -840,12 +865,22 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     }
 
     /** Pasang "Ajukan Hapus" paling atas di menu klik kanan daftar pasien. kolom = kolom No.Rawat di tabel. */
+    /** Untuk popup yang tidak punya sub menu Hapus Data: Ajukan Hapus ditaruh paling atas. */
     public static void pasangMenu(javax.swing.JPopupMenu menu, JTable tabel, int kolom) {
         pasangMenu(menu, tabel, kolom, "Semua");
     }
 
+    /** Ajukan Hapus paling atas di sub menu Hapus Data. */
+    public static void pasangMenu(javax.swing.JMenu menu, JTable tabel, int kolom) {
+        menu.insert(menuAjukan(tabel, kolom, "Semua"), 0);
+    }
+
     /** Untuk daftar hasil lab/radiologi: form langsung menyaring saring ("Laboratorium"/"Radiologi"), No.Rawat dicari di baris judulnya. */
     public static void pasangMenu(javax.swing.JPopupMenu menu, JTable tabel, int kolom, String saring) {
+        menu.insert(menuAjukan(tabel, kolom, saring), 0);
+    }
+
+    private static widget.MenuItem menuAjukan(JTable tabel, int kolom, String saring) {
         widget.MenuItem mn = new widget.MenuItem();
         mn.setBackground(new Color(255, 255, 254));
         mn.setForeground(new Color(50, 50, 50));
@@ -866,7 +901,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             }
             buka(tabel, no, new ArrayList<>(), saring);
         });
-        menu.insert(mn, 0);
+        return mn;
     }
 
     private static String isi(JTable t, int r, int k) {
@@ -1032,9 +1067,9 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         jalankan(() -> {
             PengajuanHapus.siapkan();
             SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd");
-            daftar = PengajuanHapus.daftarPengajuan(f.format(Tgl1.getDate()), f.format(Tgl2.getDate()), CmbStatus.getSelectedItem().toString(), TCari.getText(), penyetuju);
+            daftar = PengajuanHapus.daftarPengajuan(f.format(Tgl1.getDate()), f.format(Tgl2.getDate()), CmbStatus.getSelectedItem().toString(), CmbJenis.getSelectedItem().toString(), TCari.getText(), penyetuju);
             tmDaftar.setRowCount(0);
-            for (String[] b : daftar) tmDaftar.addRow(new Object[]{b[0], menit(b[1]), b[2], b[3], b[4], b[5], b[6], b[8], rp.format(Double.parseDouble(b[9])), b[10], b[11], menit(b[12])});
+            for (String[] b : daftar) tmDaftar.addRow(new Object[]{b[0], menit(b[1]), b[2], b[3], b[4], b[5], b[6], b[15], b[8], rp.format(Double.parseDouble(b[9])), b[10], b[11], menit(b[12])});
             LCount.setText("" + daftar.size());
         });
         tampilDetail();

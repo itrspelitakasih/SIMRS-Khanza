@@ -419,7 +419,7 @@ public final class DlgReg extends javax.swing.JDialog {
         initComponents();
         fungsi.KelengkapanBerkasRME.pasangPanelDaftar(TabRawat,new javax.swing.JTable[]{tbPetugas,tbPetugas2},new int[]{2,1}); // RSPK: panel kelengkapan berkas RME
         initRegistrasi();
-        DlgPengajuanHapus.pasangMenu(jPopupMenu1,tbPetugas,2); // RSPK: klik kanan > Ajukan Hapus
+        DlgPengajuanHapus.pasangMenu(MnHapusData,tbPetugas,2); // RSPK: klik kanan > Hapus Data > Ajukan Hapus
         DlgPengajuanHapus.pasangMenu(jPopupMenu2,tbPetugas2,1); // RSPK: klik kanan > Ajukan Hapus
 
         this.setLocation(8,1);
