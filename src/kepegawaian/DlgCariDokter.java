@@ -445,7 +445,7 @@ public final class DlgCariDokter extends javax.swing.JDialog {
             if (iyembuilder.length() > 0) {
                 iyembuilder.setLength(iyembuilder.length() - 1);
             }
-            fileWriter.write("{\"dokter\":["+iyembuilder+"]}");
+            fileWriter.write(sekuel.amanCache("{\"dokter\":["+iyembuilder+"]}"));
             fileWriter.flush();
             
             fileWriter.close();

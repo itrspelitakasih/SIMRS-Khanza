@@ -2431,6 +2431,20 @@ public final class sekuel {
         return hasil==null?"":hasil;
     }
 
+    /** RSPK: karakter non-ASCII (mis. kutip miring) ditulis kode-u di cache JSON agar terbaca sama di Cp1252 maupun UTF-8. */
+    public static String amanCache(String isi) {
+        StringBuilder hasil=new StringBuilder(isi.length()+64);
+        for(int i=0;i<isi.length();i++){
+            char c=isi.charAt(i);
+            if(c<128){
+                hasil.append(c);
+            }else{
+                hasil.append(String.format("\\u%04x",(int)c));
+            }
+        }
+        return hasil.toString();
+    }
+
     /** RSPK: nama poli dari cache/poli.iyem, cadangan ke DB. */
     public String CariPoli(String kode) {
         String iyem=cariCacheIyem("poli","KodeUnit","NamaUnit",kode);
