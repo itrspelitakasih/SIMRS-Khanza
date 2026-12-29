@@ -1,6 +1,14 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.28 (30-12-2026)
+----------------------------------------
+Perbaikan:
+- Pengajuan Hapus Data: tab Daftar Pengajuan kini tiga bagian. Daftar
+  pengajuan di kiri, tindakan/lab/radiologi di kanan atas, obat dan
+  resep pulang di kanan bawah.
+- Status dan nama pasien di daftar pengajuan dipindah ke depan.
+
 Versi 202612.27 (29-12-2026)
 ----------------------------------------
 Fitur Baru:

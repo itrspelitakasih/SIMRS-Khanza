@@ -38,7 +38,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private static final int D_NO = 0, D_STATUS = 10;
     private final sekuel Sequel = new sekuel();
     private final validasi Valid = new validasi();
-    private final DefaultTableModel tmItem, tmDaftar, tmDetail;
+    private final DefaultTableModel tmItem, tmDaftar, tmTindakan, tmObat;
     private final DecimalFormat rp = new DecimalFormat("#,##0"), jumlah = new DecimalFormat("#.##", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.US));
     private final boolean penyetuju;
     /** semua item kunjungan (urut tanggal, kelompok, nama) */
@@ -90,11 +90,23 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         tmDaftar = modelBaca("No.Pengajuan", "Tgl.Pengajuan", "No.Rawat", "No.RM", "Nama Pasien", "Pemohon", "Alasan", "Jenis", "Item", "Perubahan", "Status", "Diputuskan Oleh", "Tgl.Keputusan");
         tbDaftar.setModel(tmDaftar);
         atur(tbDaftar, 110, 115, 120, 90, 180, 150, 150, 235, 40, 85, 80, 150, 125);
+        tbDaftar.getColumnModel().moveColumn(D_STATUS, 2); // status & nama pasien di depan supaya terlihat tanpa menggeser
+        tbDaftar.getColumnModel().moveColumn(5, 3);
         tbDaftar.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) tampilDetail(); });
 
-        tmDetail = modelBaca("Jenis", "Tanggal", "Jam", "Nama Obat/Tindakan/Pemeriksaan", "Dokter/Petugas/Lokasi", "Jml", "Jadi", "Perubahan", "Hasil");
-        tbDetail.setModel(tmDetail);
-        atur(tbDetail, 180, 75, 60, 290, 300, 45, 50, 85, 260);
+        // kiri daftar pengajuan, kanan atas tindakan/lab/radiologi, kanan bawah obat
+        tmTindakan = modelBaca("Tanggal", "Nama Tindakan/Pemeriksaan", "Jml", "Jadi", "Perubahan", "Dokter/Petugas", "Jam", "Jenis", "Hasil");
+        tbTindakan.setModel(tmTindakan);
+        atur(tbTindakan, 75, 240, 40, 50, 80, 250, 60, 180, 260);
+        tmObat = modelBaca("Tanggal", "Nama Obat/BHP", "Jml", "Jadi", "Perubahan", "Lokasi - Petugas", "Jam", "Jenis", "Hasil");
+        tbObat.setModel(tmObat);
+        atur(tbObat, 75, 240, 40, 50, 80, 250, 60, 180, 260);
+        internalFrame3.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override public void componentResized(java.awt.event.ComponentEvent e) {
+                PanelDetail.setPreferredSize(new java.awt.Dimension(internalFrame3.getWidth() * 45 / 100, 44));
+                internalFrame3.revalidate();
+            }
+        });
 
         TNoRw.setDocument(new batasInput((byte) 17).getKata(TNoRw));
         TCari.setDocument(new batasInput((byte) 100).getKata(TCari));
@@ -257,8 +269,11 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         PanelDetail = new widget.PanelBiasa();
         ScrollKet = new widget.ScrollPane();
         TKeterangan = new widget.TextArea();
-        ScrollDetail = new widget.ScrollPane();
-        tbDetail = new widget.Table();
+        PanelRinci = new widget.PanelBiasa();
+        ScrollTindakan = new widget.ScrollPane();
+        tbTindakan = new widget.Table();
+        ScrollObat = new widget.ScrollPane();
+        tbObat = new widget.Table();
         panelGlass4 = new widget.panelisi();
         BtnAjukan = new widget.Button();
         BtnCetak = new widget.Button();
@@ -518,7 +533,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
         internalFrame3.add(ScrollDaftar, java.awt.BorderLayout.CENTER);
 
         PanelDetail.setName("PanelDetail"); // NOI18N
-        PanelDetail.setPreferredSize(new java.awt.Dimension(44, 220));
+        PanelDetail.setPreferredSize(new java.awt.Dimension(600, 44));
         PanelDetail.setLayout(new java.awt.BorderLayout(1, 1));
 
         ScrollKet.setName("ScrollKet"); // NOI18N
@@ -531,13 +546,24 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
 
         PanelDetail.add(ScrollKet, java.awt.BorderLayout.PAGE_START);
 
-        ScrollDetail.setName("ScrollDetail"); // NOI18N
-        tbDetail.setName("tbDetail"); // NOI18N
-        ScrollDetail.setViewportView(tbDetail);
+        PanelRinci.setName("PanelRinci"); // NOI18N
+        PanelRinci.setLayout(new java.awt.GridLayout(2, 1, 1, 1));
 
-        PanelDetail.add(ScrollDetail, java.awt.BorderLayout.CENTER);
+        ScrollTindakan.setName("ScrollTindakan"); // NOI18N
+        tbTindakan.setName("tbTindakan"); // NOI18N
+        ScrollTindakan.setViewportView(tbTindakan);
 
-        internalFrame3.add(PanelDetail, java.awt.BorderLayout.PAGE_END);
+        PanelRinci.add(ScrollTindakan);
+
+        ScrollObat.setName("ScrollObat"); // NOI18N
+        tbObat.setName("tbObat"); // NOI18N
+        ScrollObat.setViewportView(tbObat);
+
+        PanelRinci.add(ScrollObat);
+
+        PanelDetail.add(PanelRinci, java.awt.BorderLayout.CENTER);
+
+        internalFrame3.add(PanelDetail, java.awt.BorderLayout.LINE_END);
 
         TabHapus.addTab("Daftar Pengajuan", internalFrame3);
 
@@ -825,16 +851,19 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private widget.panelisi panelGlass2;
     private widget.panelisi panelGlass3;
     private widget.panelisi panelGlass4;
+    private widget.PanelBiasa PanelRinci;
     private widget.ScrollPane ScrollDaftar;
-    private widget.ScrollPane ScrollDetail;
     private widget.ScrollPane ScrollItem;
     private widget.ScrollPane ScrollKet;
     private widget.ScrollPane ScrollKronologi;
+    private widget.ScrollPane ScrollObat;
+    private widget.ScrollPane ScrollTindakan;
     private widget.TabPane TabHapus;
     private widget.TextBox TAlasan;
     private widget.Table tbDaftar;
-    private widget.Table tbDetail;
     private widget.Table tbItem;
+    private widget.Table tbObat;
+    private widget.Table tbTindakan;
     private widget.TextBox TCari;
     private widget.TextBox TCariItem;
     private widget.Tanggal Tgl1;
@@ -1109,7 +1138,8 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     }
 
     private void tampilDetail() {
-        tmDetail.setRowCount(0);
+        tmTindakan.setRowCount(0);
+        tmObat.setRowCount(0);
         TKeterangan.setText("");
         int r = tbDaftar.getSelectedRow();
         if (r >= 0 && r < daftar.size()) {
@@ -1117,8 +1147,8 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             TKeterangan.setText("Kronologi: " + h[7] + (h[13].equals("") ? "" : "\nCatatan keputusan: " + h[13]));
             TKeterangan.setCaretPosition(0);
             jalankan(() -> {
-                for (String[] b : PengajuanHapus.detail(h[0])) tmDetail.addRow(new Object[]{b[0], b[1], b[2], b[3], b[4], jumlah.format(Double.parseDouble(b[5])),
-                    b[6].equals("") ? "Hapus" : jumlah.format(Double.parseDouble(b[6])), rp.format(Double.parseDouble(b[7])), b[8]});
+                for (String[] b : PengajuanHapus.detail(h[0])) (b[0].startsWith("Obat") || b[0].equals("Resep Pulang") ? tmObat : tmTindakan).addRow(new Object[]{b[1], b[3], jumlah.format(Double.parseDouble(b[5])),
+                    b[6].equals("") ? "Hapus" : jumlah.format(Double.parseDouble(b[6])), rp.format(Double.parseDouble(b[7])), b[4], b[2], b[0], b[8]});
             });
         }
         aturTombol();

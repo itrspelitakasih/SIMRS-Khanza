@@ -542,12 +542,12 @@
                   <Properties>
                     <Property name="name" type="java.lang.String" value="PanelDetail" noResource="true"/>
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-                      <Dimension value="[44, 220]"/>
+                      <Dimension value="[600, 44]"/>
                     </Property>
                   </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
-                      <BorderConstraints direction="Last"/>
+                      <BorderConstraints direction="After"/>
                     </Constraint>
                   </Constraints>
 
@@ -581,9 +581,9 @@
                         </Component>
                       </SubComponents>
                     </Container>
-                    <Container class="widget.ScrollPane" name="ScrollDetail">
+                    <Container class="widget.PanelBiasa" name="PanelRinci">
                       <Properties>
-                        <Property name="name" type="java.lang.String" value="ScrollDetail" noResource="true"/>
+                        <Property name="name" type="java.lang.String" value="PanelRinci" noResource="true"/>
                       </Properties>
                       <Constraints>
                         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
@@ -591,13 +591,41 @@
                         </Constraint>
                       </Constraints>
 
-                      <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+                      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+                        <Property name="columns" type="int" value="1"/>
+                        <Property name="horizontalGap" type="int" value="1"/>
+                        <Property name="rows" type="int" value="2"/>
+                        <Property name="verticalGap" type="int" value="1"/>
+                      </Layout>
                       <SubComponents>
-                        <Component class="widget.Table" name="tbDetail">
+                        <Container class="widget.ScrollPane" name="ScrollTindakan">
                           <Properties>
-                            <Property name="name" type="java.lang.String" value="tbDetail" noResource="true"/>
+                            <Property name="name" type="java.lang.String" value="ScrollTindakan" noResource="true"/>
                           </Properties>
-                        </Component>
+
+                          <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+                          <SubComponents>
+                            <Component class="widget.Table" name="tbTindakan">
+                              <Properties>
+                                <Property name="name" type="java.lang.String" value="tbTindakan" noResource="true"/>
+                              </Properties>
+                            </Component>
+                          </SubComponents>
+                        </Container>
+                        <Container class="widget.ScrollPane" name="ScrollObat">
+                          <Properties>
+                            <Property name="name" type="java.lang.String" value="ScrollObat" noResource="true"/>
+                          </Properties>
+
+                          <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+                          <SubComponents>
+                            <Component class="widget.Table" name="tbObat">
+                              <Properties>
+                                <Property name="name" type="java.lang.String" value="tbObat" noResource="true"/>
+                              </Properties>
+                            </Component>
+                          </SubComponents>
+                        </Container>
                       </SubComponents>
                     </Container>
                   </SubComponents>
