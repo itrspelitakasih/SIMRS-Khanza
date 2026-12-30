@@ -6,6 +6,7 @@ Versi 202612.31 (31-12-2026)
 Perbaikan:
 - Pengajuan Hapus Data: ukuran jendela disesuaikan, menu dan toolbar
   tetap terlihat.
+- Cetak hasil laboratorium Model 2: tanggal cetak dihilangkan.
 
 Versi 202612.30 (31-12-2026)
 ----------------------------------------
