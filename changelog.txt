@@ -1,6 +1,12 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.30 (31-12-2026)
+----------------------------------------
+Perubahan:
+- Resep dokter rawat jalan BPJS: batas total resep sebelum muncul
+  peringatan ditetapkan Rp 160.000.
+
 Versi 202612.29 (31-12-2026)
 ----------------------------------------
 Fitur Baru:
