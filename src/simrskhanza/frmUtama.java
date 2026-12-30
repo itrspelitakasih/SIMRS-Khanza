@@ -16492,7 +16492,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 JOptionPane.showMessageDialog(this,"Silahkan Log In terlebih dahulu.");
                 return;
             }
-            DlgPengajuanHapus.buka(this,"",new java.util.ArrayList<>());
+            DlgPengajuanHapus.buka(PanelUtama,"",new java.util.ArrayList<>());
         });
         jMenu1.insert(MnPengajuanHapus,jMenu1.getPopupMenu().getComponentIndex(jSeparator14));
     }
@@ -27433,7 +27433,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.30"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.31"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));

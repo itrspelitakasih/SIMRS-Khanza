@@ -887,9 +887,11 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
     private static void buka(Component asal, String noRawat, Collection<String> kunci, String saring) {
         java.awt.Window w = asal instanceof java.awt.Window ? (java.awt.Window) asal : SwingUtilities.getWindowAncestor(asal);
         DlgPengajuanHapus dlg = new DlgPengajuanHapus(null, true);
-        java.awt.Rectangle layar = w == null ? java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds() : w.getBounds();
-        dlg.setSize(Math.max(900, layar.width - 20), Math.max(560, layar.height - 20));
-        dlg.setLocationRelativeTo(w);
+        // dari menu utama asal = PanelUtama: popup hanya di area kerja, menu dan toolbar tetap terlihat
+        Component area = asal instanceof javax.swing.JPanel ? asal : w;
+        java.awt.Dimension luas = area == null ? java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().getSize() : area.getSize();
+        dlg.setSize(luas.width - 20, luas.height - 20);
+        dlg.setLocationRelativeTo(area);
         dlg.CmbTampil.setSelectedItem(saring);
         if (!noRawat.trim().equals("")) dlg.setNoRawat(noRawat.trim(), kunci);
         dlg.setVisible(true);
