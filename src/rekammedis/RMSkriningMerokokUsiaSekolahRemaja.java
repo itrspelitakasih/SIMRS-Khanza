@@ -3052,6 +3052,11 @@ public final class RMSkriningMerokokUsiaSekolahRemaja extends javax.swing.JDialo
         Kelas.requestFocus();
     } 
 
+    // pilihan kosong di form berisi satu spasi, di database tersimpan tanpa spasi
+    private String pilihan(String nilai) {
+        return nilai.trim().equals("")?" ":nilai;
+    }
+
     private void getData() {
         if(tbObat.getSelectedRow()!= -1){
             TNoRw.setText(tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
@@ -3068,23 +3073,23 @@ public final class RMSkriningMerokokUsiaSekolahRemaja extends javax.swing.JDialo
             Detik.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString().substring(17,19));
             ApakahAndaMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),12).toString());
             JumlahRokok.setText(tbObat.getValueAt(tbObat.getSelectedRow(),13).toString());
-            SatuanRokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),14).toString());
-            JenisRokokDigunakan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),15).toString());
+            SatuanRokok.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),14).toString()));
+            JenisRokokDigunakan.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),15).toString()));
             KeteranganJenisRokokDigunakan.setText(tbObat.getValueAt(tbObat.getSelectedRow(),16).toString());
             UsiaMulaiMerokok.setText(tbObat.getValueAt(tbObat.getSelectedRow(),17).toString());
-            AlasanUtamaMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),18).toString());
+            AlasanUtamaMerokok.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),18).toString()));
             KeteranganAlasanUtamaMerokok.setText(tbObat.getValueAt(tbObat.getSelectedRow(),19).toString());
             LamaMerokok.setText(tbObat.getValueAt(tbObat.getSelectedRow(),20).toString());
-            CaraMendapatkanRokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),21).toString());
+            CaraMendapatkanRokok.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),21).toString()));
             KeteranganCaraMendapatkanRokok.setText(tbObat.getValueAt(tbObat.getSelectedRow(),22).toString());
-            KeinginanBerhentiMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),23).toString());
-            AlasanUtamaBerhentiMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),24).toString());
+            KeinginanBerhentiMerokok.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),23).toString()));
+            AlasanUtamaBerhentiMerokok.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),24).toString()));
             KeteranganAlasanUtamaBerhentiMerokok.setText(tbObat.getValueAt(tbObat.getSelectedRow(),25).toString());
             TahuDampakKesehatanMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),26).toString());
-            DampakKesehatanMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),27).toString());
+            DampakKesehatanMerokok.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),27).toString()));
             PintuMasukNarkoba.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),28).toString());
             MerokokDiPendidikan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),29).toString());
-            YangPalingSeringMerokokDiSekolah.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),30).toString());
+            YangPalingSeringMerokokDiSekolah.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),30).toString()));
             KeteranganYangPalingSeringMerokokDiSekolah.setText(tbObat.getValueAt(tbObat.getSelectedRow(),31).toString());
             AnggotaKeluargaMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),32).toString());
             TemanDekatMerokok.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),33).toString());

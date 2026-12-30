@@ -3363,6 +3363,11 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
     }
    
 
+    // pilihan kosong di form berisi satu spasi, di database tersimpan tanpa spasi
+    private String pilihan(String nilai) {
+        return nilai.trim().equals("")?" ":nilai;
+    }
+
     private void getData() {
         if(tbObat.getSelectedRow()!= -1){
             NoRawat.setText(tbObat.getValueAt(tbObat.getSelectedRow(),0).toString()); 
@@ -3387,33 +3392,33 @@ private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             LDL.setText(tbObat.getValueAt(tbObat.getSelectedRow(),22).toString());
             RerataTDSistolik.setText(tbObat.getValueAt(tbObat.getSelectedRow(),23).toString());
             RerataTDDiastolik.setText(tbObat.getValueAt(tbObat.getSelectedRow(),24).toString());
-            JantungKoroner.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),25).toString().trim());
-            Stroke.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),26).toString().trim());
-            VaskularPerifer.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),27).toString().trim());
-            Aritmia.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),28).toString().trim());
-            AtrialFibrilasi.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),29).toString().trim());
+            JantungKoroner.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),25).toString().trim()));
+            Stroke.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),26).toString().trim()));
+            VaskularPerifer.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),27).toString().trim()));
+            Aritmia.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),28).toString().trim()));
+            AtrialFibrilasi.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),29).toString().trim()));
             RRIstirahat.setText(tbObat.getValueAt(tbObat.getSelectedRow(),30).toString());
-            SesakNapas3Bulan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),31).toString().trim());
-            NyeriDada3Bulan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),32).toString().trim());
-            SesakNapasAktivitas.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),33).toString().trim());
-            NyeriDadaAktivitas.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),34).toString().trim());
-            Terkontrol.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),35).toString().trim());
-            Gejala2xMinggu.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),36).toString().trim());
-            BangunMalam.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),37).toString().trim());
-            KeterbatasanFisik.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),38).toString().trim());
+            SesakNapas3Bulan.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),31).toString().trim()));
+            NyeriDada3Bulan.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),32).toString().trim()));
+            SesakNapasAktivitas.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),33).toString().trim()));
+            NyeriDadaAktivitas.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),34).toString().trim()));
+            Terkontrol.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),35).toString().trim()));
+            Gejala2xMinggu.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),36).toString().trim()));
+            BangunMalam.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),37).toString().trim()));
+            KeterbatasanFisik.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),38).toString().trim()));
             FungsiParu.setText(tbObat.getValueAt(tbObat.getSelectedRow(),39).toString());
             SkorMMRC.setText(tbObat.getValueAt(tbObat.getSelectedRow(),40).toString());
-            Eksaserbasi1Tahun.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),41).toString().trim());
-            MampuAktivitas.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),42).toString().trim());
-            Epileptik6Bulan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),43).toString().trim());
-            EfekSampingOAB.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),44).toString().trim());
-            HamilMenyusui.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),45).toString().trim());
+            Eksaserbasi1Tahun.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),41).toString().trim()));
+            MampuAktivitas.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),42).toString().trim()));
+            Epileptik6Bulan.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),43).toString().trim()));
+            EfekSampingOAB.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),44).toString().trim()));
+            HamilMenyusui.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),45).toString().trim()));
             Remisi.setText(tbObat.getValueAt(tbObat.getSelectedRow(),46).toString());
-            TerapiRumatan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),47).toString().trim());
+            TerapiRumatan.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),47).toString().trim()));
             Usia.setText(tbObat.getValueAt(tbObat.getSelectedRow(),48).toString());
             AsamUrat.setText(tbObat.getValueAt(tbObat.getSelectedRow(),49).toString());
             RemisiSLE.setText(tbObat.getValueAt(tbObat.getSelectedRow(),50).toString());
-            Hamil.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),51).toString().trim());
+            Hamil.setSelectedItem(pilihan(tbObat.getValueAt(tbObat.getSelectedRow(),51).toString().trim()));
             Valid.SetTgl(TanggalSurat,tbObat.getValueAt(tbObat.getSelectedRow(),8).toString());
             Valid.SetTgl(TanggalKontrol,tbObat.getValueAt(tbObat.getSelectedRow(),10).toString());
         }
