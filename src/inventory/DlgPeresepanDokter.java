@@ -69,7 +69,7 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
     private DlgCariAturanPakai aturanpakai;
     private PreparedStatement psresep,pscarikapasitas,ps2;
     private ResultSet rsobat,carikapasitas,rs2;
-    private double y=0,kenaikan=0,ttl=0,ppnobat=0,jumlahracik=0,persenracik=0,kapasitasracik=0,MAKSIMALNOMINALRESEPRAJAL=0;
+    private double y=0,kenaikan=0,ttl=0,ppnobat=0,jumlahracik=0,persenracik=0,kapasitasracik=0,MAKSIMALNOMINALRESEPRAJAL=0,totalsebelumppn=0;
     private String kolomHargaTetap="ralan"; // RSPK: kolom harga barang tetap sesuai kelas
     private int i=0,z=0,row2=0,r=0;
     private boolean ubah=false,copy=false,sukses=true,pesanaktif=true;
@@ -1062,7 +1062,13 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             JOptionPane.showMessageDialog(null,"Maaf, silahkan masukkan terlebih dahulu obat yang mau diberikan...!!!");
             TCari.requestFocus();
         }else{
-            int reply = JOptionPane.showConfirmDialog(rootPane,"Eeiiiiiits, udah bener belum data yang mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION);
+            int reply;
+            if(melebihiBatasNominal()){
+                Object[] pilihan={"Tetap Simpan","Batal"};
+                reply = JOptionPane.showOptionDialog(rootPane,"Total resep Rp "+Valid.SetAngka(totalsebelumppn)+" melebihi batas resep rawat jalan BPJS Rp "+Valid.SetAngka(MAKSIMALNOMINALRESEPRAJAL)+".\nApakah resep tetap mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION,JOptionPane.WARNING_MESSAGE,null,pilihan,pilihan[1]);
+            }else{
+                reply = JOptionPane.showConfirmDialog(rootPane,"Eeiiiiiits, udah bener belum data yang mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION);
+            }
             if (reply == JOptionPane.YES_OPTION) {                 
                 ChkJln.setSelected(false);    
                 Sequel.AutoComitFalse();
@@ -4242,6 +4248,11 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         }
     }
     
+    private boolean melebihiBatasNominal() {
+        return "yes".equals(NOTIFMAKSIMALNOMINALRESEPRAJAL)&&status.equals("ralan")&&
+               kodebpjs.getKodeBPJS().equals(KdPj.getText())&&(totalsebelumppn>MAKSIMALNOMINALRESEPRAJAL);
+    }
+    
     private void hitungResep() {
         ttl=0;
         y=0;
@@ -4273,17 +4284,12 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             }
         }
         
-        if(kodebpjs.getKodeBPJS().equals(KdPj.getText())){    
-            if(status.equals("ralan")){
-                if(NOTIFMAKSIMALNOMINALRESEPRAJAL.equals("yes")){
-                    if((tbResep.getSelectedColumn()!=2)){
-                        if(pesanaktif==true){
-                            if(ttl>MAKSIMALNOMINALRESEPRAJAL){
-                                JOptionPane.showMessageDialog(rootPane,"Maaf nominal obat sudah melebihi batas yang ditentukan..!!");
-                                pesanaktif=false;
-                            }
-                        }
-                    }
+        totalsebelumppn=ttl;
+        if(melebihiBatasNominal()){
+            if((tbResep.getSelectedColumn()!=2)){
+                if(pesanaktif==true){
+                    JOptionPane.showMessageDialog(rootPane,"Maaf nominal obat sudah melebihi batas yang ditentukan..!!");
+                    pesanaktif=false;
                 }
             }
         }

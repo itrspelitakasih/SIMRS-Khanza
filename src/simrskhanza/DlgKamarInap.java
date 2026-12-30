@@ -347,12 +347,14 @@ public class DlgKamarInap extends javax.swing.JDialog {
             }
         }
         tbKamIn.setDefaultRenderer(Object.class, new WarnaTable());
-        // kolom Kamar hanya menampilkan nama bangsal; isi sel tetap "kd_kamar nm_bangsal" karena dipakai form/laporan lain
+        // kolom Kamar menampilkan nama bangsal dan nomor kamar; isi sel tetap "kd_kamar nm_bangsal" karena dipakai form/laporan lain
         tbKamIn.getColumnModel().getColumn(7).setCellRenderer(new WarnaTable(){
             @Override
             protected void setValue(Object value){
                 String kamar=value==null?"":value.toString();
-                super.setValue(kamar.indexOf(' ')>0?kamar.substring(kamar.indexOf(' ')+1):kamar);
+                int spasi=kamar.indexOf(' ');
+                String nomor=spasi>0?nomorKamar(kamar.substring(0,spasi)):"";
+                super.setValue(spasi>0?kamar.substring(spasi+1)+(nomor.equals("")?"":" - "+nomor):kamar);
             }
         });
 
@@ -21372,6 +21374,12 @@ public class DlgKamarInap extends javax.swing.JDialog {
             }
         } 
    }
+    
+    /** RSPK: nomor kamar dari kode bed tanpa kode kelas dan akhiran bed: K1215a, K32151, KVV2216b menjadi 215, 215, 216; K2RR menjadi RR; "" bila tidak ada */
+    private static String nomorKamar(String kode){
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("K(?:VV?)?\\d?(\\d{3})\\d?[A-Za-z]?|K(?:VV?|\\d)(RR)").matcher(kode.trim());
+        return !m.matches()?"":m.group(1)!=null?m.group(1):m.group(2);
+    }
     
     private void updateHari(){
         if((R1.isSelected()==true)&&(akses.getstatus()==false)){

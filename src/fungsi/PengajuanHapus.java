@@ -265,20 +265,22 @@ public final class PengajuanHapus {
 
     private static final String JENIS = "case d.tabel when '" + OBAT + "' then 'Obat/BHP' when '" + RESEP_PULANG + "' then 'Obat/BHP' when '" + LAB + "' then 'Laboratorium' when '" + RADIOLOGI + "' then 'Radiologi' else 'Tindakan' end";
 
-    /** {no, tgl, no.rawat, no.rm, pasien, pemohon, alasan, kronologi, jml item, selisih tagihan, status, penyetuju, tgl keputusan, catatan, kd pemohon, jenis data}.
+    /** {no, tgl, no.rawat, no.rm, pasien, pemohon, alasan, kronologi, jml item, selisih tagihan, status, penyetuju, tgl keputusan, catatan, kd pemohon, jenis data, jenis bayar kunjungan, perusahaan pasien}.
      *  User tanpa hak setuju hanya melihat pengajuannya sendiri. Pengajuan yang masih menunggu selalu tampil, tanpa melihat tanggal.
      *  jenis: "Semua", "Campuran" (lebih dari satu jenis) atau satu nama jenis (yang memuat jenis itu). */
     public static List<String[]> daftarPengajuan(String tgl1, String tgl2, String status, String jenis, String cari, boolean semuaUser) throws Exception {
         String like = "%" + cari.trim() + "%";
         List<Object> v = new ArrayList<>(java.util.Arrays.asList(tgl1 + " 00:00:00", tgl2 + " 23:59:59"));
         String sql = "select h.no_pengajuan,h.tgl_pengajuan,h.no_rawat,h.no_rkm_medis,h.nm_pasien,h.nm_pemohon,h.alasan,h.kronologi,count(d.no_urut),ifnull(sum(d.selisih),0),h.status,"
-                + "h.nm_penyetuju,h.tgl_keputusan,h.catatan,h.kd_pemohon,ifnull(group_concat(distinct " + JENIS + " order by field(" + JENIS + ",'Obat/BHP','Tindakan','Laboratorium','Radiologi') separator ', '),'') as jenis_data from pengajuan_hapus h left join pengajuan_hapus_detail d on d.no_pengajuan=h.no_pengajuan "
+                + "h.nm_penyetuju,h.tgl_keputusan,h.catatan,h.kd_pemohon,ifnull(group_concat(distinct " + JENIS + " order by field(" + JENIS + ",'Obat/BHP','Tindakan','Laboratorium','Radiologi') separator ', '),'') as jenis_data,penjab.png_jawab,perusahaan_pasien.nama_perusahaan from pengajuan_hapus h left join pengajuan_hapus_detail d on d.no_pengajuan=h.no_pengajuan "
+                + "left join reg_periksa on reg_periksa.no_rawat=h.no_rawat left join penjab on penjab.kd_pj=reg_periksa.kd_pj "
+                + "left join pasien on pasien.no_rkm_medis=h.no_rkm_medis left join perusahaan_pasien on perusahaan_pasien.kode_perusahaan=pasien.perusahaan_pasien "
                 + "where (h.status='Menunggu' or h.tgl_pengajuan between ? and ?)";
         if (!status.equals("Semua")) { sql += " and h.status=?"; v.add(status); }
         if (!semuaUser) { sql += " and h.kd_pemohon=?"; v.add(akses.getkode()); }
         if (!cari.trim().equals("")) {
-            sql += " and (h.no_pengajuan like ? or h.no_rawat like ? or h.no_rkm_medis like ? or h.nm_pasien like ? or h.nm_pemohon like ? or h.alasan like ?)";
-            for (int i = 0; i < 6; i++) v.add(like);
+            sql += " and (h.no_pengajuan like ? or h.no_rawat like ? or h.no_rkm_medis like ? or h.nm_pasien like ? or h.nm_pemohon like ? or h.alasan like ? or penjab.png_jawab like ? or perusahaan_pasien.nama_perusahaan like ?)";
+            for (int i = 0; i < 8; i++) v.add(like);
         }
         sql += " group by h.no_pengajuan";
         if (!jenis.equals("Semua")) { sql += " having jenis_data like ?"; v.add(jenis.equals("Campuran") ? "%,%" : "%" + jenis + "%"); }

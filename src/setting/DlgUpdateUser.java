@@ -4211,18 +4211,6 @@ public class DlgUpdateUser extends javax.swing.JDialog {
             tabMode.addRow(new Object[]{false,"[L]Kirim Composition Satu Sehat",satu_sehat_kirim_composition});
         }
 
-        if("[L]Mapping Tarif Kamar KPTL Satu Sehat".toLowerCase().contains(TCari.getText().toLowerCase())){
-            tabMode.addRow(new Object[]{false,"[L]Mapping Tarif Kamar KPTL Satu Sehat",satu_sehat_mapping_kptl_tarif_kamar});
-        }
-
-        if("[L]Bridging TTE Satu Sehat".toLowerCase().contains(TCari.getText().toLowerCase())){
-            tabMode.addRow(new Object[]{false,"[L]Bridging TTE Satu Sehat",satu_sehat_tanda_tangan_elektronik});
-        }
-
-        if("[L]Kirim Composition Satu Sehat".toLowerCase().contains(TCari.getText().toLowerCase())){
-            tabMode.addRow(new Object[]{false,"[L]Kirim Composition Satu Sehat",satu_sehat_kirim_composition});
-        }
-
         if("[M]Pasien".toLowerCase().contains(TCari.getText().toLowerCase())){
             tabMode.addRow(new Object[]{false,"[M]Pasien",pasien});
         }
