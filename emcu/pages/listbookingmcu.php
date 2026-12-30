@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
@@ -8,9 +8,9 @@
     $blnbesok    = substr($besok,5,2);
     $tglbesok    = substr($besok,8,2);
     $sekarang    = date("Y-m-d");
-    $thnmcu      = validTeks(trim(isset($_POST['tgl_mcu']))?substr($_POST['tgl_mcu'],6,4):$thnbesok);
-    $blnmcu      = validTeks(trim(isset($_POST['tgl_mcu']))?substr($_POST['tgl_mcu'],3,2):$blnbesok);
-    $tglmcu      = validTeks(trim(isset($_POST['tgl_mcu']))?substr($_POST['tgl_mcu'],0,2):$tglbesok);
+    $thnmcu      = validTeks(isset($_POST['tgl_mcu'])?substr($_POST['tgl_mcu'],6,4):$thnbesok);
+    $blnmcu      = validTeks(isset($_POST['tgl_mcu'])?substr($_POST['tgl_mcu'],3,2):$blnbesok);
+    $tglmcu      = validTeks(isset($_POST['tgl_mcu'])?substr($_POST['tgl_mcu'],0,2):$tglbesok);
     $interval    = getOne2("select (TO_DAYS('$thnmcu-$blnmcu-$tglmcu')-TO_DAYS('$sekarang'))");
     $perusahaan  = validTeks4(encrypt_decrypt($_SESSION["ses_emcu"],"d"),20);
     $status      = "";
@@ -67,11 +67,18 @@
                                                    </div>";
                                         }else{
                                             if(!empty($_POST["nomorrm"])){
-                                                $datarm = validTeks($_POST["nomorrm"]);
+                                                $datarm = validTeks((array)$_POST["nomorrm"]);
                                                 foreach($datarm as $nomorrm){
+                                                    if(getOne("select count(pasien.no_rkm_medis) from pasien where pasien.no_rkm_medis='$nomorrm' and pasien.perusahaan_pasien='$perusahaan'")==0){
+                                                        continue;
+                                                    }
                                                     $max       = getOne2("select ifnull(MAX(CONVERT(RIGHT(booking_mcu_perusahaan.no_mcu,4),signed)),0)+1 from booking_mcu_perusahaan where booking_mcu_perusahaan.tanggal_mcu='$thnmcu-$blnmcu-$tglmcu'");
                                                     $nobooking = "MCU"."$thnmcu$blnmcu$tglmcu".sprintf("%04s", $max);
-                                                    $insert    = Tambah4("booking_mcu_perusahaan","'$sekarang',current_time(),'$nomorrm','$thnmcu-$blnmcu-$tglmcu','$nobooking','Terdaftar','$perusahaan'");
+                                                    try{
+                                                        $insert    = Tambah4("booking_mcu_perusahaan","'$sekarang',current_time(),'$nomorrm','$thnmcu-$blnmcu-$tglmcu','$nobooking','Terdaftar','$perusahaan'");
+                                                    }catch(mysqli_sql_exception $e){
+                                                        $insert = false;
+                                                    }
                                                     if(!$insert){
                                                         echo "<div class='row clearfix'>
                                                                   <div class='col-lg-12 col-md-12 col-sm-12 col-xs-12'>
@@ -133,29 +140,33 @@
                             $blncarimcu2 = $blnsekarang;
                             $tglcarimcu2 = $tglsekarang;
                             if(isset($_POST["BtnCari"])){
-                                $thncarimcu  = validTeks(trim(isset($_POST['tgl_cari_mcu']))?substr($_POST['tgl_cari_mcu'],6,4):$thnsekarang);
-                                $blncarimcu  = validTeks(trim(isset($_POST['tgl_cari_mcu']))?substr($_POST['tgl_cari_mcu'],3,2):$blnsekarang);
-                                $tglcarimcu  = validTeks(trim(isset($_POST['tgl_cari_mcu']))?substr($_POST['tgl_cari_mcu'],0,2):$tglsekarang);
-                                $thncarimcu2 = validTeks(trim(isset($_POST['tgl_cari_mcu2']))?substr($_POST['tgl_cari_mcu2'],6,4):$thnsekarang);
-                                $blncarimcu2 = validTeks(trim(isset($_POST['tgl_cari_mcu2']))?substr($_POST['tgl_cari_mcu2'],3,2):$blnsekarang);
-                                $tglcarimcu2 = validTeks(trim(isset($_POST['tgl_cari_mcu2']))?substr($_POST['tgl_cari_mcu2'],0,2):$tglsekarang);
+                                $thncarimcu  = validTeks(isset($_POST['tgl_cari_mcu'])?substr($_POST['tgl_cari_mcu'],6,4):$thnsekarang);
+                                $blncarimcu  = validTeks(isset($_POST['tgl_cari_mcu'])?substr($_POST['tgl_cari_mcu'],3,2):$blnsekarang);
+                                $tglcarimcu  = validTeks(isset($_POST['tgl_cari_mcu'])?substr($_POST['tgl_cari_mcu'],0,2):$tglsekarang);
+                                $thncarimcu2 = validTeks(isset($_POST['tgl_cari_mcu2'])?substr($_POST['tgl_cari_mcu2'],6,4):$thnsekarang);
+                                $blncarimcu2 = validTeks(isset($_POST['tgl_cari_mcu2'])?substr($_POST['tgl_cari_mcu2'],3,2):$blnsekarang);
+                                $tglcarimcu2 = validTeks(isset($_POST['tgl_cari_mcu2'])?substr($_POST['tgl_cari_mcu2'],0,2):$tglsekarang);
                             }
                             if(isset($_GET['iyem'])){
                                 $json = json_decode(encrypt_decrypt($_GET['iyem'],"d"),true);
                                 if (isset($json["tgl_cari_mcu"])) {
-                                    $thncarimcu  = validTeks(trim(isset($json['tgl_cari_mcu']))?substr($json['tgl_cari_mcu'],6,4):$thnsekarang);
-                                    $blncarimcu  = validTeks(trim(isset($json['tgl_cari_mcu']))?substr($json['tgl_cari_mcu'],3,2):$blnsekarang);
-                                    $tglcarimcu  = validTeks(trim(isset($json['tgl_cari_mcu']))?substr($json['tgl_cari_mcu'],0,2):$tglsekarang);
+                                    $thncarimcu  = validTeks(isset($json['tgl_cari_mcu'])?substr($json['tgl_cari_mcu'],6,4):$thnsekarang);
+                                    $blncarimcu  = validTeks(isset($json['tgl_cari_mcu'])?substr($json['tgl_cari_mcu'],3,2):$blnsekarang);
+                                    $tglcarimcu  = validTeks(isset($json['tgl_cari_mcu'])?substr($json['tgl_cari_mcu'],0,2):$tglsekarang);
                                 }
 
                                 if (isset($json["tgl_cari_mcu2"])) {
-                                    $thncarimcu2 = validTeks(trim(isset($json['tgl_cari_mcu2']))?substr($json['tgl_cari_mcu2'],6,4):$thnsekarang);
-                                    $blncarimcu2 = validTeks(trim(isset($json['tgl_cari_mcu2']))?substr($json['tgl_cari_mcu2'],3,2):$blnsekarang);
-                                    $tglcarimcu2 = validTeks(trim(isset($json['tgl_cari_mcu2']))?substr($json['tgl_cari_mcu2'],0,2):$tglsekarang);
+                                    $thncarimcu2 = validTeks(isset($json['tgl_cari_mcu2'])?substr($json['tgl_cari_mcu2'],6,4):$thnsekarang);
+                                    $blncarimcu2 = validTeks(isset($json['tgl_cari_mcu2'])?substr($json['tgl_cari_mcu2'],3,2):$blnsekarang);
+                                    $tglcarimcu2 = validTeks(isset($json['tgl_cari_mcu2'])?substr($json['tgl_cari_mcu2'],0,2):$tglsekarang);
                                 }
 
                                 if (isset($json["nomcuhapus"])) {
-                                    $hapus=Hapus2("booking_mcu_perusahaan","no_mcu='".validTeks($json["nomcuhapus"])."'");
+                                    try{
+                                        $hapus=Hapus2("booking_mcu_perusahaan","no_mcu='".validTeks($json["nomcuhapus"])."' and kode_perusahaan='$perusahaan' and status<>'Selesai'");
+                                    }catch(mysqli_sql_exception $e){
+                                        $hapus = false;
+                                    }
                                     if(!$hapus){
                                         echo "<div class='row clearfix'>
                                                   <div class='col-lg-12 col-md-12 col-sm-12 col-xs-12'>
@@ -247,5 +258,4 @@
     </div>
 </div>
 
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>

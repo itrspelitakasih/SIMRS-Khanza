@@ -44,7 +44,7 @@ import org.springframework.web.client.RestTemplate;
  */
 public class ApiOrthanc {
 
-    private HttpHeaders headers;
+    private HttpHeaders headers ;
     private JsonNode root;
     private HttpEntity requestEntity;
     private ObjectMapper mapper = new ObjectMapper();
@@ -53,30 +53,31 @@ public class ApiOrthanc {
     private SSLSocketFactory sslFactory;
     private Scheme scheme;
     private HttpComponentsClientHttpRequestFactory factory;
-    private String auth, authEncrypt, requestJson;
+    private RestTemplate rest;
+    private String auth,authEncrypt,requestJson;
     private byte[] encodedBytes;
-    private int i = 1;
+    private int i=1;
 
-    public ApiOrthanc() {
+    public ApiOrthanc(){
         try {
-            auth = koneksiDB.USERORTHANC() + ":" + koneksiDB.PASSORTHANC();
+            auth=koneksiDB.USERORTHANC()+":"+koneksiDB.PASSORTHANC();
             encodedBytes = Base64.encodeBase64(auth.getBytes());
-            authEncrypt = new String(encodedBytes);
+            authEncrypt= new String(encodedBytes);
         } catch (Exception ex) {
-            System.out.println("Notifikasi : " + ex);
+            System.out.println("Notifikasi : "+ex);
         }
     }
 
-    public String Auth() {
+    public String Auth(){
         return authEncrypt;
     }
 
-    public JsonNode AmbilSeries(String Norm, String Tanggal1, String Tanggal2) {
-        System.out.println("Percobaan Mengambil Photo Pasien : " + Norm);
-        try {
+    public JsonNode AmbilSeries(String Norm,String Tanggal1,String Tanggal2){
+        System.out.println("Percobaan Mengambil Photo Pasien : "+Norm);
+        try{
             headers = new HttpHeaders();
-            //System.out.println("Auth : " + authEncrypt);
-            headers.add("Authorization", "Basic " + authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
+            headers.add("Authorization", "Basic "+authEncrypt);
             requestJson = "{"
                     + "\"Level\": \"Study\","
                     + "\"Expand\": true,"
@@ -85,85 +86,84 @@ public class ApiOrthanc {
                     + "\"PatientID\": \"" + Norm + "\""
                     + "}"
                     + "}";
-            System.out.println("Request JSON : " + requestJson);
-            requestEntity = new HttpEntity(requestJson, headers);
-            System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/tools/find");
+            System.out.println("Request JSON : "+requestJson);
+            requestEntity = new HttpEntity(requestJson,headers);
+            System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/tools/find");
             requestJson = getRest().exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/tools/find",
                     HttpMethod.POST, requestEntity, String.class).getBody();
-            System.out.println("Result JSON : " + requestJson);
+            System.out.println("Result JSON : "+requestJson);
             root = mapper.readTree(requestJson);
-        } catch (Exception e) {
-            System.out.println("Notifikasi : " + e);
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
             JOptionPane.showMessageDialog(null,
                     "Gagal mengambil data dari Orthanc, silahkan hubungi administrator ..!!");
         }
         return root;
     }
 
-    public JsonNode AmbilPng(String NoRawat, String Series) {
-        System.out.println("Percobaan Mengambil Gambar PNG : " + NoRawat + ", Series : " + Series);
-        try {
+    public JsonNode AmbilPng(String NoRawat,String Series){
+        System.out.println("Percobaan Mengambil Gambar PNG : "+NoRawat+", Series : "+Series);
+        try{
             headers = new HttpHeaders();
-            //System.out.println("Auth : " + authEncrypt);
-            headers.add("Authorization", "Basic " + authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
+            headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
-            System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series);
+            System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
             requestJson = getRest()
                     .exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series,
                             HttpMethod.GET, requestEntity, String.class)
                     .getBody();
-            System.out.println("Result JSON : " + requestJson);
+            System.out.println("Result JSON : "+requestJson);
             root = mapper.readTree(requestJson);
-            i = 1;
-            for (JsonNode list : root.path("Instances")) {
+            i=1;
+            for(JsonNode list:root.path("Instances")){
                 System.out.println("Mengambil Gambar PNG " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC()
                         + "/instances/" + list.asText() + "/preview");
-                headers = new HttpHeaders();
-                headers.add("Authorization", "Basic " + authEncrypt);
-                headers.add("Accept", "image/png");
-                headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-                headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
-                HttpEntity<String> entity = new HttpEntity<>(headers);
+                 headers = new HttpHeaders();
+                 headers.add("Authorization", "Basic "+authEncrypt);
+                 headers.add("Accept","image/png");
+                 headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
+                 HttpEntity<String> entity = new HttpEntity<>(headers);
                 ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC() + ":"
                         + koneksiDB.PORTORTHANC() + "/instances/" + list.asText() + "/preview", HttpMethod.GET, entity,
                         byte[].class);
-                Files.write(Paths.get("./gambarradiologi/" + NoRawat + i + ".png"), response.getBody());
-                i++;
+                 Files.write(Paths.get("./gambarradiologi/"+NoRawat+i+".png"),response.getBody());
+                 i++;
             }
             JOptionPane.showMessageDialog(null,
                     "Pengambilan Gambar PNG dari Orthanc berhasil, silahkan lihat di dalam folder Aplikasi..!!");
-        } catch (Exception e) {
-            System.out.println("Notifikasi : " + e);
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
             JOptionPane.showMessageDialog(null,
                     "Gagal mengambil Gambar PNG dari Orthanc, silahkan hubungi administrator ..!!");
         }
         return root;
     }
-    
+
     public JsonNode AmbilJpg(String NoRawat, String Series, String norawatslash, String tanggalPeriksa, String jamPeriksa) {
-        System.out.println("Percobaan Mengambil Gambar JPG : " + NoRawat + ", Series : " + Series);
-        try {
+        System.out.println("Percobaan Mengambil Gambar JPG : "+NoRawat+", Series : "+Series);
+        try{
             headers = new HttpHeaders();
-            //System.out.println("Auth : " + authEncrypt);
-            headers.add("Authorization", "Basic " + authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
+            headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
-            System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series);
+            System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
             requestJson = getRest()
                     .exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series,
                             HttpMethod.GET, requestEntity, String.class)
                     .getBody();
-            System.out.println("Result JSON : " + requestJson);
+            System.out.println("Result JSON : "+requestJson);
             root = mapper.readTree(requestJson);
-            i = 1;
-            for (JsonNode list : root.path("Instances")) {
+            i=1;
+            for(JsonNode list:root.path("Instances")){
                 System.out.println("Mengambil Gambar JPG " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC()
                         + "/instances/" + list.asText() + "/preview");
-                headers = new HttpHeaders();
-                headers.add("Authorization", "Basic " + authEncrypt);
-                headers.add("Accept", "image/jpeg");
-                headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-                headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
-                HttpEntity<String> entity = new HttpEntity<>(headers);
+                 headers = new HttpHeaders();
+                 headers.add("Authorization", "Basic "+authEncrypt);
+                 headers.add("Accept","image/jpeg");
+                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
+                 headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
+                 HttpEntity<String> entity = new HttpEntity<>(headers);
                 ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC() + ":"
                         + koneksiDB.PORTORTHANC() + "/instances/" + list.asText() + "/preview", HttpMethod.GET, entity,
                         byte[].class);
@@ -184,11 +184,11 @@ public class ApiOrthanc {
                             jamPeriksa,
                             "pages/upload/" + uniqueName
                         });
-                i++;
+                 i++;
             }
             JOptionPane.showMessageDialog(null, "Penyimpanan Gambar JPG dari Orthanc berhasil");
-        } catch (Exception e) {
-            System.out.println("Notifikasi : " + e);
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
             System.out.println("Error detail: " + e.getMessage());
             JOptionPane.showMessageDialog(null,
                     "Gagal mengambil Gambar JPG dari Orthanc, silahkan hubungi administrator ..!!");
@@ -198,28 +198,27 @@ public class ApiOrthanc {
 
     public JsonNode AmbilJpg(String NoRawat, String Series) {
         System.out.println("Percobaan Mengambil Gambar JPG : " + NoRawat + ", Series : " + Series);
-        try {
+        try{
             headers = new HttpHeaders();
-            //System.out.println("Auth : " + authEncrypt);
-            headers.add("Authorization", "Basic " + authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
+            headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
-            System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series);
+            System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
             requestJson = getRest()
                     .exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series,
                             HttpMethod.GET, requestEntity, String.class)
                     .getBody();
-            System.out.println("Result JSON : " + requestJson);
+            System.out.println("Result JSON : "+requestJson);
             root = mapper.readTree(requestJson);
             i = 1;
-            for (JsonNode list : root.path("Instances")) {
+            for(JsonNode list:root.path("Instances")){
                 System.out.println("Mengambil Gambar JPG " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC()
                         + "/instances/" + list.asText() + "/preview");
-                headers = new HttpHeaders();
-                headers.add("Authorization", "Basic " + authEncrypt);
-                headers.add("Accept", "image/jpeg");
-                headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-                headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
-                HttpEntity<String> entity = new HttpEntity<>(headers);
+                 headers = new HttpHeaders();
+                 headers.add("Authorization", "Basic "+authEncrypt);
+                 headers.add("Accept","image/jpeg");
+                 headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
+                 HttpEntity<String> entity = new HttpEntity<>(headers);
                 ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC() + ":"
                         + koneksiDB.PORTORTHANC() + "/instances/" + list.asText() + "/preview", HttpMethod.GET, entity,
                         byte[].class);
@@ -228,114 +227,110 @@ public class ApiOrthanc {
             }
             JOptionPane.showMessageDialog(null,
                     "Pengambilan Gambar JPG dari Orthanc berhasil, silahkan lihat di dalam folder Aplikasi..!!");
-        } catch (Exception e) {
-            System.out.println("Notifikasi : " + e);
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
             JOptionPane.showMessageDialog(null,
                     "Gagal mengambil Gambar JPG dari Orthanc, silahkan hubungi administrator ..!!");
         }
         return root;
     }
 
-    public JsonNode AmbilBmp(String NoRawat, String Series) {
-        System.out.println("Percobaan Mengambil Gambar BMP : " + NoRawat + ", Series : " + Series);
-        try {
+    public JsonNode AmbilBmp(String NoRawat,String Series){
+        System.out.println("Percobaan Mengambil Gambar BMP : "+NoRawat+", Series : "+Series);
+        try{
             headers = new HttpHeaders();
-            //System.out.println("Auth : " + authEncrypt);
-            headers.add("Authorization", "Basic " + authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
+            headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
-            System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series);
+            System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
             requestJson = getRest()
                     .exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series,
                             HttpMethod.GET, requestEntity, String.class)
                     .getBody();
-            System.out.println("Result JSON : " + requestJson);
+            System.out.println("Result JSON : "+requestJson);
             root = mapper.readTree(requestJson);
-            i = 1;
-            for (JsonNode list : root.path("Instances")) {
+            i=1;
+            for(JsonNode list:root.path("Instances")){
                 System.out.println("Mengambil Gambar BMP " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC()
                         + "/instances/" + list.asText() + "/preview");
-                headers = new HttpHeaders();
-                headers.add("Authorization", "Basic " + authEncrypt);
-                headers.add("Accept", "image/bmp");
-                headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-                headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
-                HttpEntity<String> entity = new HttpEntity<>(headers);
+                 headers = new HttpHeaders();
+                 headers.add("Authorization", "Basic "+authEncrypt);
+                 headers.add("Accept","image/bmp");
+                 headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
+                 HttpEntity<String> entity = new HttpEntity<>(headers);
                 ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC() + ":"
                         + koneksiDB.PORTORTHANC() + "/instances/" + list.asText() + "/preview", HttpMethod.GET, entity,
                         byte[].class);
-                Files.write(Paths.get("./gambarradiologi/" + NoRawat + i + ".bmp"), response.getBody());
-                i++;
+                 Files.write(Paths.get("./gambarradiologi/"+NoRawat+i+".bmp"),response.getBody());
+                 i++;
             }
             JOptionPane.showMessageDialog(null,
                     "Pengambilan Gambar BMP dari Orthanc berhasil, silahkan lihat di dalam folder Aplikasi..!!");
-        } catch (Exception e) {
-            System.out.println("Notifikasi : " + e);
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
             JOptionPane.showMessageDialog(null,
                     "Gagal mengambil Gambar BMP dari Orthanc, silahkan hubungi administrator ..!!");
         }
         return root;
     }
 
-    public JsonNode AmbilDcm(String NoRawat, String Series) {
-        System.out.println("Percobaan Mengambil Gambar DCM : " + NoRawat + ", Series : " + Series);
-        try {
+    public JsonNode AmbilDcm(String NoRawat,String Series){
+        System.out.println("Percobaan Mengambil Gambar DCM : "+NoRawat+", Series : "+Series);
+        try{
             headers = new HttpHeaders();
-            //System.out.println("Auth : " + authEncrypt);
-            headers.add("Authorization", "Basic " + authEncrypt);
+            //System.out.println("Auth : "+authEncrypt);
+            headers.add("Authorization", "Basic "+authEncrypt);
             requestEntity = new HttpEntity(headers);
-            System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series);
+            System.out.println("URL : "+koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/series/"+Series);
             requestJson = getRest()
                     .exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/series/" + Series,
                             HttpMethod.GET, requestEntity, String.class)
                     .getBody();
-            System.out.println("Result JSON : " + requestJson);
+            System.out.println("Result JSON : "+requestJson);
             root = mapper.readTree(requestJson);
-            i = 1;
-            for (JsonNode list : root.path("Instances")) {
+            i=1;
+            for(JsonNode list:root.path("Instances")){
                 System.out.println("Mengambil Gambar DCM " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC()
                         + "/instances/" + list.asText() + "/file");
-                headers = new HttpHeaders();
-                headers.add("Authorization", "Basic " + authEncrypt);
-                headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-                headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
-                HttpEntity<String> entity = new HttpEntity<>(headers);
+                 headers = new HttpHeaders();
+                 headers.add("Authorization", "Basic "+authEncrypt);
+                 headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
+                 HttpEntity<String> entity = new HttpEntity<>(headers);
                 ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC() + ":"
                         + koneksiDB.PORTORTHANC() + "/instances/" + list.asText() + "/file", HttpMethod.GET, entity,
                         byte[].class);
-                Files.write(Paths.get("./gambarradiologi/" + NoRawat + i + ".dcm"), response.getBody());
-                i++;
+                 Files.write(Paths.get("./gambarradiologi/"+NoRawat+i+".dcm"),response.getBody());
+                 i++;
             }
             JOptionPane.showMessageDialog(null,
                     "Pengambilan Gambar DCM dari Orthanc berhasil, silahkan lihat di dalam folder Aplikasi..!!");
-        } catch (Exception e) {
-            System.out.println("Notifikasi : " + e);
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
             JOptionPane.showMessageDialog(null,
                     "Gagal mengambil Gambar DCM dari Orthanc, silahkan hubungi administrator ..!!");
         }
         return root;
     }
 
-    public RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
-        sslContext = SSLContext.getInstance("SSL");
-        TrustManager[] trustManagers = {
-            new X509TrustManager() {
-                public X509Certificate[] getAcceptedIssuers() {
-                    return null;
+    public synchronized RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
+        if(rest==null){
+            sslContext = SSLContext.getInstance("SSL");
+            TrustManager[] trustManagers= {
+                new X509TrustManager() {
+                    public X509Certificate[] getAcceptedIssuers() {return null;}
+                    public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                    public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
                 }
-
-                public void checkServerTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
-                }
-
-                public void checkClientTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
-                }
-            }
-        };
-        sslContext.init(null, trustManagers, new SecureRandom());
-        sslFactory = new SSLSocketFactory(sslContext, SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        scheme = new Scheme("https", 443, sslFactory);
-        factory = new HttpComponentsClientHttpRequestFactory();
-        factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
-        return new RestTemplate(factory);
+            };
+            sslContext.init(null,trustManagers , new SecureRandom());
+            sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
+            scheme=new Scheme("https",443,sslFactory);
+            factory=new HttpComponentsClientHttpRequestFactory();
+            factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
+            factory.getHttpClient().getParams().setParameter("http.protocol.cookie-policy","ignoreCookies");
+            rest=new RestTemplate(factory);
+        }
+        return rest;
     }
 
     public JsonNode AmbilPngUsg(String NoRawat, String Series, String norawatslash) {
@@ -534,16 +529,18 @@ public class ApiOrthanc {
 
     public String UbahAccession(String studyId, String accessionBaru) {
         System.out.println("Inject AccessionNumber: " + accessionBaru + " ke Study: " + studyId);
-        try {
+        try{
             headers = new HttpHeaders();
             headers.add("Authorization", "Basic " + authEncrypt);
             headers.setContentType(MediaType.APPLICATION_JSON);
-            requestJson = "{"
-                    + "\"Replace\": {"
-                    + "\"AccessionNumber\": \"" + accessionBaru + "\""
-                    + "},"
-                    + "\"KeepSource\": false"
-                    + "}";
+            requestJson = "{" +
+                                "\"Replace\": {" +
+                                    "\"AccessionNumber\": \""+accessionBaru+"\"" +
+                                "}," +
+                                "\"Keep\": [\"StudyInstanceUID\",\"SeriesInstanceUID\"]," +
+                                "\"KeepSource\": false," +
+                                "\"Force\": true"+
+                            "}";
             System.out.println("Request JSON : " + requestJson);
             requestEntity = new HttpEntity(requestJson, headers);
             System.out.println("URL : " + koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/studies/" + studyId
@@ -572,14 +569,14 @@ public class ApiOrthanc {
             getRest().exchange(
                     koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/modalities/" + ModalityName + "/store",
                     HttpMethod.POST, requestEntity, String.class);
-        } catch (Exception e) {
+        }catch(Exception e){
             System.out.println("Notifikasi : " + e);
         }
     }
 
-    public boolean kirimKeModality(String studyId) {
+    public boolean kirimKeModality(String studyId){
         System.out.println("Kirim Study ke Modality : " + studyId);
-        try {
+        try{
             headers = new HttpHeaders();
             headers.add("Authorization", "Basic " + authEncrypt);
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -589,11 +586,11 @@ public class ApiOrthanc {
             System.out.println("Request JSON : " + requestJson);
             String response = getRest().exchange(koneksiDB.URLORTHANC() + ":" + koneksiDB.PORTORTHANC() + "/modalities/DCMROUTER/store", HttpMethod.POST, requestEntity, String.class).getBody();
             System.out.println("Response : " + response);
-            JOptionPane.showMessageDialog(null, "Proses kirim ke Modality selesai..!!");
+            JOptionPane.showMessageDialog(null,"Proses kirim ke Modality selesai..!!");
             return true;
-        } catch (Exception e) {
+        }catch(Exception e){
             System.out.println("Notifikasi : " + e);
-            JOptionPane.showMessageDialog(null, "Gagal kirim ke Modality..!!");
+            JOptionPane.showMessageDialog(null,"Gagal kirim ke Modality..!!");
             return false;
         }
     }
@@ -633,7 +630,7 @@ public class ApiOrthanc {
                     HttpMethod.POST, new HttpEntity("[\"" + studyId + "\"]", h), String.class);
         } catch (org.springframework.web.client.HttpStatusCodeException e) {
             throw new Exception(e.getStatusCode() + " " + e.getResponseBodyAsString());
-        }
+            }
     }
 
     public String getModality(String nmPemeriksaan) {
@@ -767,7 +764,6 @@ public class ApiOrthanc {
                  headers = new HttpHeaders();
                  headers.add("Authorization", "Basic "+authEncrypt);
                  headers.add("Accept","image/jpeg");
-                 headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
                  headers.setAccept(Collections.singletonList(MediaType.IMAGE_JPEG));
                  HttpEntity<String> entity = new HttpEntity<>(headers);
                  ResponseEntity<byte[]> response = getRest().exchange(koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC()+"/instances/"+list.asText()+"/preview", HttpMethod.GET, entity, byte[].class);

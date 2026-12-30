@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $ringkasanDaftar = mysqli_fetch_array(bukaquery(
         "SELECT COUNT(*) AS total,".
         "SUM(CASE WHEN status_lanjut='Ralan' THEN 1 ELSE 0 END) AS ralan,".
@@ -622,10 +627,6 @@
     </div>
 </div>
 <!-- JS -->
-<script src="plugins/jquery/jquery.min.js"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataCaraBayar = <?= json_encode($dataCaraBayar) ?>;

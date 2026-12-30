@@ -486,13 +486,16 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
             Valid.textKosong(TUrut,"Urutan Berkas");
         }else{
             if(Sequel.menyimpantf("master_berkas_pegawai","?,?,?,?","Kode Berkas",4,new String[]{
-                    TKd.getText(),CmbKategori.getSelectedItem().toString(),TNm.getText(),TUrut.getText()
-                })==true){
-                runBackground(() ->tampil());
+                TKd.getText(),CmbKategori.getSelectedItem().toString(),TNm.getText(),TUrut.getText()
+            })==true){
+                tabMode.addRow(new Object[]{
+                    false,TKd.getText(),CmbKategori.getSelectedItem().toString(),TNm.getText(),TUrut.getText()
+                });
+                LCount.setText(""+tabMode.getRowCount());
                 emptTeks();
             }else{
                 TKd.requestFocus();
-            }            
+            }
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 
@@ -520,8 +523,8 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
                 Sequel.meghapus("master_berkas_pegawai","kode",tbBangsal.getValueAt(i,1).toString());
             }
         } 
-        runBackground(() ->tampil());
         emptTeks();
+        runBackground(() ->tampil());
 }//GEN-LAST:event_BtnHapusActionPerformed
 
     private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
@@ -571,9 +574,6 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
-            BtnCariActionPerformed(evt);
-        }
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
@@ -605,30 +605,27 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
                 switch (pilihan) {
                     case "Laporan 1 (HTML)":
                         htmlContent = new StringBuilder();
-                        htmlContent.append(
-                            "<tr class='isi2'>"+
-                                "<td valign='top' colspan='4' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>MASTER BERKAS PEGAWAI<br><br></font>"+
-                                "</td>"+
-                            "</tr>"+
-                            "<tr class='isi'>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kategori Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Urut</b></td>"+
-                            "</tr>"
-                        );
+                        htmlContent.append("<tr class='isi2'>").
+                                        append("<td valign='top' colspan='4' align='center'>").
+                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                            append("<font size='2' face='Tahoma'>MASTER BERKAS PEGAWAI<br><br></font>").
+                                        append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kategori Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Urut</b></td>").
+                                    append("</tr>");
                         for(i=0;i<tabMode.getRowCount();i++){
-                            htmlContent.append(
-                                "<tr class='isi'>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,1).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,2).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,3).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,4).toString()+"</td>"+
-                                "</tr>");
+                            htmlContent.append("<tr class='isi'>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,1).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,2).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,3).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,4).toString()).append("</td>").
+                                        append("</tr>");
                         }
                         LoadHTML.setText(
                             "<html>"+
@@ -650,30 +647,27 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
                         break;
                     case "Laporan 2 (WPS)":
                         htmlContent = new StringBuilder();
-                        htmlContent.append(
-                            "<tr class='isi2'>"+
-                                "<td valign='top' colspan='4' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>MASTER BERKAS PEGAWAI<br><br></font>"+
-                                "</td>"+
-                            "</tr>"+
-                            "<tr class='isi'>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kategori Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Urut</b></td>"+
-                            "</tr>"
-                        );
+                        htmlContent.append("<tr class='isi2'>").
+                                        append("<td valign='top' colspan='4' align='center'>").
+                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                            append("<font size='2' face='Tahoma'>MASTER BERKAS PEGAWAI<br><br></font>").
+                                        append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kategori Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Urut</b></td>").
+                                    append("</tr>");
                         for(i=0;i<tabMode.getRowCount();i++){
-                            htmlContent.append(
-                                "<tr class='isi'>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,1).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,2).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,3).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,4).toString()+"</td>"+
-                                "</tr>");
+                            htmlContent.append("<tr class='isi'>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,1).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,2).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,3).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,4).toString()).append("</td>").
+                                        append("</tr>");
                         }
                         LoadHTML.setText(
                             "<html>"+
@@ -695,30 +689,27 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
                         break;
                     case "Laporan 3 (Excel)":
                         htmlContent = new StringBuilder();
-                        htmlContent.append(
-                            "<tr class='isi2'>"+
-                                "<td valign='top' colspan='4' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>MASTER BERKAS PEGAWAI<br><br></font>"+
-                                "</td>"+
-                            "</tr>"+
-                            "<tr class='isi'>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kategori Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Berkas</b></td>"+
-                                "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Urut</b></td>"+
-                            "</tr>"
-                        );
+                        htmlContent.append("<tr class='isi2'>").
+                                        append("<td valign='top' colspan='4' align='center'>").
+                                            append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                            append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                            append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                            append("<font size='2' face='Tahoma'>MASTER BERKAS PEGAWAI<br><br></font>").
+                                        append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kategori Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Berkas</b></td>").
+                                        append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Urut</b></td>").
+                                    append("</tr>");
                         for(i=0;i<tabMode.getRowCount();i++){
-                            htmlContent.append(
-                                "<tr class='isi'>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,1).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,2).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,3).toString()+"</td>"+
-                                    "<td valign='top'>"+tbBangsal.getValueAt(i,4).toString()+"</td>"+
-                                "</tr>");
+                            htmlContent.append("<tr class='isi'>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,1).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,2).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,3).toString()).append("</td>").
+                                            append("<td valign='top'>").append(tbBangsal.getValueAt(i,4).toString()).append("</td>").
+                                        append("</tr>");
                         }
                         LoadHTML.setText(
                             "<html>"+
@@ -744,9 +735,7 @@ public final class DlgMasterBerkasPegawai extends javax.swing.JDialog {
                             "\"Kode Berkas\";\"Kategori Berkas\";\"Nama Berkas\";\"No.Urut\"\n"
                         );
                         for(i=0;i<tabMode.getRowCount();i++){
-                            htmlContent.append(
-                                "\""+tbBangsal.getValueAt(i,1).toString()+"\";\""+tbBangsal.getValueAt(i,2).toString()+"\";\""+tbBangsal.getValueAt(i,3).toString()+"\";\""+tbBangsal.getValueAt(i,4).toString()+"\"\n"
-                            );
+                            htmlContent.append("\"").append(tbBangsal.getValueAt(i,1).toString()).append("\";\"").append(tbBangsal.getValueAt(i,2).toString()).append("\";\"").append(tbBangsal.getValueAt(i,3).toString()).append("\";\"").append(tbBangsal.getValueAt(i,4).toString()).append("\"\n");
                         }
                         f = new File("MasterBerkasPegawai.csv");
                         bw = new BufferedWriter(new FileWriter(f));

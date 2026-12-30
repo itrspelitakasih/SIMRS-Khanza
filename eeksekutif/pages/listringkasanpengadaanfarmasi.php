@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncaribeli2 = $blnsekarang;
     $tglcaribeli2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncaribeli  = validTeks(trim(isset($_POST['tgl_cari_beli']))?substr($_POST['tgl_cari_beli'],6,4):$thnsekarang);
-        $blncaribeli  = validTeks(trim(isset($_POST['tgl_cari_beli']))?substr($_POST['tgl_cari_beli'],3,2):$blnsekarang);
-        $tglcaribeli  = validTeks(trim(isset($_POST['tgl_cari_beli']))?substr($_POST['tgl_cari_beli'],0,2):$tglsekarang);
-        $thncaribeli2 = validTeks(trim(isset($_POST['tgl_cari_beli2']))?substr($_POST['tgl_cari_beli2'],6,4):$thnsekarang);
-        $blncaribeli2 = validTeks(trim(isset($_POST['tgl_cari_beli2']))?substr($_POST['tgl_cari_beli2'],3,2):$blnsekarang);
-        $tglcaribeli2 = validTeks(trim(isset($_POST['tgl_cari_beli2']))?substr($_POST['tgl_cari_beli2'],0,2):$tglsekarang);
+        $thncaribeli  = validTeks(isset($_POST['tgl_cari_beli'])?substr($_POST['tgl_cari_beli'],6,4):$thnsekarang);
+        $blncaribeli  = validTeks(isset($_POST['tgl_cari_beli'])?substr($_POST['tgl_cari_beli'],3,2):$blnsekarang);
+        $tglcaribeli  = validTeks(isset($_POST['tgl_cari_beli'])?substr($_POST['tgl_cari_beli'],0,2):$tglsekarang);
+        $thncaribeli2 = validTeks(isset($_POST['tgl_cari_beli2'])?substr($_POST['tgl_cari_beli2'],6,4):$thnsekarang);
+        $blncaribeli2 = validTeks(isset($_POST['tgl_cari_beli2'])?substr($_POST['tgl_cari_beli2'],3,2):$blnsekarang);
+        $tglcaribeli2 = validTeks(isset($_POST['tgl_cari_beli2'])?substr($_POST['tgl_cari_beli2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -267,11 +272,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieGrupSemua = <?= json_encode($dataPieGrupSemua) ?>;

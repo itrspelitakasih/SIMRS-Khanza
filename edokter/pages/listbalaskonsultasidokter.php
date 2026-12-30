@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["nopermintaan"])) {
         $nopermintaan    = validTeks3($iyem["nopermintaan"],20);
@@ -95,13 +95,12 @@
                   </div>";
             $BtnSimpan=isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
             if (isset($BtnSimpan)) {
-                $nopermintaan   = validTeks4($_POST["nopermintaan"],20);
-                $diagnosa_kerja = validTeks4($_POST["diagnosa_kerja"],200);
-                $uraian_jawaban = validTeks4($_POST["uraian_jawaban"],800);
+                $diagnosa_kerja = validTeks4((isset($_POST["diagnosa_kerja"])?$_POST["diagnosa_kerja"]:""),200);
+                $uraian_jawaban = validTeks4((isset($_POST["uraian_jawaban"])?$_POST["uraian_jawaban"]:""),800);
                 $tgl            = date("Y-m-d H:i:s");
                 if ((!empty($nopermintaan))&&(!empty($diagnosa_kerja))&&(!empty($uraian_jawaban))) {
                     try {
-                        Tambah3("jawaban_konsultasi_medik","'$nopermintaan','$tgl','$diagnosa_kerja','$uraian_jawaban'");
+                        Tambah3("jawaban_konsultasi_medik","'$nopermintaan','$tgl','$diagnosa_kerja','$uraian_jawaban',''");
                         JSRedirect("index.php?act=KonsultasiDokter");
                     } catch(mysqli_sql_exception $e){
                         if($e->getCode()==1062){

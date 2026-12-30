@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncarilabmb2 = $blnsekarang;
     $tglcarilabmb2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncarilabmb  = validTeks(trim(isset($_POST['tgl_cari_labmb']))?substr($_POST['tgl_cari_labmb'],6,4):$thnsekarang);
-        $blncarilabmb  = validTeks(trim(isset($_POST['tgl_cari_labmb']))?substr($_POST['tgl_cari_labmb'],3,2):$blnsekarang);
-        $tglcarilabmb  = validTeks(trim(isset($_POST['tgl_cari_labmb']))?substr($_POST['tgl_cari_labmb'],0,2):$tglsekarang);
-        $thncarilabmb2 = validTeks(trim(isset($_POST['tgl_cari_labmb2']))?substr($_POST['tgl_cari_labmb2'],6,4):$thnsekarang);
-        $blncarilabmb2 = validTeks(trim(isset($_POST['tgl_cari_labmb2']))?substr($_POST['tgl_cari_labmb2'],3,2):$blnsekarang);
-        $tglcarilabmb2 = validTeks(trim(isset($_POST['tgl_cari_labmb2']))?substr($_POST['tgl_cari_labmb2'],0,2):$tglsekarang);
+        $thncarilabmb  = validTeks(isset($_POST['tgl_cari_labmb'])?substr($_POST['tgl_cari_labmb'],6,4):$thnsekarang);
+        $blncarilabmb  = validTeks(isset($_POST['tgl_cari_labmb'])?substr($_POST['tgl_cari_labmb'],3,2):$blnsekarang);
+        $tglcarilabmb  = validTeks(isset($_POST['tgl_cari_labmb'])?substr($_POST['tgl_cari_labmb'],0,2):$tglsekarang);
+        $thncarilabmb2 = validTeks(isset($_POST['tgl_cari_labmb2'])?substr($_POST['tgl_cari_labmb2'],6,4):$thnsekarang);
+        $blncarilabmb2 = validTeks(isset($_POST['tgl_cari_labmb2'])?substr($_POST['tgl_cari_labmb2'],3,2):$blnsekarang);
+        $tglcarilabmb2 = validTeks(isset($_POST['tgl_cari_labmb2'])?substr($_POST['tgl_cari_labmb2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -181,5 +186,4 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>

@@ -1,8 +1,13 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $tahunsekarang = date("Y");
     $tahuncari     = $tahunsekarang;
     if(isset($_POST["BtnCari"])){
-        $tahuncari = validTeks(trim(isset($_POST['tahun_cari']))?$_POST['tahun_cari']:$tahunsekarang);
+        $tahuncari = validTeks(isset($_POST['tahun_cari'])?$_POST['tahun_cari']:$tahunsekarang);
     }
 ?>
 <div class="block-header">
@@ -138,10 +143,6 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPerVendor = <?= json_encode($dataPerVendor) ?>;

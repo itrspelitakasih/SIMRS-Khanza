@@ -379,9 +379,15 @@ public class PerpustakaanJenis extends javax.swing.JDialog {
         }else if(TNm.getText().trim().equals("")){
             Valid.textKosong(TNm,"Nama Jenis");
         }else{
-            Sequel.menyimpan("perpustakaan_jenis_buku","'"+TKd.getText()+"','"+TNm.getText()+"'","Kode Jenis");
-            runBackground(() ->tampil());
-            emptTeks();
+            if(Sequel.menyimpantf("perpustakaan_jenis_buku","?,?","Kode Jenis",2,new String[]{
+                TKd.getText(),TNm.getText()
+            })==true){
+                tabMode.addRow(new Object[]{
+                    TKd.getText(),TNm.getText()
+                });
+                LCount.setText(""+tabMode.getRowCount());
+                emptTeks();
+            }
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 
@@ -405,8 +411,8 @@ public class PerpustakaanJenis extends javax.swing.JDialog {
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
         Valid.hapusTable(tabMode,TKd,"perpustakaan_jenis_buku","id_jenis");
-        runBackground(() ->tampil());
         emptTeks();
+        runBackground(() ->tampil());
 }//GEN-LAST:event_BtnHapusActionPerformed
 
     private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
@@ -626,7 +632,7 @@ public class PerpustakaanJenis extends javax.swing.JDialog {
         TNm.setText("");
         TCari.setText("");
         TKd.requestFocus();
-        Valid.autoNomer(tabMode,"JK",3,TKd);
+        Valid.autoNomer("perpustakaan_jenis_buku","JK",3,TKd);
         TKd.requestFocus();
     }
 

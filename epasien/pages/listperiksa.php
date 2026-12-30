@@ -1,11 +1,13 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 
     $btnBooking=isset($_POST['btnBooking'])?$_POST['btnBooking']:NULL;
     if (isset($btnBooking)) {
-        if(@$_SESSION["Capcay"]!= getOne2("select aes_encrypt(".cleankar2($_POST["inputcaptcha"]).",'windi')")){
+        $capcay = isset($_SESSION["Capcay_epasien"])?$_SESSION["Capcay_epasien"]:NULL;
+        unset($_SESSION["Capcay_epasien"]);
+        if(empty($capcay)||($capcay!==preg_replace('/[^0-9]/','',(string)(isset($_POST["inputcaptcha"])?$_POST["inputcaptcha"]:"")))){
             echo "<section id='news' data-stellar-background-ratio='2.5'>
                             <div class='container'>
                                  <div class='row'>
@@ -20,23 +22,23 @@
                       </section>";
                 JSRedirect2("index.php?act=Home",4);
         }else{
-            $nama         = trim(isset($_POST['nama']))?trim($_POST['nama']):NULL;
+            $nama         = isset($_POST['nama'])?trim($_POST['nama']):NULL;
             $nama         = strtoupper(cleankar2($nama));
-            $alamat       = trim(isset($_POST['alamat']))?trim($_POST['alamat']):NULL;
+            $alamat       = isset($_POST['alamat'])?trim($_POST['alamat']):NULL;
             $alamat       = strtoupper(cleankar2($alamat));
-            $nohp         = trim(isset($_POST['nohp']))?trim($_POST['nohp']):NULL;
+            $nohp         = isset($_POST['nohp'])?trim($_POST['nohp']):NULL;
             $nohp         = cleankar2($nohp);
-            $email        = trim(isset($_POST['email']))?trim($_POST['email']):NULL;
+            $email        = isset($_POST['email'])?trim($_POST['email']):NULL;
             $email        = cleankar2($email);
-            $pesan        = trim(isset($_POST['pesan']))?trim($_POST['pesan']):NULL;
+            $pesan        = isset($_POST['pesan'])?trim($_POST['pesan']):NULL;
             $pesan        = cleankar2($pesan);
-            $TglDaftar    = trim(isset($_POST['TglDaftar']))?trim($_POST['TglDaftar']):NULL;
+            $TglDaftar    = isset($_POST['TglDaftar'])?trim($_POST['TglDaftar']):NULL;
             $TglDaftar    = cleankar2($TglDaftar);
-            $BlnDaftar    = trim(isset($_POST['BlnDaftar']))?trim($_POST['BlnDaftar']):NULL;
+            $BlnDaftar    = isset($_POST['BlnDaftar'])?trim($_POST['BlnDaftar']):NULL;
             $BlnDaftar    = cleankar2($BlnDaftar);
-            $ThnDaftar    = trim(isset($_POST['ThnDaftar']))?trim($_POST['ThnDaftar']):NULL;
+            $ThnDaftar    = isset($_POST['ThnDaftar'])?trim($_POST['ThnDaftar']):NULL;
             $ThnDaftar    = cleankar2($ThnDaftar);
-            $poli         = trim(isset($_POST['poli']))?trim($_POST['poli']):NULL;
+            $poli         = isset($_POST['poli'])?trim($_POST['poli']):NULL;
             $poli         = cleankar2($poli);
             $sekarang     = date("Y-m-d H:i:s");
             $interval     = getOne2("select (TO_DAYS('$ThnDaftar-$BlnDaftar-$TglDaftar')-TO_DAYS('$sekarang'))");
@@ -44,7 +46,11 @@
                 if ((!empty($nama))&&(!empty($alamat))&&(!empty($nohp))&&(!empty($email))&&(!empty($pesan))&&(!empty($poli))) {
                     $max          = getOne2("select ifnull(MAX(CONVERT(RIGHT(no_booking,4),signed)),0)+1 from booking_periksa where tanggal='$ThnDaftar-$BlnDaftar-$TglDaftar'");
                     $no_urut      = "BP$ThnDaftar$BlnDaftar$TglDaftar".sprintf("%04s", $max);
-                    $insert       = Tambah4("booking_periksa"," '$no_urut','$ThnDaftar-$BlnDaftar-$TglDaftar','$nama','$alamat','$nohp','$email','$poli','$pesan','Belum Dibalas','$sekarang'");
+                    try{
+                        $insert       = Tambah4("booking_periksa"," '$no_urut','$ThnDaftar-$BlnDaftar-$TglDaftar','$nama','$alamat','$nohp','$email','$poli','$pesan','Belum Dibalas','$sekarang'");
+                    }catch(mysqli_sql_exception $e){
+                        $insert = false;
+                    }
                     if($insert){
                         echo "<section id='news' data-stellar-background-ratio='2.5'>
                                  <div class='container'>

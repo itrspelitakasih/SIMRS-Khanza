@@ -1,8 +1,8 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
-    $norawat = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $norawat = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $norawat = json_decode(encrypt_decrypt($norawat,"d"),true); 
     if (isset($norawat["norawat"])) {
         $norawat = cleankar2($norawat["norawat"]);

@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -46,7 +46,7 @@
                                       $_SESSION["radiologi"]=$dataradiologi;
                                   }
 
-                                  $radiologi      = trim(isset($_POST['radiologi']))?trim($_POST['radiologi']):NULL;
+                                  $radiologi      = isset($_POST['radiologi'])?trim($_POST['radiologi']):NULL;
                                   $radiologi      = cleankar($radiologi);
                                   if(!empty($radiologi)){
                                       if(strlen($radiologi)>20){

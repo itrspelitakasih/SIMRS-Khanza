@@ -2,6 +2,7 @@ package pcraicra;
 
 import fungsi.WarnaTable;
 import fungsi.koneksiDB;
+import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
 import java.awt.Cursor;
@@ -14,6 +15,7 @@ import java.io.FileWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Base64;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,9 +38,17 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
     private final DefaultTableModel tabMode;
     private Connection koneksi=koneksiDB.condb();
     private validasi Valid=new validasi();
-    private PreparedStatement ps,ps2,ps3,ps4;
-    private ResultSet rs,rs2,rs3,rs4;
+    private sekuel Sequel=new sekuel();
+    private PreparedStatement ps,ps2,ps3,ps4,ps5;
+    private ResultSet rs,rs2,rs3,rs4,rs5;
     private int i=0;
+    private int jumlahpcra=0;
+    private String[] nomorpcra,noproyek,namaproyek,mulaiproyek,kelasrisiko,perluicra;
+    private int[] jumlahicra,jumlahmonitoringpcra,jumlahevaluasipcra,jumlahmonitoringicra,jumlahevaluasiicra;
+    private String[] tanggalicraterakhir,tanggalmonitoringpcraterakhir,tanggalevaluasipcraterakhir,tanggalmonitoringicraterakhir,tanggalevaluasiicraterakhir;
+    private String[] nomoricraterakhir,nomormonitoringpcraterakhir,nomorevaluasipcraterakhir,nomormonitoringicraterakhir,nomorevaluasiicraterakhir;
+    private String[] keputusanicraterakhir,keputusanmonitoringpcraterakhir,keputusanevaluasipcraterakhir,kesimpulanmonitoringicraterakhir,kesimpulanevaluasiicraterakhir;
+    private String nomorpcradicari="";
     private StringBuilder htmlContent;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
@@ -53,11 +63,9 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
         setSize(885,674);
 
         tabMode=new DefaultTableModel(null,new Object[]{
-                "No.PCRA", "No.Proyek", "Nama Proyek", "Mulai Proyek",
-                "Kelas Risiko", "Perlu ICRA", "Jml.ICRA", "Keputusan ICRA Terakhir",
-                "Jml.Mon.PCRA", "Tgl.Mon.PCRA Terakhir", "Keputusan Mon.PCRA Terakhir", "Jml.Eval.PCRA",
-                "Tgl.Eval.PCRA Terakhir", "Keputusan Eval.PCRA Terakhir", "Jml.Mon.ICRA", "Tgl.Mon.ICRA Terakhir",
-                "Kesimpulan Mon.ICRA Terakhir", "Jml.Eval.ICRA", "Tgl.Eval.ICRA Terakhir", "Kesimpulan Eval.ICRA Terakhir"
+                "No.PCRA","No.Proyek","Nama Proyek","Mulai Proyek","Kelas Risiko","Perlu ICRA","Jml.ICRA","Keputusan ICRA Terakhir","Jml.Mon.PCRA",
+                "Tgl.Mon.PCRA Terakhir","Keputusan Mon.PCRA Terakhir","Jml.Eval.PCRA","Tgl.Eval.PCRA Terakhir","Keputusan Eval.PCRA Terakhir","Jml.Mon.ICRA",
+                "Tgl.Mon.ICRA Terakhir","Kesimpulan Mon.ICRA Terakhir","Jml.Eval.ICRA","Tgl.Eval.ICRA Terakhir","Kesimpulan Eval.ICRA Terakhir"
             }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
         };
@@ -134,14 +142,18 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
         LoadHTML.setDocument(doc);
 
         HTMLEditorKit kit2 = new HTMLEditorKit();
-        LoadRiwayat.setEditable(false);
-        LoadRiwayat.setEditorKit(kit2);
+        LoadRiwayatPCRA.setEditable(false);
+        LoadRiwayatPCRA.setEditorKit(kit2);
         StyleSheet styleSheet2 = kit2.getStyleSheet();
         styleSheet2.addRule(
                 ".isi td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}.isi a{text-decoration:none;color:#8b9b95;padding:0 0 0 0px;font-family: Tahoma;font-size: 8.5px;border: white;}"
         );
         Document doc2 = kit2.createDefaultDocument();
-        LoadRiwayat.setDocument(doc2);
+        LoadRiwayatPCRA.setDocument(doc2);
+        LoadRiwayatICRA.setEditable(false);
+        LoadRiwayatICRA.setEditorKit(kit2);
+        Document doc3 = kit2.createDefaultDocument();
+        LoadRiwayatICRA.setDocument(doc3);
     }
 
     /** This method is called from within the constructor to
@@ -154,13 +166,18 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
     private void initComponents() {
 
         LoadHTML = new widget.editorpane();
+        jPopupMenu1 = new widget.PopupMenu();
+        MnLaporanProyek = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
         tbObat = new widget.Table();
         PanelAccor = new widget.PanelBiasa();
         ChkAccor = new widget.CekBox();
-        ScrollRiwayat = new widget.ScrollPane();
-        LoadRiwayat = new widget.editorpane();
+        TabRiwayat = new widget.TabPane();
+        ScrollRiwayatPCRA = new widget.ScrollPane();
+        LoadRiwayatPCRA = new widget.editorpane();
+        ScrollRiwayatICRA = new widget.ScrollPane();
+        LoadRiwayatICRA = new widget.editorpane();
         panelGlass5 = new widget.panelisi();
         label11 = new widget.Label();
         Tgl1 = new widget.Tanggal();
@@ -178,6 +195,22 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
         LoadHTML.setBorder(null);
         LoadHTML.setName("LoadHTML"); // NOI18N
 
+        jPopupMenu1.setName("jPopupMenu1"); // NOI18N
+
+        MnLaporanProyek.setBackground(new java.awt.Color(255, 255, 254));
+        MnLaporanProyek.setForeground(new java.awt.Color(50, 50, 50));
+        MnLaporanProyek.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnLaporanProyek.setText("Cetak Laporan Proyek");
+        MnLaporanProyek.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnLaporanProyek.setName("MnLaporanProyek"); // NOI18N
+        MnLaporanProyek.setPreferredSize(new java.awt.Dimension(170, 26));
+        MnLaporanProyek.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnLaporanProyekActionPerformed(evt);
+            }
+        });
+        jPopupMenu1.add(MnLaporanProyek);
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
         setResizable(false);
@@ -191,12 +224,12 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
         internalFrame1.setName("internalFrame1"); // NOI18N
         internalFrame1.setLayout(new java.awt.BorderLayout(1, 1));
 
-        Scroll.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
         Scroll.setName("Scroll"); // NOI18N
         Scroll.setOpaque(true);
         Scroll.setPreferredSize(new java.awt.Dimension(44, 44));
 
         tbObat.setToolTipText("Silahkan klik untuk memilih data proyek yang mau ditampilkan riwayatnya");
+        tbObat.setComponentPopupMenu(jPopupMenu1);
         tbObat.setName("tbObat"); // NOI18N
         tbObat.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -213,7 +246,6 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
         internalFrame1.add(Scroll, java.awt.BorderLayout.CENTER);
 
         PanelAccor.setBackground(new java.awt.Color(255, 255, 255));
-        PanelAccor.setBorder(null);
         PanelAccor.setName("PanelAccor"); // NOI18N
         PanelAccor.setPreferredSize(new java.awt.Dimension(600, 43));
         PanelAccor.setLayout(new java.awt.BorderLayout(1, 1));
@@ -236,15 +268,31 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
         });
         PanelAccor.add(ChkAccor, java.awt.BorderLayout.WEST);
 
-        ScrollRiwayat.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)), " Riwayat Pengkajian PCRA/ICRA : ", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 11), new java.awt.Color(50, 50, 50))); // NOI18N
-        ScrollRiwayat.setName("ScrollRiwayat"); // NOI18N
-        ScrollRiwayat.setOpaque(true);
+        TabRiwayat.setBackground(new java.awt.Color(254, 255, 254));
+        TabRiwayat.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        TabRiwayat.setName("TabRiwayat"); // NOI18N
 
-        LoadRiwayat.setBorder(null);
-        LoadRiwayat.setName("LoadRiwayat"); // NOI18N
-        ScrollRiwayat.setViewportView(LoadRiwayat);
+        ScrollRiwayatPCRA.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
+        ScrollRiwayatPCRA.setName("ScrollRiwayatPCRA"); // NOI18N
+        ScrollRiwayatPCRA.setOpaque(true);
 
-        PanelAccor.add(ScrollRiwayat, java.awt.BorderLayout.CENTER);
+        LoadRiwayatPCRA.setBorder(null);
+        LoadRiwayatPCRA.setName("LoadRiwayatPCRA"); // NOI18N
+        ScrollRiwayatPCRA.setViewportView(LoadRiwayatPCRA);
+
+        TabRiwayat.addTab("Riwayat Pengkajian PCRA", ScrollRiwayatPCRA);
+
+        ScrollRiwayatICRA.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
+        ScrollRiwayatICRA.setName("ScrollRiwayatICRA"); // NOI18N
+        ScrollRiwayatICRA.setOpaque(true);
+
+        LoadRiwayatICRA.setBorder(null);
+        LoadRiwayatICRA.setName("LoadRiwayatICRA"); // NOI18N
+        ScrollRiwayatICRA.setViewportView(LoadRiwayatICRA);
+
+        TabRiwayat.addTab("Riwayat Pengkajian ICRA", ScrollRiwayatICRA);
+
+        PanelAccor.add(TabRiwayat, java.awt.BorderLayout.CENTER);
 
         internalFrame1.add(PanelAccor, java.awt.BorderLayout.EAST);
 
@@ -405,246 +453,228 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
                     }
                     switch (pilihan) {
                         case "Laporan 1 (HTML)":
-                        htmlContent = new StringBuilder();
-                        htmlContent.append(
-                            "<tr class='isi2'>"+
-                                "<td valign='top' colspan='20' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>REKAP STATUS PROYEK PCRA/ICRA<br>PERIODE MULAI PROYEK "+Tgl1.getSelectedItem()+" S.D. "+Tgl2.getSelectedItem()+"<br><br></font>"+
-                                "</td>"+
-                            "</tr>"+
-                            "<tr class='isi'>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='130px'><b>No.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='123px'><b>No.Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Nama Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Mulai Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Kelas Risiko</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='93px'><b>Perlu ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='78px'><b>Jml.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Keputusan Mon.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan Eval.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Kesimpulan Mon.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='235px'><b>Kesimpulan Eval.ICRA Terakhir</b></td>"+
-                            "</tr>"
-                        );
-                        for (i = 0; i < tabMode.getRowCount(); i++) {
-                            htmlContent.append(
-                                "<tr class='isi'>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,0),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,1),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,2),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,3),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,4),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,5),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,6),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,7),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,8),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,9),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,10),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,11),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,12),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,13),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,14),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,15),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,16),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,17),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,18),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,19),"")+"</td>"+
-                                "</tr>");
-                        }
-                        LoadHTML.setText(
-                            "<html>"+
-                              "<table width='3161px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
-                               htmlContent.toString()+
-                              "</table>"+
-                            "</html>"
-                        );
-                        htmlContent=null;
+                            htmlContent = new StringBuilder();
+                            htmlContent.append("<tr class='isi2'>").
+                                            append("<td valign='top' colspan='20' align='center'>").
+                                                append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                append("<font size='2' face='Tahoma'>REKAP STATUS PROYEK PCRA/ICRA<br>PERIODE TANGGAL PENGKAJIAN ").append(Tgl1.getSelectedItem()).append(" S.D. ").append(Tgl2.getSelectedItem()).append("<br><br></font>").
+                                            append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='130px'><b>No.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='123px'><b>No.Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Nama Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Mulai Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Kelas Risiko</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='93px'><b>Perlu ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='78px'><b>Jml.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Keputusan Mon.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan Eval.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Kesimpulan Mon.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='235px'><b>Kesimpulan Eval.ICRA Terakhir</b></td>").
+                                        append("</tr>");
+                            for (i = 0; i < tabMode.getRowCount(); i++) {
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,0),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,1),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,2),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,3),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,4),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,5),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,6),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,7),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,8),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,9),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,10),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,11),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,12),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,13),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,14),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,15),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,16),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,17),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,18),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,19),"")).append("</td>").
+                                            append("</tr>");
+                            }
+                            LoadHTML.setText(
+                                "<html>"+
+                                  "<table width='3161px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
+                                   htmlContent.toString()+
+                                  "</table>"+
+                                "</html>"
+                            );
+                            htmlContent=null;
 
-                        f = new File("RekapStatusProyekPCRAICRA.html");
-                        bw = new BufferedWriter(new FileWriter(f));
-                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
-                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
-                        );
-                        bw.close();
-                        LoadHTML.setText("");
-                        Desktop.getDesktop().browse(f.toURI());
-                        break;
+                            f = new File("RekapStatusProyekPCRAICRA.html");
+                            bw = new BufferedWriter(new FileWriter(f));
+                            bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"));
+                            bw.close();
+                            LoadHTML.setText("");
+                            Desktop.getDesktop().browse(f.toURI());
+                            break;
 
                         case "Laporan 2 (WPS)":
-                        htmlContent = new StringBuilder();
-                        htmlContent.append(
-                            "<tr class='isi2'>"+
-                                "<td valign='top' colspan='20' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>REKAP STATUS PROYEK PCRA/ICRA<br>PERIODE MULAI PROYEK "+Tgl1.getSelectedItem()+" S.D. "+Tgl2.getSelectedItem()+"<br><br></font>"+
-                                "</td>"+
-                            "</tr>"+
-                            "<tr class='isi'>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='130px'><b>No.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='123px'><b>No.Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Nama Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Mulai Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Kelas Risiko</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='93px'><b>Perlu ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='78px'><b>Jml.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Keputusan Mon.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan Eval.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Kesimpulan Mon.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='235px'><b>Kesimpulan Eval.ICRA Terakhir</b></td>"+
-                            "</tr>"
-                        );
-                        for (i = 0; i < tabMode.getRowCount(); i++) {
-                            htmlContent.append(
-                                "<tr class='isi'>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,0),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,1),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,2),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,3),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,4),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,5),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,6),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,7),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,8),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,9),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,10),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,11),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,12),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,13),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,14),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,15),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,16),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,17),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,18),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,19),"")+"</td>"+
-                                "</tr>");
-                        }
-                        LoadHTML.setText(
-                            "<html>"+
-                              "<table width='3161px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
-                               htmlContent.toString()+
-                              "</table>"+
-                            "</html>"
-                        );
-                        htmlContent=null;
+                            htmlContent = new StringBuilder();
+                            htmlContent.append("<tr class='isi2'>").
+                                            append("<td valign='top' colspan='20' align='center'>").
+                                                append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                append("<font size='2' face='Tahoma'>REKAP STATUS PROYEK PCRA/ICRA<br>PERIODE TANGGAL PENGKAJIAN ").append(Tgl1.getSelectedItem()).append(" S.D. ").append(Tgl2.getSelectedItem()).append("<br><br></font>").
+                                            append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='130px'><b>No.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='123px'><b>No.Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Nama Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Mulai Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Kelas Risiko</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='93px'><b>Perlu ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='78px'><b>Jml.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Keputusan Mon.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan Eval.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Kesimpulan Mon.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='235px'><b>Kesimpulan Eval.ICRA Terakhir</b></td>").
+                                        append("</tr>");
+                            for (i = 0; i < tabMode.getRowCount(); i++) {
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,0),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,1),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,2),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,3),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,4),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,5),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,6),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,7),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,8),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,9),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,10),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,11),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,12),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,13),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,14),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,15),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,16),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,17),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,18),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,19),"")).append("</td>").
+                                            append("</tr>");
+                            }
+                            LoadHTML.setText(
+                                "<html>"+
+                                  "<table width='3161px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
+                                   htmlContent.toString()+
+                                  "</table>"+
+                                "</html>"
+                            );
+                            htmlContent=null;
 
-                        f = new File("RekapStatusProyekPCRAICRA.wps");
-                        bw = new BufferedWriter(new FileWriter(f));
-                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
-                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
-                        );
-                        bw.close();
-                        LoadHTML.setText("");
-                        Valid.panggilUrl2(f.toString());
-                        break;
+                            f = new File("RekapStatusProyekPCRAICRA.wps");
+                            bw = new BufferedWriter(new FileWriter(f));
+                            bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"));
+                            bw.close();
+                            LoadHTML.setText("");
+                            Valid.panggilUrl2(f.toString());
+                            break;
 
                         case "Laporan 3 (Excel)":
-                        htmlContent = new StringBuilder();
-                        htmlContent.append(
-                            "<tr class='isi2'>"+
-                                "<td valign='top' colspan='20' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>REKAP STATUS PROYEK PCRA/ICRA<br>PERIODE MULAI PROYEK "+Tgl1.getSelectedItem()+" S.D. "+Tgl2.getSelectedItem()+"<br><br></font>"+
-                                "</td>"+
-                            "</tr>"+
-                            "<tr class='isi'>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='130px'><b>No.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='123px'><b>No.Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Nama Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Mulai Proyek</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Kelas Risiko</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='93px'><b>Perlu ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='78px'><b>Jml.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Keputusan Mon.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.PCRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan Eval.PCRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Kesimpulan Mon.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.ICRA</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.ICRA Terakhir</b></td>"+
-                            "<td valign='middle' bgcolor='#FFFAFA' align='center' width='235px'><b>Kesimpulan Eval.ICRA Terakhir</b></td>"+
-                            "</tr>"
-                        );
-                        for (i = 0; i < tabMode.getRowCount(); i++) {
-                            htmlContent.append(
-                                "<tr class='isi'>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,0),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,1),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,2),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,3),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,4),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,5),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,6),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,7),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,8),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,9),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,10),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,11),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,12),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,13),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,14),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,15),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,16),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,17),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,18),"")+"</td>"+
-                                    "<td valign='top'>"+Objects.toString(tbObat.getValueAt(i,19),"")+"</td>"+
-                                "</tr>");
-                        }
-                        LoadHTML.setText(
-                            "<html>"+
-                              "<table width='3161px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
-                               htmlContent.toString()+
-                              "</table>"+
-                            "</html>"
-                        );
-                        htmlContent=null;
+                            htmlContent = new StringBuilder();
+                            htmlContent.append("<tr class='isi2'>").
+                                            append("<td valign='top' colspan='20' align='center'>").
+                                                append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                                append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                                append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                                append("<font size='2' face='Tahoma'>REKAP STATUS PROYEK PCRA/ICRA<br>PERIODE TANGGAL PENGKAJIAN ").append(Tgl1.getSelectedItem()).append(" S.D. ").append(Tgl2.getSelectedItem()).append("<br><br></font>").
+                                            append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='130px'><b>No.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='123px'><b>No.Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Nama Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Mulai Proyek</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Kelas Risiko</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='93px'><b>Perlu ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='78px'><b>Jml.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='220px'><b>Keputusan Mon.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.PCRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Keputusan Eval.PCRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='108px'><b>Jml.Mon.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='175px'><b>Tgl.Mon.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='228px'><b>Kesimpulan Mon.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='115px'><b>Jml.Eval.ICRA</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='183px'><b>Tgl.Eval.ICRA Terakhir</b></td>").
+                                            append("<td valign='middle' bgcolor='#FFFAFA' align='center' width='235px'><b>Kesimpulan Eval.ICRA Terakhir</b></td>").
+                                        append("</tr>");
+                            for (i = 0; i < tabMode.getRowCount(); i++) {
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,0),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,1),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,2),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,3),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,4),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,5),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,6),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,7),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,8),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,9),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,10),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,11),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,12),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,13),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,14),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,15),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,16),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,17),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,18),"")).append("</td>").
+                                                append("<td valign='top'>").append(Objects.toString(tbObat.getValueAt(i,19),"")).append("</td>").
+                                            append("</tr>");
+                            }
+                            LoadHTML.setText(
+                                "<html>"+
+                                  "<table width='3161px' border='0' align='center' cellpadding='1px' cellspacing='0' class='tbl_form'>"+
+                                   htmlContent.toString()+
+                                  "</table>"+
+                                "</html>"
+                            );
+                            htmlContent=null;
 
-                        f = new File("RekapStatusProyekPCRAICRA.xls");
-                        bw = new BufferedWriter(new FileWriter(f));
-                        bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
-                                    "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
-                        );
-                        bw.close();
-                        LoadHTML.setText("");
-                        Valid.panggilUrl2(f.toString());
-                        break;
-
+                            f = new File("RekapStatusProyekPCRAICRA.xls");
+                            bw = new BufferedWriter(new FileWriter(f));
+                            bw.write(LoadHTML.getText().replaceAll("<head>","<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"));
+                            bw.close();
+                            LoadHTML.setText("");
+                            Valid.panggilUrl2(f.toString());
+                            break;
                         case "Laporan 4 (CSV)":
                             htmlContent = new StringBuilder();
-                            htmlContent.append("\"No.PCRA\""+";"+"\"No.Proyek\""+";"+"\"Nama Proyek\""+";"+"\"Mulai Proyek\""+";"+"\"Kelas Risiko\""+";"+"\"Perlu ICRA\""+";"+"\"Jml.ICRA\""+";"+"\"Keputusan ICRA Terakhir\""+";"+"\"Jml.Mon.PCRA\""+";"+"\"Tgl.Mon.PCRA Terakhir\""+";"+"\"Keputusan Mon.PCRA Terakhir\""+";"+"\"Jml.Eval.PCRA\""+";"+"\"Tgl.Eval.PCRA Terakhir\""+";"+"\"Keputusan Eval.PCRA Terakhir\""+";"+"\"Jml.Mon.ICRA\""+";"+"\"Tgl.Mon.ICRA Terakhir\""+";"+"\"Kesimpulan Mon.ICRA Terakhir\""+";"+"\"Jml.Eval.ICRA\""+";"+"\"Tgl.Eval.ICRA Terakhir\""+";"+"\"Kesimpulan Eval.ICRA Terakhir\""+"\n");
+                            htmlContent.append("\"No.PCRA\";\"No.Proyek\";\"Nama Proyek\";\"Mulai Proyek\";\"Kelas Risiko\";\"Perlu ICRA\";\"Jml.ICRA\";\"Keputusan ICRA Terakhir\";\"Jml.Mon.PCRA\";\"Tgl.Mon.PCRA Terakhir\";\"Keputusan Mon.PCRA Terakhir\";\"Jml.Eval.PCRA\";\"Tgl.Eval.PCRA Terakhir\";\"Keputusan Eval.PCRA Terakhir\";\"Jml.Mon.ICRA\";\"Tgl.Mon.ICRA Terakhir\";\"Kesimpulan Mon.ICRA Terakhir\";\"Jml.Eval.ICRA\";\"Tgl.Eval.ICRA Terakhir\";\"Kesimpulan Eval.ICRA Terakhir\"\n");
                             for (i = 0; i < tabMode.getRowCount(); i++) {
-                                htmlContent.append(
-                                    "\""+Objects.toString(tbObat.getValueAt(i,0),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,1),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,2),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,3),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,4),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,5),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,6),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,7),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,8),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,9),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,10),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,11),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,12),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,13),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,14),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,15),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,16),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,17),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,18),"")+"\";\""+Objects.toString(tbObat.getValueAt(i,19),"")+"\"\n"
-                                );
+                                htmlContent.append("\"").append(Objects.toString(tbObat.getValueAt(i,0),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,1),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,2),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,3),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,4),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,5),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,6),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,7),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,8),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,9),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,10),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,11),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,12),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,13),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,14),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,15),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,16),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,17),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,18),"")).append("\";\"").append(Objects.toString(tbObat.getValueAt(i,19),"")).append("\"\n");
                             }
                             f = new File("RekapStatusProyekPCRAICRA.csv");
                             bw = new BufferedWriter(new FileWriter(f));
@@ -722,19 +752,85 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
     private void ChkAccorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkAccorActionPerformed
         if(tbObat.getSelectedRow()!= -1){
             isMenu();
-            tampilRiwayat();
+            panggilRiwayat();
         }else{
             ChkAccor.setSelected(false);
             JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data proyek yang mau ditampilkan riwayatnya...!!!!");
         }
     }//GEN-LAST:event_ChkAccorActionPerformed
 
+    private void MnLaporanProyekActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnLaporanProyekActionPerformed
+        if(tabMode.getRowCount()==0){
+            JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
+            TCari.requestFocus();
+        }else if(tbObat.getSelectedRow()== -1){
+            JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data proyek terlebih dahulu...!!!!");
+            tbObat.requestFocus();
+        }else{
+            if(ChkAccor.isSelected()==false){
+                ChkAccor.setSelected(true);
+                isMenu();
+            }
+            panggilRiwayat();
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            try{
+                File g = new File("file.css");
+                BufferedWriter bg = new BufferedWriter(new FileWriter(g));
+                bg.write(
+                    ".isi td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;color:#323232;}"+
+                    ".isi2 td{font: 8.5px tahoma;border:none;height:12px;color:#323232;}"+
+                    "*{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important;}"+
+                    "@media print{*{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important;}}"
+                );
+                bg.close();
+
+                String riwayatpcra=LoadRiwayatPCRA.getText();
+                String riwayaticra=LoadRiwayatICRA.getText();
+                htmlContent = new StringBuilder();
+                htmlContent.append("<html><head><link href=\"file.css\" rel=\"stylesheet\" type=\"text/css\" /></head><body>").
+                            append("<table width='100%' align='center' border='0' class='tbl_form' cellspacing='0' cellpadding='0'>").
+                                append("<tr>").
+                                    append("<td width='15%' border='0'>").
+                                        append("<img width='50' height='50' src='data:image/jpeg;base64,").append(Base64.getEncoder().encodeToString(Sequel.cariGambar("select setting.logo from setting").readAllBytes())).append("'/>").
+                                    append("</td>").
+                                    append("<td width='85%' border='0'>").
+                                        append("<center>").
+                                        append("<font color='000000' size='3' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                        append("<font color='000000' size='1' face='Tahoma'>").
+                                        append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br/>").
+                                        append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).
+                                        append("<br>LAPORAN AKHIR PROYEK PCRA/ICRA").
+                                    append("</font>").
+                                    append("</center>").
+                                    append("</td>").
+                                append("</tr>").
+                            append("</table><br>").
+                            append("<center><font color='000000' size='2' face='Tahoma'>A. PENGKAJIAN RISIKO PRA KONSTRUKSI (PCRA), MONITORING & EVALUASI</font></center><br>").
+                            append(riwayatpcra.substring(riwayatpcra.indexOf("<body>")+6,riwayatpcra.lastIndexOf("</body>"))).
+                            append("<br><center><font color='000000' size='2' face='Tahoma'>B. PENGKAJIAN RISIKO PENGENDALIAN INFEKSI (ICRA), MONITORING & EVALUASI</font></center><br>").
+                            append(riwayaticra.substring(riwayaticra.indexOf("<body>")+6,riwayaticra.lastIndexOf("</body>"))).
+                            append("</body></html>");
+
+                File f = new File("LaporanProyekPCRAICRA.html");
+                BufferedWriter bw = new BufferedWriter(new FileWriter(f));
+                bw.write(htmlContent.toString());
+                bw.close();
+                htmlContent=null;
+                Desktop.getDesktop().browse(f.toURI());
+            }catch(Exception e){
+                System.out.println("Notifikasi : "+e);
+            }
+            this.setCursor(Cursor.getDefaultCursor());
+        }
+    }//GEN-LAST:event_MnLaporanProyekActionPerformed
+
     private void tbObatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbObatMouseClicked
         if(tabMode.getRowCount()!=0){
             try {
-                ChkAccor.setSelected(true);
                 isMenu();
-                tampilRiwayat();
+                if(tbObat.getSelectedRow()!= -1){
+                    panggilRiwayat();
+                }
             } catch (java.lang.NullPointerException e) {
             }
         }
@@ -743,11 +839,8 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
     private void tbObatKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tbObatKeyPressed
         if(tabMode.getRowCount()!=0){
             if((evt.getKeyCode()==KeyEvent.VK_ENTER)||(evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)){
-                try {
-                    ChkAccor.setSelected(true);
-                    isMenu();
-                    tampilRiwayat();
-                } catch (java.lang.NullPointerException e) {
+                if(tbObat.getSelectedRow()!= -1){
+                    panggilRiwayat();
                 }
             }
         }
@@ -802,68 +895,91 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
     private widget.CekBox ChkAccor;
     private widget.Label LCount;
     private widget.editorpane LoadHTML;
-    private widget.editorpane LoadRiwayat;
+    private widget.editorpane LoadRiwayatICRA;
+    private widget.editorpane LoadRiwayatPCRA;
+    private widget.MenuItem MnLaporanProyek;
     private widget.PanelBiasa PanelAccor;
     private widget.ScrollPane Scroll;
-    private widget.ScrollPane ScrollRiwayat;
+    private widget.ScrollPane ScrollRiwayatICRA;
+    private widget.ScrollPane ScrollRiwayatPCRA;
     private widget.TextBox TCari;
+    private widget.TabPane TabRiwayat;
     private widget.Tanggal Tgl1;
     private widget.Tanggal Tgl2;
     private widget.InternalFrame internalFrame1;
     private widget.Label jLabel6;
     private widget.Label jLabel7;
+    private widget.PopupMenu jPopupMenu1;
     private widget.Label label11;
     private widget.Label label18;
     private widget.panelisi panelGlass5;
     private widget.Table tbObat;
     // End of variables declaration//GEN-END:variables
 
-    public void tampil(){
+    private void tampil(){
         try{
             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
             Valid.tabelKosong(tabMode);
+            jumlahpcra=0;
             ps=koneksi.prepareStatement(
-                "select pcra.no_pcra,pcra.no_proyek,ifnull(pcra.nama_proyek,'') as nama_proyek,pcra.mulai_proyek,ifnull(kelas.nama_kelas,'') as nama_kelas,ifnull(pcra.dibutuhkan_icra,'') as dibutuhkan_icra,"+
-                "ifnull(icra.jumlah,0) as jml_icra,ifnull((select pcra_icra_pengkajian_risiko_infeksi.keputusan from pcra_icra_pengkajian_risiko_infeksi where pcra_icra_pengkajian_risiko_infeksi.no_pcra=pcra.no_pcra "+
-                "order by pcra_icra_pengkajian_risiko_infeksi.tanggal_pengkajian desc,pcra_icra_pengkajian_risiko_infeksi.no_icra desc limit 1),'') as keputusan_icra,"+
-                "ifnull(monkon.jumlah,0) as jml_monkon,ifnull(monkon.terakhir,'') as tgl_monkon,ifnull((select pcra_icra_monitoring_konstruksi.keputusan from pcra_icra_monitoring_konstruksi where pcra_icra_monitoring_konstruksi.no_pcra=pcra.no_pcra "+
-                "order by pcra_icra_monitoring_konstruksi.tanggal_monitoring desc,pcra_icra_monitoring_konstruksi.no_monitoring desc limit 1),'') as keputusan_monkon,"+
-                "ifnull(evakon.jumlah,0) as jml_evakon,ifnull(evakon.terakhir,'') as tgl_evakon,ifnull((select pcra_icra_evaluasi_konstruksi.keputusan from pcra_icra_evaluasi_konstruksi where pcra_icra_evaluasi_konstruksi.no_pcra=pcra.no_pcra "+
-                "order by pcra_icra_evaluasi_konstruksi.tanggal_evaluasi desc,pcra_icra_evaluasi_konstruksi.no_evaluasi desc limit 1),'') as keputusan_evakon,"+
-                "ifnull(moninf.jumlah,0) as jml_moninf,ifnull(moninf.terakhir,'') as tgl_moninf,ifnull((select pcra_icra_monitoring_infeksi.kesimpulan from pcra_icra_monitoring_infeksi inner join pcra_icra_pengkajian_risiko_infeksi "+
-                "on pcra_icra_pengkajian_risiko_infeksi.no_icra=pcra_icra_monitoring_infeksi.no_icra where pcra_icra_pengkajian_risiko_infeksi.no_pcra=pcra.no_pcra order by pcra_icra_monitoring_infeksi.tanggal_monitoring desc,"+
-                "pcra_icra_monitoring_infeksi.no_monitoring desc limit 1),'') as kesimpulan_moninf,ifnull(evaakhir.jumlah,0) as jml_evaakhir,ifnull(evaakhir.terakhir,'') as tgl_evaakhir,"+
-                "ifnull((select pcra_icra_evaluasi_akhir.kesimpulan from pcra_icra_evaluasi_akhir inner join pcra_icra_pengkajian_risiko_infeksi on pcra_icra_pengkajian_risiko_infeksi.no_icra=pcra_icra_evaluasi_akhir.no_icra "+
-                "where pcra_icra_pengkajian_risiko_infeksi.no_pcra=pcra.no_pcra order by pcra_icra_evaluasi_akhir.tanggal_evaluasi desc,pcra_icra_evaluasi_akhir.no_evaluasi desc limit 1),'') as kesimpulan_evaakhir "+
-                "from pcra_icra_pengkajian_risiko_prakonstruksi as pcra left join pcra_icra_kelas_risiko_pencegahan as kelas on kelas.kode_kelas=pcra.kode_kelas_risiko "+
-                "left join (select no_pcra,count(*) as jumlah from pcra_icra_pengkajian_risiko_infeksi group by no_pcra) as icra on icra.no_pcra=pcra.no_pcra "+
-                "left join (select no_pcra,count(*) as jumlah,max(tanggal_monitoring) as terakhir from pcra_icra_monitoring_konstruksi group by no_pcra) as monkon on monkon.no_pcra=pcra.no_pcra "+
-                "left join (select no_pcra,count(*) as jumlah,max(tanggal_evaluasi) as terakhir from pcra_icra_evaluasi_konstruksi group by no_pcra) as evakon on evakon.no_pcra=pcra.no_pcra "+
-                "left join (select pcra_icra_pengkajian_risiko_infeksi.no_pcra,count(*) as jumlah,max(pcra_icra_monitoring_infeksi.tanggal_monitoring) as terakhir from pcra_icra_monitoring_infeksi "+
-                "inner join pcra_icra_pengkajian_risiko_infeksi on pcra_icra_pengkajian_risiko_infeksi.no_icra=pcra_icra_monitoring_infeksi.no_icra group by pcra_icra_pengkajian_risiko_infeksi.no_pcra) as moninf on moninf.no_pcra=pcra.no_pcra "+
-                "left join (select pcra_icra_pengkajian_risiko_infeksi.no_pcra,count(*) as jumlah,max(pcra_icra_evaluasi_akhir.tanggal_evaluasi) as terakhir from pcra_icra_evaluasi_akhir "+
-                "inner join pcra_icra_pengkajian_risiko_infeksi on pcra_icra_pengkajian_risiko_infeksi.no_icra=pcra_icra_evaluasi_akhir.no_icra group by pcra_icra_pengkajian_risiko_infeksi.no_pcra) as evaakhir on evaakhir.no_pcra=pcra.no_pcra "+
-                "where pcra.tanggal_pengkajian between ? and ? and (pcra.no_pcra like ? or pcra.no_proyek like ? or pcra.nama_proyek like ?) order by pcra.tanggal_pengkajian,pcra.no_pcra"
+                "select pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra,pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek,pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek,"+
+                "pcra_icra_pengkajian_risiko_prakonstruksi.mulai_proyek,pcra_icra_kelas_risiko_pencegahan.nama_kelas,pcra_icra_pengkajian_risiko_prakonstruksi.dibutuhkan_icra from pcra_icra_pengkajian_risiko_prakonstruksi "+
+                "inner join pcra_icra_kelas_risiko_pencegahan on pcra_icra_kelas_risiko_pencegahan.kode_kelas=pcra_icra_pengkajian_risiko_prakonstruksi.kode_kelas_risiko "+
+                "where pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian between ? and ? "+
+                (TCari.getText().trim().equals("")?"":"and (pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra like ? or pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek like ? or pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek like ?) ")+
+                "order by pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian,pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra"
             );
             try {
-                ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                ps.setString(3,"%"+TCari.getText().trim()+"%");
-                ps.setString(4,"%"+TCari.getText().trim()+"%");
-                ps.setString(5,"%"+TCari.getText().trim()+"%");
+                ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+"")+" 00:00:00");
+                ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                if(!TCari.getText().trim().equals("")){
+                    ps.setString(3,"%"+TCari.getText().trim()+"%");
+                    ps.setString(4,"%"+TCari.getText().trim()+"%");
+                    ps.setString(5,"%"+TCari.getText().trim()+"%");
+                }
                 rs=ps.executeQuery();
-                while(rs.next()){
-                    tabMode.addRow(new Object[]{
-                        rs.getString("no_pcra"),rs.getString("no_proyek"),rs.getString("nama_proyek"),rs.getString("mulai_proyek"),rs.getString("nama_kelas"),rs.getString("dibutuhkan_icra"),
-                        rs.getString("jml_icra"),rs.getString("keputusan_icra"),
-                        rs.getString("jml_monkon"),rs.getString("tgl_monkon"),rs.getString("keputusan_monkon"),
-                        rs.getString("jml_evakon"),rs.getString("tgl_evakon"),rs.getString("keputusan_evakon"),
-                        rs.getString("jml_moninf"),rs.getString("tgl_moninf"),rs.getString("kesimpulan_moninf"),
-                        rs.getString("jml_evaakhir"),rs.getString("tgl_evaakhir"),rs.getString("kesimpulan_evaakhir")
-                    });
+                if(rs.last()){
+                    jumlahpcra=rs.getRow();
+                    nomorpcra=new String[jumlahpcra];
+                    noproyek=new String[jumlahpcra];
+                    namaproyek=new String[jumlahpcra];
+                    mulaiproyek=new String[jumlahpcra];
+                    kelasrisiko=new String[jumlahpcra];
+                    perluicra=new String[jumlahpcra];
+                    jumlahicra=new int[jumlahpcra];
+                    jumlahmonitoringpcra=new int[jumlahpcra];
+                    jumlahevaluasipcra=new int[jumlahpcra];
+                    jumlahmonitoringicra=new int[jumlahpcra];
+                    jumlahevaluasiicra=new int[jumlahpcra];
+                    tanggalicraterakhir=new String[jumlahpcra];
+                    tanggalmonitoringpcraterakhir=new String[jumlahpcra];
+                    tanggalevaluasipcraterakhir=new String[jumlahpcra];
+                    tanggalmonitoringicraterakhir=new String[jumlahpcra];
+                    tanggalevaluasiicraterakhir=new String[jumlahpcra];
+                    nomoricraterakhir=new String[jumlahpcra];
+                    nomormonitoringpcraterakhir=new String[jumlahpcra];
+                    nomorevaluasipcraterakhir=new String[jumlahpcra];
+                    nomormonitoringicraterakhir=new String[jumlahpcra];
+                    nomorevaluasiicraterakhir=new String[jumlahpcra];
+                    keputusanicraterakhir=new String[jumlahpcra];
+                    keputusanmonitoringpcraterakhir=new String[jumlahpcra];
+                    keputusanevaluasipcraterakhir=new String[jumlahpcra];
+                    kesimpulanmonitoringicraterakhir=new String[jumlahpcra];
+                    kesimpulanevaluasiicraterakhir=new String[jumlahpcra];
+                    rs.first();
+                    i=0;
+                    do{
+                        nomorpcra[i]=rs.getString("no_pcra");
+                        noproyek[i]=rs.getString("no_proyek");
+                        namaproyek[i]=rs.getString("nama_proyek");
+                        mulaiproyek[i]=rs.getString("mulai_proyek");
+                        kelasrisiko[i]=rs.getString("nama_kelas");
+                        perluicra[i]=rs.getString("dibutuhkan_icra");
+                        i++;
+                    }while(rs.next());
                 }
             } catch (Exception e) {
-                System.out.println("Notifikasi : "+e);
+                System.out.println("Notif : "+e);
             } finally{
                 if(rs!=null){
                     rs.close();
@@ -872,499 +988,39 @@ public final class PCRAICRARekapStatusProyek extends javax.swing.JDialog {
                     ps.close();
                 }
             }
-            LCount.setText(""+tabMode.getRowCount());
-            this.setCursor(Cursor.getDefaultCursor());
-        }catch(Exception e){
-            System.out.println("Notifikasi : "+e);
-        }
-    }
-
-    private void isMenu(){
-        if(ChkAccor.isSelected()==true){
-            ChkAccor.setVisible(false);
-            PanelAccor.setPreferredSize(new Dimension(this.getWidth()-170,HEIGHT));
-            ScrollRiwayat.setVisible(true);
-            ChkAccor.setVisible(true);
-        }else if(ChkAccor.isSelected()==false){
-            ChkAccor.setVisible(false);
-            PanelAccor.setPreferredSize(new Dimension(15,HEIGHT));
-            ScrollRiwayat.setVisible(false);
-            ChkAccor.setVisible(true);
-        }
-    }
-
-    private void tampilRiwayat(){
-        if(tbObat.getSelectedRow()!= -1){
-            try{
-                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-
-                htmlContent = new StringBuilder();
-                int urut=1;
-                ps=koneksi.prepareStatement("select pcra.no_pcra,ifnull(pcra.no_proyek,'') as no_proyek,ifnull(pcra.nama_proyek,'') as nama_proyek,ifnull(pcra.lokasi_proyek,'') as lokasi_proyek,pcra.mulai_proyek,pcra.perkiraan_selesai,ifnull(pcra.deskripsi_pekerjaan,'') as deskripsi_pekerjaan,ifnull(pcra.penangung_jawab_proyek,'') as penangung_jawab_proyek,ifnull(pcra.pelaksana_proyek,'') as pelaksana_proyek,ifnull(akt.nama_aktivitas,'') as nama_aktivitas,ifnull(pcra.deskripsi_lokasi_proyek,'') as deskripsi_lokasi_proyek,ifnull(pcra.penyebab_risiko_lainnya,'') as penyebab_risiko_lainnya,ifnull(kelas.nama_kelas,'') as nama_kelas,ifnull(pcra.dibutuhkan_icra,'') as dibutuhkan_icra,ifnull(pcra.rekomendasi_selama_pengerjaan,'') as rekomendasi_selama_pengerjaan,ifnull(pcra.rekomendasi_setelah_pengerjaan,'') as rekomendasi_setelah_pengerjaan,ifnull(pcra.hal_yang_perlu_dimonitor,'') as hal_yang_perlu_dimonitor,ifnull(pcra.catatan_tim_ppi_k3_lainnya,'') as catatan_tim_ppi_k3_lainnya,ifnull((select pegawai.nama from pegawai where pegawai.nik=pcra.nik_timk3),'') as nama_timk3,ifnull((select pegawai.nama from pegawai where pegawai.nik=pcra.nik_pjproyek),'') as nama_pjproyek,ifnull((select pegawai.nama from pegawai where pegawai.nik=pcra.nik_manajer),'') as nama_manajer,ifnull((select pegawai.nama from pegawai where pegawai.nik=pcra.nik_direktur),'') as nama_direktur,ifnull(pcra.tanggal_pengkajian,'') as tanggal_pengkajian from pcra_icra_pengkajian_risiko_prakonstruksi as pcra left join pcra_icra_kelas_risiko_pencegahan as kelas on kelas.kode_kelas=pcra.kode_kelas_risiko left join pcra_icra_jenis_aktivitas_proyek as akt on akt.kode_aktivitas=pcra.kode_aktivitas where pcra.no_pcra=?");
+            if(jumlahpcra>0){
+                ps=koneksi.prepareStatement(
+                    "select pcra_icra_pengkajian_risiko_infeksi.no_pcra,pcra_icra_pengkajian_risiko_infeksi.tanggal_pengkajian,pcra_icra_pengkajian_risiko_infeksi.no_icra,pcra_icra_pengkajian_risiko_infeksi.keputusan "+
+                    "from pcra_icra_pengkajian_risiko_infeksi "+
+                    "inner join pcra_icra_pengkajian_risiko_prakonstruksi on pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra=pcra_icra_pengkajian_risiko_infeksi.no_pcra "+
+                    "where pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian between ? and ? "+
+                    (TCari.getText().trim().equals("")?"":"and (pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra like ? or pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek like ? or pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek like ?) ")
+                );
                 try {
-                    ps.setString(1,tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
+                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+"")+" 00:00:00");
+                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                    if(!TCari.getText().trim().equals("")){
+                        ps.setString(3,"%"+TCari.getText().trim()+"%");
+                        ps.setString(4,"%"+TCari.getText().trim()+"%");
+                        ps.setString(5,"%"+TCari.getText().trim()+"%");
+                    }
                     rs=ps.executeQuery();
                     while(rs.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>No.PCRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("no_pcra"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>No.Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("no_proyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Nama Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_proyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Lokasi Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("lokasi_proyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Mulai Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("mulai_proyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Perkiraan Selesai</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("perkiraan_selesai"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Deskripsi Pekerjaan</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("deskripsi_pekerjaan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Penanggung Jawab Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("penangung_jawab_proyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Pelaksana Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("pelaksana_proyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Jenis Aktivitas Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_aktivitas"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Deskripsi Lokasi Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("deskripsi_lokasi_proyek"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-ps2=koneksi.prepareStatement("select ifnull(m.nama_area,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_kelompok_area as d left join pcra_icra_lokasi_kelompok_risiko_area as m on m.kode_area=d.kode_area where d.no_pcra=? order by d.kode_area");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Kelompok Area Risiko Yang Terdampak</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-ps2=koneksi.prepareStatement("select ifnull(m.nama_risiko,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_infeksi as d left join pcra_icra_identifkasi_risiko_infeksi as m on m.kode_risiko=d.kode_risiko where d.no_pcra=? order by d.kode_risiko");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Risiko Infeksi</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-ps2=koneksi.prepareStatement("select ifnull(m.nama_risiko,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_kebakaran as d left join pcra_icra_identifkasi_risiko_kebakaran as m on m.kode_risiko=d.kode_risiko where d.no_pcra=? order by d.kode_risiko");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Risiko Kebakaran</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-ps2=koneksi.prepareStatement("select ifnull(m.nama_risiko,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_keselamatan as d left join pcra_icra_identifkasi_risiko_keselamatan as m on m.kode_risiko=d.kode_risiko where d.no_pcra=? order by d.kode_risiko");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Risiko Keselamatan</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-ps2=koneksi.prepareStatement("select ifnull(m.nama_risiko,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_utilitas as d left join pcra_icra_identifkasi_risiko_utilitas as m on m.kode_risiko=d.kode_risiko where d.no_pcra=? order by d.kode_risiko");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Risiko Utilitas</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Penyebab Risiko Lainnya</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("penyebab_risiko_lainnya"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Kelas Risiko</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_kelas"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Perlu ICRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("dibutuhkan_icra"),"")).append("</td></tr>");
-ps2=koneksi.prepareStatement("select ifnull(m.nama_pengendalian,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_pengendalian as d left join pcra_icra_tindakan_pengendalian as m on m.kode_pengendalian=d.kode_pengendalian where d.no_pcra=? order by d.kode_pengendalian");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Tindakan Pengendalian</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Rekomendasi Selama Pengerjaan</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("rekomendasi_selama_pengerjaan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Rekomendasi Setelah Pengerjaan</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("rekomendasi_setelah_pengerjaan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Hal Yang Perlu Dimonitor</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("hal_yang_perlu_dimonitor"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-ps2=koneksi.prepareStatement("select ifnull(m.nama_persyaratan,'') as nm from pcra_icra_pengkajian_risiko_prakonstruksi_persyaratan as d left join pcra_icra_persyaratan_harus_dipenuhi as m on m.kode_persyaratan=d.kode_persyaratan where d.no_pcra=? order by d.kode_persyaratan");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Persyaratan Yang Harus Dipenuhi</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs2.getString("nm"),"")).append("<br>");
-        urut++;
-        }while(rs2.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Catatan Tim PPI/K3 Lainnya</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("catatan_tim_ppi_k3_lainnya"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Tim K3</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_timk3"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>P.J. Proyek</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_pjproyek"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Manajer</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_manajer"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Direktur</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("nama_direktur"),"")).append("</td></tr>");
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Tanggal Pengkajian</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>").append(Objects.toString(rs.getString("tanggal_pengkajian"),"")).append("</td></tr>");
-ps2=koneksi.prepareStatement("select m.no_monitoring,m.tanggal_monitoring,m.tahap_pekerjaan,ifnull(m.keterangan_tahap,'') as keterangan_tahap,m.kesimpulan,m.keputusan,ifnull(m.alasan,'') as alasan,ifnull((select pegawai.nama from pegawai where pegawai.nik=m.nik_petugas),'') as nama_petugas,m.pengawas_kontraktor from pcra_icra_monitoring_konstruksi as m where m.no_pcra=? order by m.tanggal_monitoring,m.no_monitoring");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Monitoring PCRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
-        do{
-htmlContent.append("<tr><td valign='top'>No.Monitoring : ").append(Objects.toString(rs2.getString("no_monitoring"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs2.getString("tanggal_monitoring"),"")).append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tahap Pekerjaan : ").append(Objects.toString(rs2.getString("tahap_pekerjaan"),"")).append("</td><td width='33%' valign='top'>Keterangan Tahap : ").append(Objects.toString(rs2.getString("keterangan_tahap"),"")).append("</td><td width='33%'></td></tr>");
-ps3=koneksi.prepareStatement("select ifnull(i.nama_item,'') as nama_item,d.hasil,ifnull(d.keterangan,'') as keterangan,ifnull(d.tindakan_koreksi,'') as tindakan_koreksi,ifnull(d.pic,'') as pic from pcra_icra_monitoring_konstruksi_item as d left join pcra_icra_item_monitoring_konstruksi as i on i.kode_item=d.kode_item where d.no_monitoring=? order by d.kode_item");
-try {
-    ps3.setString(1,rs2.getString("no_monitoring"));
-    rs3=ps3.executeQuery();
-    if(rs3.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'><tr><td width='36%' bgcolor='#FFFAFA' align='center'>Item Monitoring</td><td width='10%' bgcolor='#FFFAFA' align='center'>Hasil</td><td width='20%' bgcolor='#FFFAFA' align='center'>Keterangan</td><td width='20%' bgcolor='#FFFAFA' align='center'>Tindakan Koreksi</td><td width='14%' bgcolor='#FFFAFA' align='center'>PIC</td></tr>");
-        do{
-htmlContent.append("<tr><td valign='top'>").append(Objects.toString(rs3.getString("nama_item"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("hasil"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("keterangan"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("tindakan_koreksi"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("pic"),"")).append("</td></tr>");
-        }while(rs3.next());
-htmlContent.append("</table></td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs3!=null){
-        rs3.close();
-    }
-    if(ps3!=null){
-        ps3.close();
-    }
-}
-htmlContent.append("<tr><td width='33%' valign='top'>Kesimpulan : ").append(Objects.toString(rs2.getString("kesimpulan"),"")).append("</td><td width='33%' valign='top'>Keputusan : ").append(Objects.toString(rs2.getString("keputusan"),"")).append("</td><td width='33%' valign='top'>Keterangan/Instruksi/Alasan : ").append(Objects.toString(rs2.getString("alasan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tim K3 : ").append(Objects.toString(rs2.getString("nama_petugas"),"")).append("</td><td width='33%' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs2.getString("pengawas_kontraktor"),"")).append("</td><td width='33%'></td></tr>");
-htmlContent.append("</table></td></tr>");
-        }while(rs2.next());
-htmlContent.append("</table></td></tr>");
-    }else{
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Monitoring PCRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>Belum ada data</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-ps2=koneksi.prepareStatement("select e.no_evaluasi,e.tanggal_evaluasi,e.keputusan,e.catatan,ifnull((select pegawai.nama from pegawai where pegawai.nik=e.nik_petugas),'') as nama_petugas,ifnull((select pegawai.nama from pegawai where pegawai.nik=e.nik_k3rs),'') as nama_k3rs,ifnull((select pegawai.nama from pegawai where pegawai.nik=e.nik_ppi),'') as nama_ppi,e.pengawas_kontraktor from pcra_icra_evaluasi_konstruksi as e where e.no_pcra=? order by e.tanggal_evaluasi,e.no_evaluasi");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Evaluasi PCRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
-        do{
-htmlContent.append("<tr><td valign='top'>No.Evaluasi : ").append(Objects.toString(rs2.getString("no_evaluasi"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs2.getString("tanggal_evaluasi"),"")).append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
-ps3=koneksi.prepareStatement("select ifnull(i.nama_item,'') as nama_item,d.hasil,ifnull(d.keterangan,'') as keterangan,ifnull(d.tindakan_koreksi,'') as tindakan_koreksi,ifnull(d.pic,'') as pic from pcra_icra_evaluasi_konstruksi_item as d left join pcra_icra_item_evaluasi_konstruksi as i on i.kode_item=d.kode_item where d.no_evaluasi=? order by d.kode_item");
-try {
-    ps3.setString(1,rs2.getString("no_evaluasi"));
-    rs3=ps3.executeQuery();
-    if(rs3.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'><tr><td width='36%' bgcolor='#FFFAFA' align='center'>Item Evaluasi</td><td width='10%' bgcolor='#FFFAFA' align='center'>Hasil</td><td width='20%' bgcolor='#FFFAFA' align='center'>Keterangan</td><td width='20%' bgcolor='#FFFAFA' align='center'>Tindakan Koreksi</td><td width='14%' bgcolor='#FFFAFA' align='center'>PIC</td></tr>");
-        do{
-htmlContent.append("<tr><td valign='top'>").append(Objects.toString(rs3.getString("nama_item"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("hasil"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("keterangan"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("tindakan_koreksi"),"")).append("</td><td valign='top'>").append(Objects.toString(rs3.getString("pic"),"")).append("</td></tr>");
-        }while(rs3.next());
-htmlContent.append("</table></td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs3!=null){
-        rs3.close();
-    }
-    if(ps3!=null){
-        ps3.close();
-    }
-}
-htmlContent.append("<tr><td width='33%' valign='top'>Keputusan Area : ").append(Objects.toString(rs2.getString("keputusan"),"")).append("</td><td width='33%' valign='top'>Catatan/Tindak Lanjut : ").append(Objects.toString(rs2.getString("catatan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>IPSRS : ").append(Objects.toString(rs2.getString("nama_petugas"),"")).append("</td><td width='33%' valign='top'>K3RS : ").append(Objects.toString(rs2.getString("nama_k3rs"),"")).append("</td><td width='33%' valign='top'>Tim PPI : ").append(Objects.toString(rs2.getString("nama_ppi"),"")).append("</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs2.getString("pengawas_kontraktor"),"")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("</table></td></tr>");
-        }while(rs2.next());
-htmlContent.append("</table></td></tr>");
-    }else{
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Evaluasi PCRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>Belum ada data</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-ps2=koneksi.prepareStatement("select i.no_icra,i.tanggal_pengkajian,ifnull(i.lokasi_sekitar,'') as lokasi_sekitar,ifnull(i.rute_pekerja,'') as rute_pekerja,i.jam_mulai,i.jam_selesai,ifnull(i.waktu_kerja,'') as waktu_kerja,ifnull(i.area_tetap_beroperasi,'') as area_tetap_beroperasi,ifnull(i.keterangan_operasi,'') as keterangan_operasi,ifnull(kelas.nama_kelas,'') as nama_kelas,ifnull(akt.nama_aktivitas,'') as nama_aktivitas,ifnull(kw.nama_kewaspadaan,'') as nama_kewaspadaan,ifnull(kw.perlu_izin,'') as perlu_izin,ifnull(i.alasan_kelas,'') as alasan_kelas,ifnull(i.keputusan,'') as keputusan,ifnull(i.persyaratan,'') as persyaratan,ifnull((select pegawai.nama from pegawai where pegawai.nik=i.nik_pemohon),'') as nama_pemohon,ifnull((select pegawai.nama from pegawai where pegawai.nik=i.nik_ipsrs),'') as nama_ipsrs,ifnull((select pegawai.nama from pegawai where pegawai.nik=i.nik_k3rs),'') as nama_k3rs,ifnull((select pegawai.nama from pegawai where pegawai.nik=i.nik_ppi),'') as nama_ppi,ifnull((select pegawai.nama from pegawai where pegawai.nik=i.nik_manajemen),'') as nama_manajemen from pcra_icra_pengkajian_risiko_infeksi as i left join pcra_icra_kelas_risiko_pencegahan as kelas on kelas.kode_kelas=i.kode_kelas_risiko left join pcra_icra_jenis_aktivitas_proyek as akt on akt.kode_aktivitas=i.kode_aktivitas left join pcra_icra_kelas_kewaspadaan as kw on kw.kode_kewaspadaan=i.kode_kewaspadaan where i.no_pcra=? order by i.tanggal_pengkajian,i.no_icra");
-try {
-    ps2.setString(1,rs.getString("no_pcra"));
-    rs2=ps2.executeQuery();
-    if(rs2.next()){
-        do{
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Pengkajian ICRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
-htmlContent.append("<tr><td valign='top'>No.ICRA : ").append(Objects.toString(rs2.getString("no_icra"),"")).append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tanggal Pengkajian : ").append(Objects.toString(rs2.getString("tanggal_pengkajian"),"")).append("</td><td width='33%' valign='top'>Ruang/Area Sekitar Lokasi : ").append(Objects.toString(rs2.getString("lokasi_sekitar"),"")).append("</td><td width='33%' valign='top'>Rute Dilalui : ").append(Objects.toString(rs2.getString("rute_pekerja"),"")).append("</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Jam Dimulai : ").append(Objects.toString(rs2.getString("jam_mulai"),"")).append("</td><td width='33%' valign='top'>Sampai Jam : ").append(Objects.toString(rs2.getString("jam_selesai"),"")).append("</td><td width='33%' valign='top'>Waktu : ").append(Objects.toString(rs2.getString("waktu_kerja"),"")).append("</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Area Tetap Beroperasi : ").append(Objects.toString(rs2.getString("area_tetap_beroperasi"),"")).append("</td><td width='33%' valign='top'>Keterangan : ").append(Objects.toString(rs2.getString("keterangan_operasi"),"")).append("</td><td width='33%'></td></tr>");
-ps3=koneksi.prepareStatement("select ifnull(m.nama_area,'') as nama_area,ifnull(d.keterangan,'') as keterangan from pcra_icra_pengkajian_risiko_infeksi_area as d left join pcra_icra_lokasi_kelompok_risiko_area as m on m.kode_area=d.kode_area where d.no_icra=? order by d.kode_area");
-try {
-    ps3.setString(1,rs2.getString("no_icra"));
-    rs3=ps3.executeQuery();
-    if(rs3.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'>Kelompok Pasien/Area Berisiko Yang Terdampak :<br>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_area"),"")).append((rs3.getString("keterangan")==null||rs3.getString("keterangan").equals("")?"":" ("+rs3.getString("keterangan")+")")).append("<br>");
-        urut++;
-        }while(rs3.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs3!=null){
-        rs3.close();
-    }
-    if(ps3!=null){
-        ps3.close();
-    }
-}
-htmlContent.append("<tr><td width='33%' valign='top'>Jenis Aktivitas/Klasifikasi : ").append(Objects.toString(rs2.getString("nama_aktivitas"),"")).append("</td><td width='33%' valign='top'>Kelas Risiko : ").append(Objects.toString(rs2.getString("nama_kelas"),"")).append("</td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Kelas Kewaspadaan : ").append(Objects.toString(rs2.getString("nama_kewaspadaan"),"")).append("</td><td width='33%' valign='top'>Perlu Izin : ").append(Objects.toString(rs2.getString("perlu_izin"),"")).append("</td><td width='33%' valign='top'>Alasan Penetapan : ").append(Objects.toString(rs2.getString("alasan_kelas"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td></tr>");
-ps3=koneksi.prepareStatement("select ifnull(m.nama_pengendalian,'') as nama_pengendalian,ifnull(d.rencana,'') as rencana,ifnull(d.pic,'') as pic from pcra_icra_pengkajian_risiko_infeksi_pengendalian as d left join pcra_icra_tindakan_pengendalian as m on m.kode_pengendalian=d.kode_pengendalian where d.no_icra=? order by d.kode_pengendalian");
-try {
-    ps3.setString(1,rs2.getString("no_icra"));
-    rs3=ps3.executeQuery();
-    if(rs3.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'>Rencana Pengendalian :<br>");
-        urut=1;
-        do{
-        htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_pengendalian"),"")).append((rs3.getString("rencana")==null||rs3.getString("rencana").equals("")?"":" - Rencana : "+rs3.getString("rencana"))).append((rs3.getString("pic")==null||rs3.getString("pic").equals("")?"":" - PIC : "+rs3.getString("pic"))).append("<br>");
-        urut++;
-        }while(rs3.next());
-htmlContent.append("</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs3!=null){
-        rs3.close();
-    }
-    if(ps3!=null){
-        ps3.close();
-    }
-}
-htmlContent.append("<tr><td width='33%' valign='top'>Keputusan Pra-pekerjaan : ").append(Objects.toString(rs2.getString("keputusan"),"")).append("</td><td width='33%' valign='top'>Persyaratan Harus Dipenuhi : ").append(Objects.toString(rs2.getString("persyaratan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Pemohon/Unit : ").append(Objects.toString(rs2.getString("nama_pemohon"),"")).append("</td><td width='33%' valign='top'>IPSRS : ").append(Objects.toString(rs2.getString("nama_ipsrs"),"")).append("</td><td width='33%' valign='top'>K3RS : ").append(Objects.toString(rs2.getString("nama_k3rs"),"")).append("</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tim PPI : ").append(Objects.toString(rs2.getString("nama_ppi"),"")).append("</td><td width='33%' valign='top'>Manajemen : ").append(Objects.toString(rs2.getString("nama_manajemen"),"")).append("</td><td width='33%'></td></tr>");
-ps3=koneksi.prepareStatement("select m.no_monitoring,m.tanggal_monitoring,ifnull(m.lokasi_pengukuran,'') as lokasi_pengukuran,ifnull(m.partikel,'') as partikel,ifnull(m.tekanan_diferensial,'') as tekanan_diferensial,ifnull(m.suhu,'') as suhu,ifnull(m.kelembapan,'') as kelembapan,ifnull(m.temuan,'') as temuan,ifnull(m.tindak_lanjut,'') as tindak_lanjut,m.kesimpulan,ifnull(m.pengawas_pelaksana,'') as pengawas_pelaksana,ifnull((select pegawai.nama from pegawai where pegawai.nik=m.nik_ppi),'') as nama_ppi from pcra_icra_monitoring_infeksi as m where m.no_icra=? order by m.tanggal_monitoring,m.no_monitoring");
-try {
-    ps3.setString(1,rs2.getString("no_icra"));
-    rs3=ps3.executeQuery();
-    if(rs3.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'>Monitoring ICRA :</td></tr>");
-        do{
-htmlContent.append("<tr><td colspan='3' valign='top' bgcolor='#FFFAFA'>No.Monitoring : ").append(Objects.toString(rs3.getString("no_monitoring"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs3.getString("tanggal_monitoring"),"")).append("</td></tr>");
-ps4=koneksi.prepareStatement("select ifnull(i.nama_item,'') as nama_item,d.hasil,ifnull(d.keterangan,'') as keterangan from pcra_icra_monitoring_infeksi_item as d left join pcra_icra_item_monitoring_infeksi as i on i.kode_item=d.kode_item where d.no_monitoring=? order by d.kode_item");
-try {
-    ps4.setString(1,rs3.getString("no_monitoring"));
-    rs4=ps4.executeQuery();
-    if(rs4.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'><tr><td width='50%' bgcolor='#FFFAFA' align='center'>Item Monitoring</td><td width='15%' bgcolor='#FFFAFA' align='center'>Hasil</td><td width='35%' bgcolor='#FFFAFA' align='center'>Keterangan</td></tr>");
-        do{
-htmlContent.append("<tr><td valign='top'>").append(Objects.toString(rs4.getString("nama_item"),"")).append("</td><td valign='top'>").append(Objects.toString(rs4.getString("hasil"),"")).append("</td><td valign='top'>").append(Objects.toString(rs4.getString("keterangan"),"")).append("</td></tr>");
-        }while(rs4.next());
-htmlContent.append("</table></td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs4!=null){
-        rs4.close();
-    }
-    if(ps4!=null){
-        ps4.close();
-    }
-}
-htmlContent.append("<tr><td width='33%' valign='top'>Lokasi Ukur : ").append(Objects.toString(rs3.getString("lokasi_pengukuran"),"")).append("</td><td width='33%' valign='top'>Partikel PM2.5 : ").append(Objects.toString(rs3.getString("partikel"),"")).append(" ug/m3</td><td width='33%' valign='top'>T.Diferensial : ").append(Objects.toString(rs3.getString("tekanan_diferensial"),"")).append(" Pa</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Suhu : ").append(Objects.toString(rs3.getString("suhu"),"")).append(" C</td><td width='33%' valign='top'>Kelembapan : ").append(Objects.toString(rs3.getString("kelembapan"),"")).append(" %</td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Temuan : ").append(Objects.toString(rs3.getString("temuan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tindak Lanjut : ").append(Objects.toString(rs3.getString("tindak_lanjut"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Kesimpulan : ").append(Objects.toString(rs3.getString("kesimpulan"),"")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tim PPI : ").append(Objects.toString(rs3.getString("nama_ppi"),"")).append("</td><td width='33%' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs3.getString("pengawas_pelaksana"),"")).append("</td><td width='33%'></td></tr>");
-        }while(rs3.next());
-    }else{
-htmlContent.append("<tr><td colspan='3' valign='top'>Monitoring ICRA : Belum ada data</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs3!=null){
-        rs3.close();
-    }
-    if(ps3!=null){
-        ps3.close();
-    }
-}
-ps3=koneksi.prepareStatement("select e.no_evaluasi,e.tanggal_evaluasi,ifnull(e.jenis_sampel,'') as jenis_sampel,ifnull(e.hasil_sampel,'') as hasil_sampel,ifnull(e.temuan,'') as temuan,ifnull(e.rekomendasi,'') as rekomendasi,e.kesimpulan,ifnull(e.pengawas_pelaksana,'') as pengawas_pelaksana,ifnull((select pegawai.nama from pegawai where pegawai.nik=e.nik_ppi),'') as nama_ppi,ifnull((select pegawai.nama from pegawai where pegawai.nik=e.nik_ipsrs),'') as nama_ipsrs,ifnull((select pegawai.nama from pegawai where pegawai.nik=e.nik_k3rs),'') as nama_k3rs from pcra_icra_evaluasi_akhir as e where e.no_icra=? order by e.tanggal_evaluasi,e.no_evaluasi");
-try {
-    ps3.setString(1,rs2.getString("no_icra"));
-    rs3=ps3.executeQuery();
-    if(rs3.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'>Evaluasi ICRA :</td></tr>");
-        do{
-htmlContent.append("<tr><td colspan='3' valign='top' bgcolor='#FFFAFA'>No.Evaluasi : ").append(Objects.toString(rs3.getString("no_evaluasi"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs3.getString("tanggal_evaluasi"),"")).append("</td></tr>");
-ps4=koneksi.prepareStatement("select ifnull(i.nama_item,'') as nama_item,d.hasil,ifnull(d.keterangan,'') as keterangan from pcra_icra_evaluasi_akhir_item as d left join pcra_icra_item_evaluasi as i on i.kode_item=d.kode_item where d.no_evaluasi=? order by d.kode_item");
-try {
-    ps4.setString(1,rs3.getString("no_evaluasi"));
-    rs4=ps4.executeQuery();
-    if(rs4.next()){
-htmlContent.append("<tr><td colspan='3' valign='top'><table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'><tr><td width='50%' bgcolor='#FFFAFA' align='center'>Item Evaluasi</td><td width='15%' bgcolor='#FFFAFA' align='center'>Hasil</td><td width='35%' bgcolor='#FFFAFA' align='center'>Keterangan</td></tr>");
-        do{
-htmlContent.append("<tr><td valign='top'>").append(Objects.toString(rs4.getString("nama_item"),"")).append("</td><td valign='top'>").append(Objects.toString(rs4.getString("hasil"),"")).append("</td><td valign='top'>").append(Objects.toString(rs4.getString("keterangan"),"")).append("</td></tr>");
-        }while(rs4.next());
-htmlContent.append("</table></td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs4!=null){
-        rs4.close();
-    }
-    if(ps4!=null){
-        ps4.close();
-    }
-}
-htmlContent.append("<tr><td width='33%' valign='top'>Jenis Sampel : ").append(Objects.toString(rs3.getString("jenis_sampel"),"")).append("</td><td width='33%' valign='top'>Hasil : ").append(Objects.toString(rs3.getString("hasil_sampel"),"")).append("</td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Temuan : ").append(Objects.toString(rs3.getString("temuan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Rekomendasi : ").append(Objects.toString(rs3.getString("rekomendasi"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Kesimpulan : ").append(Objects.toString(rs3.getString("kesimpulan"),"")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Tim PPI : ").append(Objects.toString(rs3.getString("nama_ppi"),"")).append("</td><td width='33%' valign='top'>K3RS : ").append(Objects.toString(rs3.getString("nama_k3rs"),"")).append("</td><td width='33%' valign='top'>IPSRS : ").append(Objects.toString(rs3.getString("nama_ipsrs"),"")).append("</td></tr>");
-htmlContent.append("<tr><td width='33%' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs3.getString("pengawas_pelaksana"),"")).append("</td><td width='33%'></td><td width='33%'></td></tr>");
-        }while(rs3.next());
-    }else{
-htmlContent.append("<tr><td colspan='3' valign='top'>Evaluasi ICRA : Belum ada data</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs3!=null){
-        rs3.close();
-    }
-    if(ps3!=null){
-        ps3.close();
-    }
-}
-htmlContent.append("</table></td></tr>");
-htmlContent.append("</table></td></tr>");
-        }while(rs2.next());
-    }else{
-htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Pengkajian ICRA</td><td valign='top' width='1%' align='center'>:</td><td valign='top' width='79%'>Belum ada data</td></tr>");
-    }
-} catch (Exception e) {
-    System.out.println("Notif : "+e);
-} finally{
-    if(rs2!=null){
-        rs2.close();
-    }
-    if(ps2!=null){
-        ps2.close();
-    }
-}
-                        htmlContent.append("<tr class='isi'><td colspan='3' align='right'>&nbsp;</td></tr>");
+                        nomorpcradicari=rs.getString("no_pcra");
+                        for(i=0;i<jumlahpcra;i++){
+                            if(nomorpcra[i].equals(nomorpcradicari)){
+                                jumlahicra[i]++;
+                                if((tanggalicraterakhir[i]==null)||(rs.getString("tanggal_pengkajian").compareTo(tanggalicraterakhir[i])>0)||(rs.getString("tanggal_pengkajian").equals(tanggalicraterakhir[i])&&(rs.getString("no_icra").compareTo(nomoricraterakhir[i])>0))){
+                                    tanggalicraterakhir[i]=rs.getString("tanggal_pengkajian");
+                                    nomoricraterakhir[i]=rs.getString("no_icra");
+                                    keputusanicraterakhir[i]=rs.getString("keputusan");
+                                }
+                                break;
+                            }
+                        }
                     }
                 } catch (Exception e) {
-                    System.out.println("Notifikasi : "+e);
+                    System.out.println("Notif : "+e);
                 } finally{
                     if(rs!=null){
                         rs.close();
@@ -1373,20 +1029,1214 @@ htmlContent.append("<tr class='isi'><td valign='top' width='20%'>Pengkajian ICRA
                         ps.close();
                     }
                 }
+                ps=koneksi.prepareStatement(
+                    "select pcra_icra_monitoring_konstruksi.no_pcra,pcra_icra_monitoring_konstruksi.tanggal_monitoring,pcra_icra_monitoring_konstruksi.no_monitoring,pcra_icra_monitoring_konstruksi.keputusan "+
+                    "from pcra_icra_monitoring_konstruksi "+
+                    "inner join pcra_icra_pengkajian_risiko_prakonstruksi on pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra=pcra_icra_monitoring_konstruksi.no_pcra "+
+                    "where pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian between ? and ? "+
+                    (TCari.getText().trim().equals("")?"":"and (pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra like ? or pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek like ? or pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek like ?) ")
+                );
+                try {
+                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+"")+" 00:00:00");
+                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                    if(!TCari.getText().trim().equals("")){
+                        ps.setString(3,"%"+TCari.getText().trim()+"%");
+                        ps.setString(4,"%"+TCari.getText().trim()+"%");
+                        ps.setString(5,"%"+TCari.getText().trim()+"%");
+                    }
+                    rs=ps.executeQuery();
+                    while(rs.next()){
+                        nomorpcradicari=rs.getString("no_pcra");
+                        for(i=0;i<jumlahpcra;i++){
+                            if(nomorpcra[i].equals(nomorpcradicari)){
+                                jumlahmonitoringpcra[i]++;
+                                if((tanggalmonitoringpcraterakhir[i]==null)||(rs.getString("tanggal_monitoring").compareTo(tanggalmonitoringpcraterakhir[i])>0)||(rs.getString("tanggal_monitoring").equals(tanggalmonitoringpcraterakhir[i])&&(rs.getString("no_monitoring").compareTo(nomormonitoringpcraterakhir[i])>0))){
+                                    tanggalmonitoringpcraterakhir[i]=rs.getString("tanggal_monitoring");
+                                    nomormonitoringpcraterakhir[i]=rs.getString("no_monitoring");
+                                    keputusanmonitoringpcraterakhir[i]=rs.getString("keputusan");
+                                }
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+                ps=koneksi.prepareStatement(
+                    "select pcra_icra_evaluasi_konstruksi.no_pcra,pcra_icra_evaluasi_konstruksi.tanggal_evaluasi,pcra_icra_evaluasi_konstruksi.no_evaluasi,pcra_icra_evaluasi_konstruksi.keputusan from pcra_icra_evaluasi_konstruksi "+
+                    "inner join pcra_icra_pengkajian_risiko_prakonstruksi on pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra=pcra_icra_evaluasi_konstruksi.no_pcra "+
+                    "where pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian between ? and ? "+
+                    (TCari.getText().trim().equals("")?"":"and (pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra like ? or pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek like ? or pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek like ?) ")
+                );
+                try {
+                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+"")+" 00:00:00");
+                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                    if(!TCari.getText().trim().equals("")){
+                        ps.setString(3,"%"+TCari.getText().trim()+"%");
+                        ps.setString(4,"%"+TCari.getText().trim()+"%");
+                        ps.setString(5,"%"+TCari.getText().trim()+"%");
+                    }
+                    rs=ps.executeQuery();
+                    while(rs.next()){
+                        nomorpcradicari=rs.getString("no_pcra");
+                        for(i=0;i<jumlahpcra;i++){
+                            if(nomorpcra[i].equals(nomorpcradicari)){
+                                jumlahevaluasipcra[i]++;
+                                if((tanggalevaluasipcraterakhir[i]==null)||(rs.getString("tanggal_evaluasi").compareTo(tanggalevaluasipcraterakhir[i])>0)||(rs.getString("tanggal_evaluasi").equals(tanggalevaluasipcraterakhir[i])&&(rs.getString("no_evaluasi").compareTo(nomorevaluasipcraterakhir[i])>0))){
+                                    tanggalevaluasipcraterakhir[i]=rs.getString("tanggal_evaluasi");
+                                    nomorevaluasipcraterakhir[i]=rs.getString("no_evaluasi");
+                                    keputusanevaluasipcraterakhir[i]=rs.getString("keputusan");
+                                }
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+                ps=koneksi.prepareStatement(
+                    "select pcra_icra_pengkajian_risiko_infeksi.no_pcra,pcra_icra_monitoring_infeksi.tanggal_monitoring,pcra_icra_monitoring_infeksi.no_monitoring,pcra_icra_monitoring_infeksi.kesimpulan from pcra_icra_monitoring_infeksi "+
+                    "inner join pcra_icra_pengkajian_risiko_infeksi on pcra_icra_pengkajian_risiko_infeksi.no_icra=pcra_icra_monitoring_infeksi.no_icra "+
+                    "inner join pcra_icra_pengkajian_risiko_prakonstruksi on pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra=pcra_icra_pengkajian_risiko_infeksi.no_pcra "+
+                    "where pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian between ? and ? "+
+                    (TCari.getText().trim().equals("")?"":"and (pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra like ? or pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek like ? or pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek like ?) ")
+                );
+                try {
+                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+"")+" 00:00:00");
+                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                    if(!TCari.getText().trim().equals("")){
+                        ps.setString(3,"%"+TCari.getText().trim()+"%");
+                        ps.setString(4,"%"+TCari.getText().trim()+"%");
+                        ps.setString(5,"%"+TCari.getText().trim()+"%");
+                    }
+                    rs=ps.executeQuery();
+                    while(rs.next()){
+                        nomorpcradicari=rs.getString("no_pcra");
+                        for(i=0;i<jumlahpcra;i++){
+                            if(nomorpcra[i].equals(nomorpcradicari)){
+                                jumlahmonitoringicra[i]++;
+                                if((tanggalmonitoringicraterakhir[i]==null)||(rs.getString("tanggal_monitoring").compareTo(tanggalmonitoringicraterakhir[i])>0)||(rs.getString("tanggal_monitoring").equals(tanggalmonitoringicraterakhir[i])&&(rs.getString("no_monitoring").compareTo(nomormonitoringicraterakhir[i])>0))){
+                                    tanggalmonitoringicraterakhir[i]=rs.getString("tanggal_monitoring");
+                                    nomormonitoringicraterakhir[i]=rs.getString("no_monitoring");
+                                    kesimpulanmonitoringicraterakhir[i]=rs.getString("kesimpulan");
+                                }
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+                ps=koneksi.prepareStatement(
+                    "select pcra_icra_pengkajian_risiko_infeksi.no_pcra,pcra_icra_evaluasi_akhir.tanggal_evaluasi,pcra_icra_evaluasi_akhir.no_evaluasi,pcra_icra_evaluasi_akhir.kesimpulan from pcra_icra_evaluasi_akhir "+
+                    "inner join pcra_icra_pengkajian_risiko_infeksi on pcra_icra_pengkajian_risiko_infeksi.no_icra=pcra_icra_evaluasi_akhir.no_icra "+
+                    "inner join pcra_icra_pengkajian_risiko_prakonstruksi on pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra=pcra_icra_pengkajian_risiko_infeksi.no_pcra "+
+                    "where pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian between ? and ? "+
+                    (TCari.getText().trim().equals("")?"":"and (pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra like ? or pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek like ? or pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek like ?) ")
+                );
+                try {
+                    ps.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+"")+" 00:00:00");
+                    ps.setString(2,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                    if(!TCari.getText().trim().equals("")){
+                        ps.setString(3,"%"+TCari.getText().trim()+"%");
+                        ps.setString(4,"%"+TCari.getText().trim()+"%");
+                        ps.setString(5,"%"+TCari.getText().trim()+"%");
+                    }
+                    rs=ps.executeQuery();
+                    while(rs.next()){
+                        nomorpcradicari=rs.getString("no_pcra");
+                        for(i=0;i<jumlahpcra;i++){
+                            if(nomorpcra[i].equals(nomorpcradicari)){
+                                jumlahevaluasiicra[i]++;
+                                if((tanggalevaluasiicraterakhir[i]==null)||(rs.getString("tanggal_evaluasi").compareTo(tanggalevaluasiicraterakhir[i])>0)||(rs.getString("tanggal_evaluasi").equals(tanggalevaluasiicraterakhir[i])&&(rs.getString("no_evaluasi").compareTo(nomorevaluasiicraterakhir[i])>0))){
+                                    tanggalevaluasiicraterakhir[i]=rs.getString("tanggal_evaluasi");
+                                    nomorevaluasiicraterakhir[i]=rs.getString("no_evaluasi");
+                                    kesimpulanevaluasiicraterakhir[i]=rs.getString("kesimpulan");
+                                }
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
+                    }
+                    if(ps!=null){
+                        ps.close();
+                    }
+                }
+            }
+            for(i=0;i<jumlahpcra;i++){
+                tabMode.addRow(new Object[]{
+                    nomorpcra[i],noproyek[i],namaproyek[i],mulaiproyek[i],kelasrisiko[i],perluicra[i],
+                    jumlahicra[i]+"",keputusanicraterakhir[i],jumlahmonitoringpcra[i]+"",tanggalmonitoringpcraterakhir[i],
+                    keputusanmonitoringpcraterakhir[i],jumlahevaluasipcra[i]+"",tanggalevaluasipcraterakhir[i],keputusanevaluasipcraterakhir[i],
+                    jumlahmonitoringicra[i]+"",tanggalmonitoringicraterakhir[i],kesimpulanmonitoringicraterakhir[i],jumlahevaluasiicra[i]+"",
+                    tanggalevaluasiicraterakhir[i],kesimpulanevaluasiicraterakhir[i]
+                });
+            }
+            LCount.setText(""+tabMode.getRowCount());
+            this.setCursor(Cursor.getDefaultCursor());
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
+        }
+        nomorpcra=null;
+        noproyek=null;
+        namaproyek=null;
+        mulaiproyek=null;
+        kelasrisiko=null;
+        perluicra=null;
+        jumlahicra=null;
+        jumlahmonitoringpcra=null;
+        jumlahevaluasipcra=null;
+        jumlahmonitoringicra=null;
+        jumlahevaluasiicra=null;
+        tanggalicraterakhir=null;
+        tanggalmonitoringpcraterakhir=null;
+        tanggalevaluasipcraterakhir=null;
+        tanggalmonitoringicraterakhir=null;
+        tanggalevaluasiicraterakhir=null;
+        nomoricraterakhir=null;
+        nomormonitoringpcraterakhir=null;
+        nomorevaluasipcraterakhir=null;
+        nomormonitoringicraterakhir=null;
+        nomorevaluasiicraterakhir=null;
+        keputusanicraterakhir=null;
+        keputusanmonitoringpcraterakhir=null;
+        keputusanevaluasipcraterakhir=null;
+        kesimpulanmonitoringicraterakhir=null;
+        kesimpulanevaluasiicraterakhir=null;
+    }
 
-                LoadRiwayat.setText(
+    private void panggilRiwayat() {
+        if(TabRiwayat.isVisible()==true){
+            try{
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                htmlContent = new StringBuilder();
+                int urut=1;
+                ps2=koneksi.prepareStatement(
+                    "select pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra,pcra_icra_pengkajian_risiko_prakonstruksi.no_proyek,pcra_icra_pengkajian_risiko_prakonstruksi.nama_proyek,"+
+                    "pcra_icra_pengkajian_risiko_prakonstruksi.lokasi_proyek,"+
+                    "pcra_icra_pengkajian_risiko_prakonstruksi.mulai_proyek,pcra_icra_pengkajian_risiko_prakonstruksi.perkiraan_selesai,pcra_icra_pengkajian_risiko_prakonstruksi.deskripsi_pekerjaan,pcra_icra_pengkajian_risiko_prakonstruksi.penangung_jawab_proyek,"+
+                    "pcra_icra_pengkajian_risiko_prakonstruksi.pelaksana_proyek,pcra_icra_jenis_aktivitas_proyek.nama_aktivitas,pcra_icra_pengkajian_risiko_prakonstruksi.deskripsi_lokasi_proyek,pcra_icra_pengkajian_risiko_prakonstruksi.penyebab_risiko_lainnya,"+
+                    "pcra_icra_kelas_risiko_pencegahan.nama_kelas,pcra_icra_pengkajian_risiko_prakonstruksi.dibutuhkan_icra,pcra_icra_pengkajian_risiko_prakonstruksi.rekomendasi_selama_pengerjaan,pcra_icra_pengkajian_risiko_prakonstruksi.rekomendasi_setelah_pengerjaan,"+
+                    "pcra_icra_pengkajian_risiko_prakonstruksi.hal_yang_perlu_dimonitor,pcra_icra_pengkajian_risiko_prakonstruksi.catatan_tim_ppi_k3_lainnya,pcra_icra_pengkajian_risiko_prakonstruksi.tanggal_pengkajian,pegawai_timk3.nama as nama_timk3,"+
+                    "pegawai_pjproyek.nama as nama_pjproyek,pegawai_manajer.nama as nama_manajer,pegawai_direktur.nama as nama_direktur from pcra_icra_pengkajian_risiko_prakonstruksi "+
+                    "inner join pcra_icra_kelas_risiko_pencegahan on pcra_icra_kelas_risiko_pencegahan.kode_kelas=pcra_icra_pengkajian_risiko_prakonstruksi.kode_kelas_risiko "+
+                    "inner join pcra_icra_jenis_aktivitas_proyek on pcra_icra_jenis_aktivitas_proyek.kode_aktivitas=pcra_icra_pengkajian_risiko_prakonstruksi.kode_aktivitas "+
+                    "inner join pegawai as pegawai_timk3 on pegawai_timk3.nik=pcra_icra_pengkajian_risiko_prakonstruksi.nik_timk3 "+
+                    "inner join pegawai as pegawai_pjproyek on pegawai_pjproyek.nik=pcra_icra_pengkajian_risiko_prakonstruksi.nik_pjproyek "+
+                    "inner join pegawai as pegawai_manajer on pegawai_manajer.nik=pcra_icra_pengkajian_risiko_prakonstruksi.nik_manajer "+
+                    "inner join pegawai as pegawai_direktur on pegawai_direktur.nik=pcra_icra_pengkajian_risiko_prakonstruksi.nik_direktur "+
+                    "where pcra_icra_pengkajian_risiko_prakonstruksi.no_pcra=?"
+                );
+                try {
+                    ps2.setString(1,tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
+                    rs2=ps2.executeQuery();
+                    while(rs2.next()){
+                        htmlContent.append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>No.PCRA</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("no_pcra"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>No.Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("no_proyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Nama Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_proyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Lokasi Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("lokasi_proyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Mulai Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("mulai_proyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Perkiraan Selesai</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("perkiraan_selesai"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Deskripsi Pekerjaan</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("deskripsi_pekerjaan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Penanggung Jawab Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("penangung_jawab_proyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Pelaksana Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("pelaksana_proyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Jenis Aktivitas Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_aktivitas"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Deskripsi Lokasi Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("deskripsi_lokasi_proyek"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>");
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_lokasi_kelompok_risiko_area.nama_area from pcra_icra_pengkajian_risiko_prakonstruksi_kelompok_area inner join pcra_icra_lokasi_kelompok_risiko_area "+
+                            "on pcra_icra_lokasi_kelompok_risiko_area.kode_area=pcra_icra_pengkajian_risiko_prakonstruksi_kelompok_area.kode_area where pcra_icra_pengkajian_risiko_prakonstruksi_kelompok_area.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Kelompok Area Risiko Yang Terdampak</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_area"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_identifkasi_risiko_infeksi.nama_risiko from pcra_icra_pengkajian_risiko_prakonstruksi_infeksi inner join pcra_icra_identifkasi_risiko_infeksi "+
+                            "on pcra_icra_identifkasi_risiko_infeksi.kode_risiko=pcra_icra_pengkajian_risiko_prakonstruksi_infeksi.kode_risiko where pcra_icra_pengkajian_risiko_prakonstruksi_infeksi.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Risiko Infeksi</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_risiko"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_identifkasi_risiko_kebakaran.nama_risiko from pcra_icra_pengkajian_risiko_prakonstruksi_kebakaran inner join pcra_icra_identifkasi_risiko_kebakaran "+
+                            "on pcra_icra_identifkasi_risiko_kebakaran.kode_risiko=pcra_icra_pengkajian_risiko_prakonstruksi_kebakaran.kode_risiko where pcra_icra_pengkajian_risiko_prakonstruksi_kebakaran.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Risiko Kebakaran</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_risiko"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_identifkasi_risiko_keselamatan.nama_risiko from pcra_icra_pengkajian_risiko_prakonstruksi_keselamatan inner join pcra_icra_identifkasi_risiko_keselamatan "+
+                            "on pcra_icra_identifkasi_risiko_keselamatan.kode_risiko=pcra_icra_pengkajian_risiko_prakonstruksi_keselamatan.kode_risiko where pcra_icra_pengkajian_risiko_prakonstruksi_keselamatan.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Risiko Keselamatan</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_risiko"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_identifkasi_risiko_utilitas.nama_risiko from pcra_icra_pengkajian_risiko_prakonstruksi_utilitas inner join pcra_icra_identifkasi_risiko_utilitas "+
+                            "on pcra_icra_identifkasi_risiko_utilitas.kode_risiko=pcra_icra_pengkajian_risiko_prakonstruksi_utilitas.kode_risiko where pcra_icra_pengkajian_risiko_prakonstruksi_utilitas.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Risiko Utilitas</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_risiko"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        htmlContent.append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Penyebab Risiko Lainnya</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("penyebab_risiko_lainnya"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Kelas Risiko</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_kelas"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Perlu ICRA</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("dibutuhkan_icra"),"")).append("</td>").
+                                    append("</tr>");
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_tindakan_pengendalian.nama_pengendalian from pcra_icra_pengkajian_risiko_prakonstruksi_pengendalian inner join pcra_icra_tindakan_pengendalian "+
+                            "on pcra_icra_tindakan_pengendalian.kode_pengendalian=pcra_icra_pengkajian_risiko_prakonstruksi_pengendalian.kode_pengendalian where pcra_icra_pengkajian_risiko_prakonstruksi_pengendalian.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Tindakan Pengendalian</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_pengendalian"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        htmlContent.append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Rekomendasi Selama Pengerjaan</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("rekomendasi_selama_pengerjaan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Rekomendasi Setelah Pengerjaan</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("rekomendasi_setelah_pengerjaan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Hal Yang Perlu Dimonitor</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("hal_yang_perlu_dimonitor"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>");
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_persyaratan_harus_dipenuhi.nama_persyaratan from pcra_icra_pengkajian_risiko_prakonstruksi_persyaratan inner join pcra_icra_persyaratan_harus_dipenuhi "+
+                            "on pcra_icra_persyaratan_harus_dipenuhi.kode_persyaratan=pcra_icra_pengkajian_risiko_prakonstruksi_persyaratan.kode_persyaratan where pcra_icra_pengkajian_risiko_prakonstruksi_persyaratan.no_pcra=?"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Persyaratan Yang Harus Dipenuhi</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>");
+                                urut=1;
+                                do{
+                                    htmlContent.append(urut).append(". ").append(Objects.toString(rs3.getString("nama_persyaratan"),"")).append("<br>");
+                                    urut++;
+                                }while(rs3.next());
+                                htmlContent.append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        htmlContent.append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Catatan Tim PPI/K3 Lainnya</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("catatan_tim_ppi_k3_lainnya"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Tim K3</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_timk3"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>P.J. Proyek</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_pjproyek"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Manajer</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_manajer"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Direktur</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("nama_direktur"),"")).append("</td>").
+                                    append("</tr>").
+                                    append("<tr class='isi'>").
+                                        append("<td valign='top' width='20%'>Tanggal Pengkajian</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").append(Objects.toString(rs2.getString("tanggal_pengkajian"),"")).append("</td>").
+                                    append("</tr>");
+                        // Monitoring PCRA
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_monitoring_konstruksi.no_monitoring,pcra_icra_monitoring_konstruksi.tanggal_monitoring,pcra_icra_monitoring_konstruksi.tahap_pekerjaan,pcra_icra_monitoring_konstruksi.keterangan_tahap,"+
+                            "pcra_icra_monitoring_konstruksi.kesimpulan,pcra_icra_monitoring_konstruksi.keputusan,pcra_icra_monitoring_konstruksi.alasan,pcra_icra_monitoring_konstruksi.pengawas_kontraktor,pegawai.nama "+
+                            "from pcra_icra_monitoring_konstruksi inner join pegawai on pegawai.nik=pcra_icra_monitoring_konstruksi.nik_petugas where pcra_icra_monitoring_konstruksi.no_pcra=? "+
+                            "order by pcra_icra_monitoring_konstruksi.tanggal_monitoring,pcra_icra_monitoring_konstruksi.no_monitoring"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Monitoring PCRA</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>").
+                                                    append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                do{
+                                    htmlContent.append("<tr>").
+                                                    append("<td valign='top'>").
+                                                        append("No.Monitoring : ").append(Objects.toString(rs3.getString("no_monitoring"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs3.getString("tanggal_monitoring"),"")).
+                                                        append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                            append("<tr>").
+                                                                append("<td width='50%' border='0' valign='top'>Tahap Pekerjaan : ").append(Objects.toString(rs3.getString("tahap_pekerjaan"),"")).append("</td>").
+                                                                append("<td width='50%'  border='0' valign='top'>Keterangan Tahap : ").append(Objects.toString(rs3.getString("keterangan_tahap"),"")).append("</td>").
+                                                            append("</tr>");
+                                    ps4=koneksi.prepareStatement(
+                                        "select pcra_icra_item_monitoring_konstruksi.nama_item,pcra_icra_monitoring_konstruksi_item.hasil,pcra_icra_monitoring_konstruksi_item.keterangan,"+
+                                        "pcra_icra_monitoring_konstruksi_item.tindakan_koreksi,pcra_icra_monitoring_konstruksi_item.pic "+
+                                        "from pcra_icra_monitoring_konstruksi_item inner join pcra_icra_item_monitoring_konstruksi on pcra_icra_item_monitoring_konstruksi.kode_item=pcra_icra_monitoring_konstruksi_item.kode_item "+
+                                        "where pcra_icra_monitoring_konstruksi_item.no_monitoring=?"
+                                    );
+                                    try {
+                                        ps4.setString(1,rs3.getString("no_monitoring"));
+                                        rs4=ps4.executeQuery();
+                                        if(rs4.next()){
+                                            htmlContent.append("<tr>").
+                                                            append("<td colspan='2' valign='top' border='0'>").
+                                                                append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                                    append("<tr>").
+                                                                        append("<td width='36%' bgcolor='#FFFAF8' align='center'>Item Monitoring</td>").
+                                                                        append("<td width='10%' bgcolor='#FFFAF8' align='center'>Hasil</td>").
+                                                                        append("<td width='20%' bgcolor='#FFFAF8' align='center'>Keterangan</td>").
+                                                                        append("<td width='20%' bgcolor='#FFFAF8' align='center'>Tindakan Koreksi</td>").
+                                                                        append("<td width='14%' bgcolor='#FFFAF8' align='center'>PIC</td>").
+                                                                    append("</tr>");
+                                            do{
+                                                htmlContent.append("<tr>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("nama_item"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("hasil"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("keterangan"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("tindakan_koreksi"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("pic"),"")).append("</td>").
+                                                            append("</tr>");
+                                            }while(rs4.next());
+                                            htmlContent.append("</table>").
+                                                        append("</td>").
+                                                        append("</tr>");
+                                        }
+                                    } catch (Exception e) {
+                                        System.out.println("Notif : "+e);
+                                    } finally{
+                                        if(rs4!=null){
+                                            rs4.close();
+                                        }
+                                        if(ps4!=null){
+                                            ps4.close();
+                                        }
+                                    }
+                                    htmlContent.append("<tr>").
+                                                    append("<td width='50%' border='0' valign='top'>Kesimpulan : ").append(Objects.toString(rs3.getString("kesimpulan"),"")).append("</td>").
+                                                    append("<td width='50%' border='0' valign='top'>Keputusan : ").append(Objects.toString(rs3.getString("keputusan"),"")).append("</td>").
+                                                append("</tr>").
+                                                append("<tr>").
+                                                    append("<td colspan='2' border='0' valign='top'>Keterangan/Instruksi/Alasan : ").append(Objects.toString(rs3.getString("alasan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                                append("</tr>").
+                                                append("<tr>").
+                                                    append("<td width='50%' border='0' valign='top'>Tim K3 : ").append(Objects.toString(rs3.getString("nama"),"")).append("</td>").
+                                                    append("<td width='50%' border='0' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs3.getString("pengawas_kontraktor"),"")).append("</td>").
+                                                append("</tr>").
+                                            append("</table>").
+                                        append("</td>").
+                                    append("</tr>");
+                                }while(rs3.next());
+                                htmlContent.append("</table>").
+                                            append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                        // Evaluasi PCRA
+                        ps3=koneksi.prepareStatement(
+                            "select pcra_icra_evaluasi_konstruksi.no_evaluasi,pcra_icra_evaluasi_konstruksi.tanggal_evaluasi,pcra_icra_evaluasi_konstruksi.keputusan,pcra_icra_evaluasi_konstruksi.catatan,"+
+                            "pcra_icra_evaluasi_konstruksi.pengawas_kontraktor,"+
+                            "pegawai_petugas.nama as nama_petugas,pegawai_k3rs.nama as nama_k3rs,pegawai_ppi.nama as nama_ppi from pcra_icra_evaluasi_konstruksi inner join pegawai as pegawai_petugas "+
+                            "on pegawai_petugas.nik=pcra_icra_evaluasi_konstruksi.nik_petugas "+
+                            "inner join pegawai as pegawai_k3rs on pegawai_k3rs.nik=pcra_icra_evaluasi_konstruksi.nik_k3rs inner join pegawai as pegawai_ppi on pegawai_ppi.nik=pcra_icra_evaluasi_konstruksi.nik_ppi "+
+                            "where pcra_icra_evaluasi_konstruksi.no_pcra=? "+
+                            "order by pcra_icra_evaluasi_konstruksi.tanggal_evaluasi,pcra_icra_evaluasi_konstruksi.no_evaluasi"
+                        );
+                        try {
+                            ps3.setString(1,rs2.getString("no_pcra"));
+                            rs3=ps3.executeQuery();
+                            if(rs3.next()){
+                                htmlContent.append("<tr class='isi'>").
+                                                append("<td valign='top' width='20%'>Evaluasi PCRA</td>").
+                                                append("<td valign='top' width='1%' align='center'>:</td>").
+                                                append("<td valign='top' width='79%'>").
+                                                    append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                do{
+                                    htmlContent.append("<tr>").
+                                                    append("<td valign='top'>").
+                                                        append("No.Evaluasi : ").append(Objects.toString(rs3.getString("no_evaluasi"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs3.getString("tanggal_evaluasi"),"")).
+                                                        append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                    ps4=koneksi.prepareStatement(
+                                        "select pcra_icra_item_evaluasi_konstruksi.nama_item,pcra_icra_evaluasi_konstruksi_item.hasil,pcra_icra_evaluasi_konstruksi_item.keterangan,pcra_icra_evaluasi_konstruksi_item.tindakan_koreksi,"+
+                                        "pcra_icra_evaluasi_konstruksi_item.pic "+
+                                        "from pcra_icra_evaluasi_konstruksi_item inner join pcra_icra_item_evaluasi_konstruksi on pcra_icra_item_evaluasi_konstruksi.kode_item=pcra_icra_evaluasi_konstruksi_item.kode_item "+
+                                        "where pcra_icra_evaluasi_konstruksi_item.no_evaluasi=?"
+                                    );
+                                    try {
+                                        ps4.setString(1,rs3.getString("no_evaluasi"));
+                                        rs4=ps4.executeQuery();
+                                        if(rs4.next()){
+                                            htmlContent.append("<tr>").
+                                                            append("<td colspan='2' valign='top' border='0'>").
+                                                                append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                                    append("<tr>").
+                                                                        append("<td width='36%' bgcolor='#FFFAF8' align='center'>Item Evaluasi</td>").
+                                                                        append("<td width='10%' bgcolor='#FFFAF8' align='center'>Hasil</td>").
+                                                                        append("<td width='20%' bgcolor='#FFFAF8' align='center'>Keterangan</td>").
+                                                                        append("<td width='20%' bgcolor='#FFFAF8' align='center'>Tindakan Koreksi</td>").
+                                                                        append("<td width='14%' bgcolor='#FFFAF8' align='center'>PIC</td>").
+                                                                    append("</tr>");
+                                            do{
+                                                htmlContent.append("<tr>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("nama_item"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("hasil"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("keterangan"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("tindakan_koreksi"),"")).append("</td>").
+                                                                append("<td valign='top'>").append(Objects.toString(rs4.getString("pic"),"")).append("</td>").
+                                                            append("</tr>");
+                                            }while(rs4.next());
+                                            htmlContent.append("</table>").
+                                                        append("</td>").
+                                                        append("</tr>");
+                                        }
+                                    } catch (Exception e) {
+                                        System.out.println("Notif : "+e);
+                                    } finally{
+                                        if(rs4!=null){
+                                            rs4.close();
+                                        }
+                                        if(ps4!=null){
+                                            ps4.close();
+                                        }
+                                    }
+                                    htmlContent.append("<tr>").
+                                                    append("<td width='50%' border='0' valign='top'>Keputusan Area : ").append(Objects.toString(rs3.getString("keputusan"),"")).append("</td>").
+                                                    append("<td width='50%' border='0' valign='top'>Catatan/Tindak Lanjut : ").append(Objects.toString(rs3.getString("catatan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                                append("</tr>").
+                                                append("<tr>").
+                                                    append("<td width='50%' border='0' valign='top'>IPSRS : ").append(Objects.toString(rs3.getString("nama_petugas"),"")).append("</td>").
+                                                    append("<td width='50%' border='0' valign='top'>K3RS : ").append(Objects.toString(rs3.getString("nama_k3rs"),"")).append("</td>").
+                                                append("</tr>").
+                                                append("<tr>").
+                                                    append("<td width='50%' border='0' valign='top'>Tim PPI : ").append(Objects.toString(rs3.getString("nama_ppi"),"")).append("</td>").
+                                                    append("<td width='50%' border='0' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs3.getString("pengawas_kontraktor"),"")).append("</td>").
+                                                append("</tr>").
+                                            append("</table>").
+                                        append("</td>").
+                                    append("</tr>");
+                                }while(rs3.next());
+                                htmlContent.append("</table>").
+                                            append("</td>").
+                                            append("</tr>");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Notif : "+e);
+                        } finally{
+                            if(rs3!=null){
+                                rs3.close();
+                            }
+                            if(ps3!=null){
+                                ps3.close();
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notifikasi : "+e);
+                } finally{
+                    if(rs2!=null){
+                        rs2.close();
+                    }
+                    if(ps2!=null){
+                        ps2.close();
+                    }
+                }
+
+                LoadRiwayatPCRA.setText(
                     "<html>"+
-                      "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
-                       htmlContent.toString()+
-                      "</table>"+
+                    "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                    htmlContent.toString()+
+                    "</table>"+
                     "</html>"
                 );
-                htmlContent=null;
-                LoadRiwayat.setCaretPosition(0);
-                this.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+                LoadRiwayatPCRA.setCaretPosition(0);
             }catch(Exception e){
                 System.out.println("Notifikasi : "+e);
+            }finally{
+                htmlContent=null;
+                this.setCursor(Cursor.getDefaultCursor());
             }
+
+            try{
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                htmlContent = new StringBuilder();
+                int urut=1;
+                ps3=koneksi.prepareStatement(
+                    "select pcra_icra_pengkajian_risiko_infeksi.no_icra,pcra_icra_pengkajian_risiko_infeksi.tanggal_pengkajian,pcra_icra_pengkajian_risiko_infeksi.lokasi_sekitar,pcra_icra_pengkajian_risiko_infeksi.rute_pekerja,"+
+                    "pcra_icra_pengkajian_risiko_infeksi.jam_mulai,"+
+                    "pcra_icra_pengkajian_risiko_infeksi.jam_selesai,pcra_icra_pengkajian_risiko_infeksi.waktu_kerja,pcra_icra_pengkajian_risiko_infeksi.area_tetap_beroperasi,pcra_icra_pengkajian_risiko_infeksi.keterangan_operasi,pcra_icra_kelas_risiko_pencegahan.nama_kelas,"+
+                    "pcra_icra_jenis_aktivitas_proyek.nama_aktivitas,pcra_icra_kelas_kewaspadaan.nama_kewaspadaan,pcra_icra_kelas_kewaspadaan.perlu_izin,pcra_icra_pengkajian_risiko_infeksi.alasan_kelas,pcra_icra_pengkajian_risiko_infeksi.keputusan,pcra_icra_pengkajian_risiko_infeksi.persyaratan,"+
+                    "pegawai_pemohon.nama as nama_pemohon,pegawai_ipsrs.nama as nama_ipsrs,pegawai_k3rs.nama as nama_k3rs,pegawai_ppi.nama as nama_ppi,pegawai_manajemen.nama as nama_manajemen from pcra_icra_pengkajian_risiko_infeksi "+
+                    "inner join pcra_icra_kelas_risiko_pencegahan on pcra_icra_kelas_risiko_pencegahan.kode_kelas=pcra_icra_pengkajian_risiko_infeksi.kode_kelas_risiko "+
+                    "inner join pcra_icra_jenis_aktivitas_proyek on pcra_icra_jenis_aktivitas_proyek.kode_aktivitas=pcra_icra_pengkajian_risiko_infeksi.kode_aktivitas "+
+                    "inner join pcra_icra_kelas_kewaspadaan on pcra_icra_kelas_kewaspadaan.kode_kewaspadaan=pcra_icra_pengkajian_risiko_infeksi.kode_kewaspadaan "+
+                    "inner join pegawai as pegawai_pemohon on pegawai_pemohon.nik=pcra_icra_pengkajian_risiko_infeksi.nik_pemohon inner join pegawai as pegawai_ipsrs on pegawai_ipsrs.nik=pcra_icra_pengkajian_risiko_infeksi.nik_ipsrs "+
+                    "inner join pegawai as pegawai_k3rs on pegawai_k3rs.nik=pcra_icra_pengkajian_risiko_infeksi.nik_k3rs inner join pegawai as pegawai_ppi on pegawai_ppi.nik=pcra_icra_pengkajian_risiko_infeksi.nik_ppi "+
+                    "inner join pegawai as pegawai_manajemen on pegawai_manajemen.nik=pcra_icra_pengkajian_risiko_infeksi.nik_manajemen where pcra_icra_pengkajian_risiko_infeksi.no_pcra=? "+
+                    "order by pcra_icra_pengkajian_risiko_infeksi.tanggal_pengkajian,pcra_icra_pengkajian_risiko_infeksi.no_icra"
+                );
+                try {
+                    ps3.setString(1,tbObat.getValueAt(tbObat.getSelectedRow(),0).toString());
+                    rs3=ps3.executeQuery();
+                    if(rs3.next()){
+                        do{
+                            htmlContent.append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>No.ICRA</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("no_icra"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Tanggal Pengkajian</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("tanggal_pengkajian"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Ruang/Area Sekitar Lokasi</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("lokasi_sekitar"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Rute Dilalui</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("rute_pekerja"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Jam Dimulai</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("jam_mulai"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Sampai Jam</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("jam_selesai"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Waktu</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("waktu_kerja"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Area Tetap Beroperasi</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("area_tetap_beroperasi"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Keterangan</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("keterangan_operasi"),"")).append("</td>").
+                                        append("</tr>");
+                            // Kelompok pasien/area berisiko yang terdampak
+                            ps4=koneksi.prepareStatement(
+                                "select pcra_icra_lokasi_kelompok_risiko_area.nama_area,pcra_icra_pengkajian_risiko_infeksi_area.keterangan from pcra_icra_pengkajian_risiko_infeksi_area "+
+                                "inner join pcra_icra_lokasi_kelompok_risiko_area on pcra_icra_lokasi_kelompok_risiko_area.kode_area=pcra_icra_pengkajian_risiko_infeksi_area.kode_area "+
+                                "where pcra_icra_pengkajian_risiko_infeksi_area.no_icra=?"
+                            );
+                            try {
+                                ps4.setString(1,rs3.getString("no_icra"));
+                                rs4=ps4.executeQuery();
+                                if(rs4.next()){
+                                    htmlContent.append("<tr class='isi'>").
+                                                    append("<td valign='top' width='20%'>Kelompok Pasien/Area Berisiko Yang Terdampak</td>").
+                                                    append("<td valign='top' width='1%' align='center'>:</td>").
+                                                    append("<td valign='top' width='79%'>");
+                                    urut=1;
+                                    do{
+                                        htmlContent.append(urut).append(". ").append(Objects.toString(rs4.getString("nama_area"),"")).append((rs4.getString("keterangan")==null||rs4.getString("keterangan").equals("")?"":" ("+rs4.getString("keterangan")+")")).append("<br>");
+                                        urut++;
+                                    }while(rs4.next());
+                                    htmlContent.append("</td>").
+                                                append("</tr>");
+                                }
+                            } catch (Exception e) {
+                                System.out.println("Notif : "+e);
+                            } finally{
+                                if(rs4!=null){
+                                    rs4.close();
+                                }
+                                if(ps4!=null){
+                                    ps4.close();
+                                }
+                            }
+                            htmlContent.append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Jenis Aktivitas/Klasifikasi</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_aktivitas"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Kelas Risiko</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_kelas"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Kelas Kewaspadaan</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_kewaspadaan"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Perlu Izin</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("perlu_izin"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Alasan Penetapan</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("alasan_kelas"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                        append("</tr>");
+                            // Rencana pengendalian
+                            ps4=koneksi.prepareStatement(
+                                "select pcra_icra_tindakan_pengendalian.nama_pengendalian,pcra_icra_pengkajian_risiko_infeksi_pengendalian.rencana,pcra_icra_pengkajian_risiko_infeksi_pengendalian.pic "+
+                                "from pcra_icra_pengkajian_risiko_infeksi_pengendalian "+
+                                "inner join pcra_icra_tindakan_pengendalian on pcra_icra_tindakan_pengendalian.kode_pengendalian=pcra_icra_pengkajian_risiko_infeksi_pengendalian.kode_pengendalian "+
+                                "where pcra_icra_pengkajian_risiko_infeksi_pengendalian.no_icra=?"
+                            );
+                            try {
+                                ps4.setString(1,rs3.getString("no_icra"));
+                                rs4=ps4.executeQuery();
+                                if(rs4.next()){
+                                    htmlContent.append("<tr class='isi'>").
+                                                    append("<td valign='top' width='20%'>Rencana Pengendalian</td>").
+                                                    append("<td valign='top' width='1%' align='center'>:</td>").
+                                                    append("<td valign='top' width='79%'>");
+                                    urut=1;
+                                    do{
+                                        htmlContent.append(urut).append(". ").append(Objects.toString(rs4.getString("nama_pengendalian"),"")).append((rs4.getString("rencana")==null||rs4.getString("rencana").equals("")?"":" - Rencana : "+rs4.getString("rencana"))).append((rs4.getString("pic")==null||rs4.getString("pic").equals("")?"":" - PIC : "+rs4.getString("pic"))).append("<br>");
+                                        urut++;
+                                    }while(rs4.next());
+                                    htmlContent.append("</td>").
+                                                append("</tr>");
+                                }
+                            } catch (Exception e) {
+                                System.out.println("Notif : "+e);
+                            } finally{
+                                if(rs4!=null){
+                                    rs4.close();
+                                }
+                                if(ps4!=null){
+                                    ps4.close();
+                                }
+                            }
+                            htmlContent.append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Keputusan Pra-pekerjaan</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("keputusan"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Persyaratan Harus Dipenuhi</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("persyaratan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Pemohon/Unit</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_pemohon"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>IPSRS</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_ipsrs"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>K3RS</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_k3rs"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Tim PPI</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_ppi"),"")).append("</td>").
+                                        append("</tr>").
+                                        append("<tr class='isi'>").
+                                            append("<td valign='top' width='20%'>Manajemen</td>").
+                                            append("<td valign='top' width='1%' align='center'>:</td>").
+                                            append("<td valign='top' width='79%'>").append(Objects.toString(rs3.getString("nama_manajemen"),"")).append("</td>").
+                                        append("</tr>");
+                            // Monitoring ICRA
+                            ps4=koneksi.prepareStatement(
+                                "select pcra_icra_monitoring_infeksi.no_monitoring,pcra_icra_monitoring_infeksi.tanggal_monitoring,pcra_icra_monitoring_infeksi.lokasi_pengukuran,pcra_icra_monitoring_infeksi.partikel,"+
+                                "pcra_icra_monitoring_infeksi.tekanan_diferensial,pcra_icra_monitoring_infeksi.suhu,"+
+                                "pcra_icra_monitoring_infeksi.kelembapan,pcra_icra_monitoring_infeksi.temuan,pcra_icra_monitoring_infeksi.tindak_lanjut,pcra_icra_monitoring_infeksi.kesimpulan,pcra_icra_monitoring_infeksi.pengawas_pelaksana,pegawai.nama "+
+                                "from pcra_icra_monitoring_infeksi inner join pegawai on pegawai.nik=pcra_icra_monitoring_infeksi.nik_ppi where pcra_icra_monitoring_infeksi.no_icra=? "+
+                                "order by pcra_icra_monitoring_infeksi.tanggal_monitoring,pcra_icra_monitoring_infeksi.no_monitoring"
+                            );
+                            try {
+                                ps4.setString(1,rs3.getString("no_icra"));
+                                rs4=ps4.executeQuery();
+                                if(rs4.next()){
+                                    htmlContent.append("<tr class='isi'>").
+                                                    append("<td valign='top' width='20%'>Monitoring ICRA</td>").
+                                                    append("<td valign='top' width='1%' align='center'>:</td>").
+                                                    append("<td valign='top' width='79%'>").
+                                                        append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                    do{
+                                        htmlContent.append("<tr>").
+                                                        append("<td valign='top'>").
+                                                            append("No.Monitoring : ").append(Objects.toString(rs4.getString("no_monitoring"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs4.getString("tanggal_monitoring"),"")).
+                                                            append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                        ps5=koneksi.prepareStatement(
+                                            "select pcra_icra_item_monitoring_infeksi.nama_item,pcra_icra_monitoring_infeksi_item.hasil,pcra_icra_monitoring_infeksi_item.keterangan,"+
+                                            "pcra_icra_monitoring_infeksi_item.tindakan_koreksi,pcra_icra_monitoring_infeksi_item.pic from pcra_icra_monitoring_infeksi_item "+
+                                            "inner join pcra_icra_item_monitoring_infeksi on pcra_icra_item_monitoring_infeksi.kode_item=pcra_icra_monitoring_infeksi_item.kode_item where pcra_icra_monitoring_infeksi_item.no_monitoring=?"
+                                        );
+                                        try {
+                                            ps5.setString(1,rs4.getString("no_monitoring"));
+                                            rs5=ps5.executeQuery();
+                                            if(rs5.next()){
+                                                htmlContent.append("<tr>").
+                                                                append("<td colspan='2' valign='top' border='0'>").
+                                                                    append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                                        append("<tr>").
+                                                                            append("<td width='36%' bgcolor='#FFFAF8' align='center'>Item Monitoring</td>").
+                                                                            append("<td width='10%' bgcolor='#FFFAF8' align='center'>Hasil</td>").
+                                                                            append("<td width='20%' bgcolor='#FFFAF8' align='center'>Keterangan</td>").
+                                                                            append("<td width='20%' bgcolor='#FFFAF8' align='center'>Tindakan Koreksi</td>").
+                                                                            append("<td width='14%' bgcolor='#FFFAF8' align='center'>PIC</td>").
+                                                                        append("</tr>");
+                                                do{
+                                                    htmlContent.append("<tr>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("nama_item"),"")).append("</td>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("hasil"),"")).append("</td>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("keterangan"),"")).append("</td>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("tindakan_koreksi"),"")).append("</td>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("pic"),"")).append("</td>").
+                                                                append("</tr>");
+                                                }while(rs5.next());
+                                                htmlContent.append("</table>").
+                                                            append("</td>").
+                                                            append("</tr>");
+                                            }
+                                        } catch (Exception e) {
+                                            System.out.println("Notif : "+e);
+                                        } finally{
+                                            if(rs5!=null){
+                                                rs5.close();
+                                            }
+                                            if(ps5!=null){
+                                                ps5.close();
+                                            }
+                                        }
+                                        htmlContent.append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Lokasi Ukur : ").append(Objects.toString(rs4.getString("lokasi_pengukuran"),"")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Partikel PM2.5 : ").append(Objects.toString(rs4.getString("partikel"),"")).append(" ug/m3</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>T.Diferensial : ").append(Objects.toString(rs4.getString("tekanan_diferensial"),"")).append(" Pa</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Suhu : ").append(Objects.toString(rs4.getString("suhu"),"")).append(" C</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Kelembapan : ").append(Objects.toString(rs4.getString("kelembapan"),"")).append(" %</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Temuan : ").append(Objects.toString(rs4.getString("temuan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Tindak Lanjut : ").append(Objects.toString(rs4.getString("tindak_lanjut"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Kesimpulan : ").append(Objects.toString(rs4.getString("kesimpulan"),"")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Tim PPI : ").append(Objects.toString(rs4.getString("nama"),"")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs4.getString("pengawas_pelaksana"),"")).append("</td>").
+                                                    append("</tr>").
+                                                append("</table>").
+                                            append("</td>").
+                                        append("</tr>");
+                                    }while(rs4.next());
+                                    htmlContent.append("</table>").
+                                                append("</td>").
+                                                append("</tr>");
+                                }
+                            } catch (Exception e) {
+                                System.out.println("Notif : "+e);
+                            } finally{
+                                if(rs4!=null){
+                                    rs4.close();
+                                }
+                                if(ps4!=null){
+                                    ps4.close();
+                                }
+                            }
+                            // Evaluasi ICRA
+                            ps4=koneksi.prepareStatement(
+                                "select pcra_icra_evaluasi_akhir.no_evaluasi,pcra_icra_evaluasi_akhir.tanggal_evaluasi,pcra_icra_evaluasi_akhir.jenis_sampel,pcra_icra_evaluasi_akhir.hasil_sampel,pcra_icra_evaluasi_akhir.temuan,"+
+                                "pcra_icra_evaluasi_akhir.rekomendasi,pcra_icra_evaluasi_akhir.kesimpulan,pcra_icra_evaluasi_akhir.pengawas_pelaksana,pegawai_ppi.nama as nama_ppi,pegawai_ipsrs.nama as nama_ipsrs,pegawai_k3rs.nama as nama_k3rs "+
+                                "from pcra_icra_evaluasi_akhir inner join pegawai as pegawai_ppi on pegawai_ppi.nik=pcra_icra_evaluasi_akhir.nik_ppi inner join pegawai as pegawai_ipsrs on pegawai_ipsrs.nik=pcra_icra_evaluasi_akhir.nik_ipsrs "+
+                                "inner join pegawai as pegawai_k3rs on pegawai_k3rs.nik=pcra_icra_evaluasi_akhir.nik_k3rs where pcra_icra_evaluasi_akhir.no_icra=? "+
+                                "order by pcra_icra_evaluasi_akhir.tanggal_evaluasi,pcra_icra_evaluasi_akhir.no_evaluasi"
+                            );
+                            try {
+                                ps4.setString(1,rs3.getString("no_icra"));
+                                rs4=ps4.executeQuery();
+                                if(rs4.next()){
+                                    htmlContent.append("<tr class='isi'>").
+                                                    append("<td valign='top' width='20%'>Evaluasi ICRA</td>").
+                                                    append("<td valign='top' width='1%' align='center'>:</td>").
+                                                    append("<td valign='top' width='79%'>").
+                                                        append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                    do{
+                                        htmlContent.append("<tr>").
+                                                        append("<td valign='top'>").
+                                                            append("No.Evaluasi : ").append(Objects.toString(rs4.getString("no_evaluasi"),"")).append("&nbsp;&nbsp;&nbsp;&nbsp;Tanggal : ").append(Objects.toString(rs4.getString("tanggal_evaluasi"),"")).
+                                                            append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>");
+                                        ps5=koneksi.prepareStatement(
+                                            "select pcra_icra_item_evaluasi.nama_item,pcra_icra_evaluasi_akhir_item.hasil,pcra_icra_evaluasi_akhir_item.keterangan from "+
+                                            "pcra_icra_evaluasi_akhir_item inner join pcra_icra_item_evaluasi on pcra_icra_item_evaluasi.kode_item=pcra_icra_evaluasi_akhir_item.kode_item where "+
+                                            "pcra_icra_evaluasi_akhir_item.no_evaluasi=? order by pcra_icra_evaluasi_akhir_item.kode_item"
+                                        );
+                                        try {
+                                            ps5.setString(1,rs4.getString("no_evaluasi"));
+                                            rs5=ps5.executeQuery();
+                                            if(rs5.next()){
+                                                htmlContent.append("<tr>").
+                                                                append("<td colspan='2' valign='top' border='0'>").
+                                                                    append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                                        append("<tr>").
+                                                                            append("<td width='50%' bgcolor='#FFFAF8' align='center'>Item Evaluasi</td>").
+                                                                            append("<td width='15%' bgcolor='#FFFAF8' align='center'>Hasil</td>").
+                                                                            append("<td width='35%' bgcolor='#FFFAF8' align='center'>Keterangan</td>").
+                                                                        append("</tr>");
+                                                do{
+                                                    htmlContent.append("<tr>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("nama_item"),"")).append("</td>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("hasil"),"")).append("</td>").
+                                                                    append("<td valign='top'>").append(Objects.toString(rs5.getString("keterangan"),"")).append("</td>").
+                                                                append("</tr>");
+                                                }while(rs5.next());
+                                                htmlContent.append("</table>").
+                                                            append("</td>").
+                                                            append("</tr>");
+                                            }
+                                        } catch (Exception e) {
+                                            System.out.println("Notif : "+e);
+                                        } finally{
+                                            if(rs5!=null){
+                                                rs5.close();
+                                            }
+                                            if(ps5!=null){
+                                                ps5.close();
+                                            }
+                                        }
+                                        htmlContent.append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Jenis Sampel : ").append(Objects.toString(rs4.getString("jenis_sampel"),"")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Hasil : ").append(Objects.toString(rs4.getString("hasil_sampel"),"")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Temuan : ").append(Objects.toString(rs4.getString("temuan"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Rekomendasi : ").append(Objects.toString(rs4.getString("rekomendasi"),"").replaceAll("(\r\n|\r|\n|\n\r)","<br>")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td colspan='2' border='0' valign='top'>Kesimpulan : ").append(Objects.toString(rs4.getString("kesimpulan"),"")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>Tim PPI : ").append(Objects.toString(rs4.getString("nama_ppi"),"")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>K3RS : ").append(Objects.toString(rs4.getString("nama_k3rs"),"")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='50%' border='0' valign='top'>IPSRS : ").append(Objects.toString(rs4.getString("nama_ipsrs"),"")).append("</td>").
+                                                        append("<td width='50%' border='0' valign='top'>Pengawas (Pelaksana/Kontraktor) : ").append(Objects.toString(rs4.getString("pengawas_pelaksana"),"")).append("</td>").
+                                                    append("</tr>").
+                                                append("</table>").
+                                            append("</td>").
+                                        append("</tr>");
+                                    }while(rs4.next());
+                                    htmlContent.append("</table>").
+                                                append("</td>").
+                                                append("</tr>");
+                                }
+                            } catch (Exception e) {
+                                System.out.println("Notif : "+e);
+                            } finally{
+                                if(rs4!=null){
+                                    rs4.close();
+                                }
+                                if(ps4!=null){
+                                    ps4.close();
+                                }
+                            }
+                        }while(rs3.next());
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : "+e);
+                } finally{
+                    if(rs3!=null){
+                        rs3.close();
+                    }
+                    if(ps3!=null){
+                        ps3.close();
+                    }
+                }
+                LoadRiwayatICRA.setText(
+                    "<html>"+
+                    "<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                    htmlContent.toString()+
+                    "</table>"+
+                    "</html>"
+                );
+                LoadRiwayatICRA.setCaretPosition(0);
+            }catch(Exception e){
+                System.out.println("Notifikasi : "+e);
+            }finally{
+                htmlContent=null;
+                this.setCursor(Cursor.getDefaultCursor());
+            }
+        }
+    }
+
+    private void isMenu(){
+        if(ChkAccor.isSelected()==true){
+            ChkAccor.setVisible(false);
+            PanelAccor.setPreferredSize(new Dimension(this.getWidth()-170,HEIGHT));
+            TabRiwayat.setVisible(true);
+            ChkAccor.setVisible(true);
+        }else if(ChkAccor.isSelected()==false){
+            ChkAccor.setVisible(false);
+            PanelAccor.setPreferredSize(new Dimension(15,HEIGHT));
+            TabRiwayat.setVisible(false);
+            LoadRiwayatPCRA.setText("");
+            LoadRiwayatICRA.setText("");
+            ChkAccor.setVisible(true);
         }
     }
 

@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["nopermintaan"])) {
         $nopermintaan    = validTeks3($iyem["nopermintaan"],20);
@@ -106,14 +106,13 @@
                   </div>";
             $BtnSimpan = isset($_POST['BtnSimpan'])?$_POST['BtnSimpan']:NULL;
             if (isset($BtnSimpan)) {
-                $nopermintaan   = validTeks4($_POST["nopermintaan"],20);
-                $respon         = validTeks4($_POST["respon"],80);
-                $instruksi      = validTeks4($_POST["instruksi"],500);
-                $rencana        = validTeks4($_POST["rencana"],500);
+                $respon         = validTeks4((isset($_POST["respon"])?$_POST["respon"]:""),80);
+                $instruksi      = validTeks4((isset($_POST["instruksi"])?$_POST["instruksi"]:""),500);
+                $rencana        = validTeks4((isset($_POST["rencana"])?$_POST["rencana"]:""),500);
                 $tgl            = date("Y-m-d H:i:s");
                 if ((!empty($nopermintaan))&&(!empty($respon))&&(!empty($instruksi))&&(!empty($rencana))) {
                     try {
-                        Tambah3("jawaban_konsultasi_perawat","'$nopermintaan','$tgl','$respon','$instruksi','$rencana'");
+                        Tambah3("jawaban_konsultasi_perawat","'$nopermintaan','$tgl','$respon','$instruksi','$rencana','',''");
                         JSRedirect("index.php?act=KonsultasiPerawat");
                     } catch(mysqli_sql_exception $e){
                         if($e->getCode()==1062){

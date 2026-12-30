@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     function bacaRekening($kdRekParent, $isRoot, $tipe, $balanceFilter, $formula, $indent, &$totalAccum, &$daftarAnak, &$daftarRootByTipe, &$petaSaldoAwal, &$petaDebet, &$petaKredit) {
         $daftar = $isRoot
             ? (isset($daftarRootByTipe[$tipe]) ? $daftarRootByTipe[$tipe] : [])
@@ -28,7 +33,7 @@
     $tahunsekarang  = date("Y");
     $tahuncari      = $tahunsekarang;
     if(isset($_POST["BtnCari"])){
-        $tahuncari = validTeks(trim(isset($_POST['tahun_cari']))?$_POST['tahun_cari']:$tahunsekarang);
+        $tahuncari = validTeks(isset($_POST['tahun_cari'])?$_POST['tahun_cari']:$tahunsekarang);
     }
 
     $petaSaldoAwal  = [];

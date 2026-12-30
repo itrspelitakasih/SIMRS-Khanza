@@ -673,9 +673,9 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         }else if(KodeSampel.getText().equals("")||NamaSampel.getText().equals("")){
             Valid.textKosong(TCariPeriksa,"Sampel");
         }else if(tabMode.getRowCount()==0){
-            Valid.textKosong(TCariPeriksa,"Data Hasil Peengujian");
+            Valid.textKosong(TCariPeriksa,"Data Hasil Pengujian");
         }else if(jml==0){
-            Valid.textKosong(TCariPeriksa,"Data Hasil Peengujian");
+            Valid.textKosong(TCariPeriksa,"Data Hasil Pengujian");
         }else{
             int reply = JOptionPane.showConfirmDialog(rootPane,"Eeiiiiiits, udah bener belum data yang mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION);
             if (reply == JOptionPane.YES_OPTION) {
@@ -731,10 +731,12 @@ private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        runBackground(() ->tampil());
-        for(i=0;i<tbPengujian.getRowCount();i++){
-            tbPengujian.setValueAt(true,i,0);
-        }
+        runBackground(() ->{
+            tampil();
+            for(i=0;i<tbPengujian.getRowCount();i++){
+                tbPengujian.setValueAt(true,i,0);
+            }
+        });
         if(koneksiDB.CARICEPAT().equals("aktif")){
             TCariPeriksa.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
                 @Override

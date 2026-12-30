@@ -1,5 +1,5 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
 ?>
@@ -46,7 +46,7 @@
                                       $_SESSION["online"]=$dataonline;
                                   }
 
-                                  $online  = trim(isset($_POST['online']))?trim($_POST['online']):NULL;
+                                  $online  = isset($_POST['online'])?trim($_POST['online']):NULL;
                                   $online  = cleankar($online);
                                   if(!empty($online)){
                                       if(strlen($online)>20){

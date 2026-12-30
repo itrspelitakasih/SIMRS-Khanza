@@ -1698,7 +1698,7 @@ public class DlgSetNota extends javax.swing.JDialog {
             if(NamaService.getText().trim().equals("")){
                 Valid.textKosong(NamaService,"Nama Service");
             }else if(BesarBiaya.getText().trim().equals("")){
-                Valid.textKosong(NamaService,"Nama Service");
+                Valid.textKosong(BesarBiaya,"Besar Biaya");
             }else if((chkLaborat.isSelected()==false)&&(chkRadiologi.isSelected()==false)&&
                     (chkOperasi.isSelected()==false)&&(chkObat.isSelected()==false)&&
                     (chkRanapDokter.isSelected()==false)&&(chkRanapParamedis.isSelected()==false)&&
@@ -1760,7 +1760,7 @@ public class DlgSetNota extends javax.swing.JDialog {
             if(NamaService1.getText().trim().equals("")){
                 Valid.textKosong(NamaService1,"Nama Service");
             }else if(BesarBiaya1.getText().trim().equals("")){
-                Valid.textKosong(NamaService1,"Nama Service");
+                Valid.textKosong(BesarBiaya1,"Besar Biaya");
             }else if((chkLaborat1.isSelected()==false)&&(chkRadiologi1.isSelected()==false)&&
                     (chkOperasi1.isSelected()==false)&&(chkObat1.isSelected()==false)&&
                     (chkRanapDokter1.isSelected()==false)&&(chkRanapParamedis1.isSelected()==false)&&
@@ -1770,7 +1770,7 @@ public class DlgSetNota extends javax.swing.JDialog {
                     (chkHarian1.isSelected()==false)&&(chkRetur1.isSelected()==false)&&
                     (chkResepPulang1.isSelected()==false)){
                 JOptionPane.showMessageDialog(null,"Maaf, Minimal harus ada 1 pilihan biaya yang dipakai ...!!!!");
-                chkLaborat.requestFocus();
+                chkLaborat1.requestFocus();
             }else if(tabMode3.getRowCount()==0){
                 laborat="No";radiologi="No";operasi="No";obat="No";
                 ranap_dokter="No";ranap_paramedis="No";ralan_dokter="No";
@@ -1816,7 +1816,7 @@ public class DlgSetNota extends javax.swing.JDialog {
                 }
             }else if(tabMode3.getRowCount()>0){
                 JOptionPane.showMessageDialog(null,"Maaf, Hanya diijinkan satu Set Biaya Service Rawat Inap...!!!!");
-                NamaService.requestFocus();
+                NamaService1.requestFocus();
             }
         }
             
@@ -2001,7 +2001,7 @@ private void NotaRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             if(NamaService.getText().trim().equals("")){
                 Valid.textKosong(NamaService,"Nama Service");
             }else if(BesarBiaya.getText().trim().equals("")){
-                Valid.textKosong(NamaService,"Nama Service");
+                Valid.textKosong(BesarBiaya,"Besar Biaya");
             }else if((chkLaborat.isSelected()==false)&&(chkRadiologi.isSelected()==false)&&
                     (chkOperasi.isSelected()==false)&&(chkObat.isSelected()==false)&&
                     (chkRanapDokter.isSelected()==false)&&(chkRanapParamedis.isSelected()==false)&&
@@ -2061,7 +2061,7 @@ private void NotaRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             if(NamaService1.getText().trim().equals("")){
                 Valid.textKosong(NamaService1,"Nama Service");
             }else if(BesarBiaya1.getText().trim().equals("")){
-                Valid.textKosong(NamaService1,"Nama Service");
+                Valid.textKosong(BesarBiaya1,"Besar Biaya");
             }else if((chkLaborat1.isSelected()==false)&&(chkRadiologi1.isSelected()==false)&&
                     (chkOperasi1.isSelected()==false)&&(chkObat1.isSelected()==false)&&
                     (chkRanapDokter1.isSelected()==false)&&(chkRanapParamedis1.isSelected()==false)&&
@@ -2071,7 +2071,7 @@ private void NotaRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                     (chkHarian1.isSelected()==false)&&(chkRetur1.isSelected()==false)&&
                     (chkResepPulang1.isSelected()==false)){
                 JOptionPane.showMessageDialog(null,"Maaf, Minimal harus ada 1 pilihan biaya yang dipakai ...!!!!");
-                chkLaborat.requestFocus();
+                chkLaborat1.requestFocus();
             }else{
                 laborat="No";radiologi="No";operasi="No";obat="No";
                 ranap_dokter="No";ranap_paramedis="No";ralan_dokter="No";
@@ -2834,7 +2834,7 @@ private void NotaRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             }
             if(tbAdmin2.getValueAt(14,1).toString().equals("Yes")){
                 chkRegistrasi.setSelected(true);
-            }else if(tbAdmin2.getValueAt(14,11).toString().equals("No")){
+            }else if(tbAdmin2.getValueAt(14,1).toString().equals("No")){
                 chkRegistrasi.setSelected(false);
             }
             if(tbAdmin2.getValueAt(15,1).toString().equals("Yes")){
@@ -2917,7 +2917,7 @@ private void NotaRalanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             }
             if(tbAdmin3.getValueAt(14,1).toString().equals("Yes")){
                 chkRegistrasi1.setSelected(true);
-            }else if(tbAdmin3.getValueAt(14,11).toString().equals("No")){
+            }else if(tbAdmin3.getValueAt(14,1).toString().equals("No")){
                 chkRegistrasi1.setSelected(false);
             }
             if(tbAdmin3.getValueAt(15,1).toString().equals("Yes")){

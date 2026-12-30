@@ -27,7 +27,7 @@
                     $konten 	= trim(file_get_contents("php://input"));
                     $decode 	= json_decode($konten, true);
                     $response = array();
-                    if ((validTeks4($header['X-User'],20)==$bpj['username']) && (validTeks4($header['X-Pass'],20)==$bpj['password'])) {
+                    if ((!empty($bpj['username'])) && (!empty($header['X-User'])) && (!empty($header['X-Pass'])) && (validTeks4($header['X-User'],20)==$bpj['username']) && (validTeks4($header['X-Pass'],20)==$bpj['password'])) {
                         $response = array(
                             'response' => array(
                                 'token' => $token
@@ -53,10 +53,10 @@
                     $konten 	= trim(file_get_contents("php://input"));
                     $decode 	= json_decode($konten, true);
                     $response 	= array();
-                    if ($header['X-Token'] == $token) {
+                    if ((!empty($bpj['username'])) && (!empty($header['X-Token'])) && ($header['X-Token'] == $token)) {
                         $data 	= array();  
                         
-                        if (!preg_match("/^[0-9]{6}$/",$decode['no_rkm_medis'])) {
+                        if (!preg_match("/^[0-9]{6}$/",(isset($decode['no_rkm_medis'])?$decode['no_rkm_medis']:""))) {
                            $errors[] = 'No RM Harus 6 digit';
                         }
                         
@@ -70,7 +70,7 @@
                                 );
                             }
                         } else {
-                            $result = bukaquery("SELECT count(*) FROM pasien WHERE no_rkm_medis = '".validTeks4($decode['no_rkm_medis'],20)."'");
+                            $result = bukaquery("SELECT pasien.no_rkm_medis FROM pasien WHERE pasien.no_rkm_medis = '".validTeks4($decode['no_rkm_medis'],20)."'");
                             if (JumlahBaris($result) !== 0) {
                                 $sql2 = "SELECT * FROM tagihan_bpd_jateng WHERE no_rkm_medis = '".validTeks4($decode['no_rkm_medis'],20)."' AND status_bayar = 'Pending'";
                                 $result2 = bukaquery($sql2);
@@ -132,16 +132,16 @@
                     $konten = trim(file_get_contents("php://input"));
                     $decode = json_decode($konten, true);
                     $response = array();
-                    if ($header['X-Token'] == $token) {
+                    if ((!empty($bpj['username'])) && (!empty($header['X-Token'])) && ($header['X-Token'] == $token)) {
                         $data = array();                
-                        if (!preg_match("/^[0-9]{6}$/",$decode['no_rkm_medis'])) {
+                        if (!preg_match("/^[0-9]{6}$/",(isset($decode['no_rkm_medis'])?$decode['no_rkm_medis']:""))) {
                             $errors[] = 'Nomor RM Harus 6 digit';
                         }
                         
                         if(empty($decode['no_nota'])) {
                             $errors[] = 'Nomor Nota Tidak Boleh Kosong';
                         }else{
-                            if(strpos($decode['no_nota'],"'")||strpos($decode['no_nota'],"\\")){
+                            if((strpos($decode['no_nota'],"'")!==false)||(strpos($decode['no_nota'],"\\")!==false)){
                                 $errors[] = 'Nomor Nota Tidak Sesuai Format';
                             }
                         }
@@ -149,7 +149,7 @@
                         if(empty($decode['referensi'])) {
                             $errors[] = 'Nomor Referensi Tidak Boleh Kosong';
                         }else{
-                            if(strpos($decode['referensi'],"'")||strpos($decode['referensi'],"\\")){
+                            if((strpos($decode['referensi'],"'")!==false)||(strpos($decode['referensi'],"\\")!==false)){
                                 $errors[] = 'Nomor Referensi Tidak Sesuai Format';
                             }
                         }
@@ -163,8 +163,15 @@
                                     )
                                 );
                             }
+                        } else if(getOne("SELECT count(tagihan_bpd_jateng.no_nota) FROM tagihan_bpd_jateng WHERE tagihan_bpd_jateng.no_rkm_medis = '".validTeks4($decode['no_rkm_medis'],20)."' AND tagihan_bpd_jateng.no_nota = '".validTeks4($decode['no_nota'],20)."' AND tagihan_bpd_jateng.status_bayar = 'Pending'")==0){
+                            $response = array(
+                                'metadata' => array(
+                                    'message' => 'Tagihan Tidak Ditemukan Atau Sudah Dibayar',
+                                    'code' => '02'
+                                )
+                            );
                         } else{
-                            $sql = "UPDATE tagihan_bpd_jateng SET status_bayar='Sudah',diupdatebank=current_time(),referensi='".validTeks4($decode['referensi'],40)."' WHERE no_rkm_medis = '".validTeks4($decode['no_rkm_medis'],20)."' AND no_nota = '".validTeks4($decode['no_nota'],20)."'";
+                            $sql = "UPDATE tagihan_bpd_jateng SET status_bayar='Sudah',diupdatebank=current_time(),referensi='".validTeks4($decode['referensi'],40)."' WHERE no_rkm_medis = '".validTeks4($decode['no_rkm_medis'],20)."' AND no_nota = '".validTeks4($decode['no_nota'],20)."' AND status_bayar = 'Pending'";
                             if(bukaquery($sql)){
                                 $response = array(
                                     'metadata' => array(

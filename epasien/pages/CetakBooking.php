@@ -1,4 +1,11 @@
 <?php
+ ini_set("session.cookie_httponly","1");
+ ini_set("session.cookie_samesite","Lax");
+ ini_set("session.use_strict_mode","1");
+ if((!empty($_SERVER["HTTPS"])&&($_SERVER["HTTPS"]!=="off"))||(isset($_SERVER["HTTP_X_FORWARDED_PROTO"])&&($_SERVER["HTTP_X_FORWARDED_PROTO"]==="https"))){
+     ini_set("session.cookie_secure","1");
+ }
+ session_start();
  include_once '../conf/conf.php';
 ?>
 <html>
@@ -7,7 +14,7 @@
     </head>
     <body bgcolor='#ffffff'>
     <?php
-        $nobooking = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+        $nobooking = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
         $nobooking = json_decode(encrypt_decrypt($nobooking,"d"),true); 
         if(isset($nobooking["nobooking"])){
             $nobooking = cleankar2($nobooking["nobooking"]);

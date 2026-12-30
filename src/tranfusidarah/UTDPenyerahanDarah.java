@@ -40,11 +40,11 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
     private Jurnal jur=new Jurnal();
     private Connection koneksi=koneksiDB.condb();
     private SimpleDateFormat dateformat = new SimpleDateFormat("yyyy/MM/dd");
-    private double ttl=0,y=0,stokbarang=0,bayar=0,total2=0,ppn=0,besarppn=0,tagihanppn=0;;
+    private double ttl=0,y=0,bayar=0,total2=0,ppn=0,besarppn=0,tagihanppn=0;
     private int jml=0,i=0,index=0,row=0;
     private String verifikasi_penyerahan_darah_di_kasir="",status="Belum Dibayar",akunbayar="",Penyerahan_Darah=Sequel.cariIsi("select Penyerahan_Darah from set_akun");
-    private PreparedStatement ps,ps2,psstok,psdarah;
-    private ResultSet rs,rs2,rsstok,rsdarah;
+    private PreparedStatement ps,ps2,psdarah;
+    private ResultSet rs,rs2,rsdarah;
     private boolean[] pilihan;
     private String[] kodebarang,namabarang,satuan,jumlah,stokasal,hbeli,total,
             nokantung,komponen,gd,resus,aftap,kadaluarsa,asaldarah,satatus,js,bhp,kso,menejemen;
@@ -69,7 +69,7 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
         initComponents();
 
         warna.kolom=0;
-        
+
         tabMode=new DefaultTableModel(null,new Object[]{
             "P","No.Kantung","Komponen","G.D.","Rhesus","Aftap","Kadaluarsa",
             "Asal Darah","Status","Jasa Sarana","Paket BHP",
@@ -82,7 +82,7 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
                 }
                 return a;
             }
-            
+
             Class[] types = new Class[] {
                 java.lang.Boolean.class,java.lang.String.class,java.lang.String.class,
                 java.lang.String.class,java.lang.String.class,java.lang.String.class,
@@ -196,18 +196,18 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
             }
         }
         tbNonMedis.setDefaultRenderer(Object.class,warna);
-        
+
         nopenyerahan.setDocument(new batasInput((byte)17).getKata(nopenyerahan));
         KdPetugasCross.setDocument(new batasInput((byte)20).getKata(KdPetugasCross));
         KdPetugasPJ.setDocument(new batasInput((byte)20).getKata(KdPetugasPJ));
         keterangan.setDocument(new batasInput((byte)40).getKata(keterangan));
-        Bayar.setDocument(new batasInput((byte)14).getOnlyAngka(Bayar));   
-        TCari.setDocument(new batasInput((byte)100).getKata(TCari)); 
+        Bayar.setDocument(new batasInput((byte)14).getOnlyAngka(Bayar));
+        TCari.setDocument(new batasInput((byte)100).getKata(TCari));
         TCariMedis.setDocument(new batasInput((byte)100).getKata(TCariMedis));
-        TCariNonMedis.setDocument(new batasInput((byte)100).getKata(TCariNonMedis)); 
+        TCariNonMedis.setDocument(new batasInput((byte)100).getKata(TCariNonMedis));
         nmpengambil.setDocument(new batasInput((byte)70).getKata(nmpengambil));
         alamatpengambil.setDocument(new batasInput((byte)100).getKata(alamatpengambil));
-        
+
         Bayar.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
             @Override
             public void insertUpdate(DocumentEvent e) {isKembali();}
@@ -216,14 +216,14 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
             @Override
             public void changedUpdate(DocumentEvent e) {isKembali();}
         });
-        
+
         try {
             verifikasi_penyerahan_darah_di_kasir=Sequel.cariIsi("select set_nota.verifikasi_penyerahan_darah_di_kasir from set_nota");
         } catch (Exception e) {
             verifikasi_penyerahan_darah_di_kasir="No";
         }
     }
-    
+
 
     /** This method is called from within the constructor to
      * initialize the form.
@@ -237,7 +237,6 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
         Kd2 = new widget.TextBox();
         Popup = new widget.PopupMenu();
         ppBersihkan = new widget.MenuItem();
-        ppStok = new widget.MenuItem();
         internalFrame1 = new widget.InternalFrame();
         jPanel1 = new javax.swing.JPanel();
         panelisi1 = new widget.panelisi();
@@ -332,22 +331,6 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
             }
         });
         Popup.add(ppBersihkan);
-
-        ppStok.setBackground(new java.awt.Color(255, 255, 254));
-        ppStok.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
-        ppStok.setForeground(new java.awt.Color(50, 50, 50));
-        ppStok.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
-        ppStok.setText("Tampilkan Semua Stok");
-        ppStok.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        ppStok.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        ppStok.setName("ppStok"); // NOI18N
-        ppStok.setPreferredSize(new java.awt.Dimension(200, 25));
-        ppStok.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ppStokActionPerformed(evt);
-            }
-        });
-        Popup.add(ppStok);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
@@ -1038,26 +1021,26 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
     private void tbDarahMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbDarahMouseClicked
         if(tabMode.getRowCount()!=0){
             if(tbDarah.getSelectedColumn()==0){
-                try {                  
+                try {
                     getData();
                 } catch (Exception e) {
                 }
-            }                
+            }
         }
 }//GEN-LAST:event_tbDarahMouseClicked
 
     private void tbDarahKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tbDarahKeyPressed
         if(tabMode.getRowCount()!=0){
             if(evt.getKeyCode()==KeyEvent.VK_ENTER){
-                try {                                     
-                    getData();                     
+                try {
+                    getData();
                     TCari.setText("");
                     TCari.requestFocus();
                 } catch (java.lang.NullPointerException e) {
                 }
             }else if((evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)||(evt.getKeyCode()==KeyEvent.VK_RIGHT)){
-                try {                                     
-                    getData();           
+                try {
+                    getData();
                 } catch (java.lang.NullPointerException e) {
                 }
             }else if(evt.getKeyCode()==KeyEvent.VK_DELETE){
@@ -1074,7 +1057,7 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
                         tbDarah.setValueAt("", tbDarah.getSelectedRow(),9);
                     }
                 } catch (Exception e) {
-                } 
+                }
             }else if(evt.getKeyCode()==KeyEvent.VK_SHIFT){
                 TCari.setText("");
                 TCari.requestFocus();
@@ -1102,14 +1085,14 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
                         }
                     }
                 } catch (Exception e) {
-                }       
+                }
             }
         }
 }//GEN-LAST:event_tbDarahKeyPressed
 
     private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnCariActionPerformed
         UTDCariPenyerahanDarah carijual=new UTDCariPenyerahanDarah(null,false);
-        carijual.emptTeks();      
+        carijual.emptTeks();
         carijual.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
         carijual.setLocationRelativeTo(internalFrame1);
         carijual.setAlwaysOnTop(false);
@@ -1117,12 +1100,12 @@ public class UTDPenyerahanDarah extends javax.swing.JDialog {
 }//GEN-LAST:event_BtnCariActionPerformed
 
     private void BtnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluarActionPerformed
-            dispose();  
+            dispose();
 }//GEN-LAST:event_BtnKeluarActionPerformed
 
     private void BtnKeluarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnKeluarKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){            
-            dispose();              
+        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+            dispose();
         }else{Valid.pindah(evt,BtnCari,TCari);}
 }//GEN-LAST:event_BtnKeluarKeyPressed
 /*
@@ -1158,8 +1141,8 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     status="Belum Dibayar";
                 }
                 Sequel.AutoComitFalse();
-                sukses=true; 
-                
+                sukses=true;
+
                 akunbayar="";
                 try {
                     myObj = new FileReader("./cache/akunbayar.iyem");
@@ -1168,7 +1151,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     if(response.isArray()){
                        for(JsonNode list:response){
                            if(list.path("NamaAkun").asText().equals(AkunBayar.getSelectedItem().toString())){
-                                akunbayar=list.path("KodeRek").asText();  
+                                akunbayar=list.path("KodeRek").asText();
                            }
                        }
                     }
@@ -1186,25 +1169,25 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                     KdPetugasCross.getText(),keterangan.getText(),status,akunbayar,
                     nmpengambil.getText(),alamatpengambil.getText(),KdPetugasPJ.getText(),""+besarppn
                    })==true){
-                    
+
                     //simpan darah
-                    for(i=0;i<tbDarah.getRowCount();i++){ 
+                    for(i=0;i<tbDarah.getRowCount();i++){
                         if(tbDarah.getValueAt(i,0).toString().equals("true")){
                             if(Sequel.menyimpantf("utd_penyerahan_darah_detail","?,?,?,?,?,?,?","No.Kantung",7,new String[]{
                                 nopenyerahan.getText(),tbDarah.getValueAt(i,1).toString(),tbDarah.getValueAt(i,9).toString(),
                                 tbDarah.getValueAt(i,10).toString(),tbDarah.getValueAt(i,11).toString(),
                                 tbDarah.getValueAt(i,12).toString(),tbDarah.getValueAt(i,13).toString()
                                })==false){
-                                tbDarah.setValueAt(false,i,0); 
+                                tbDarah.setValueAt(false,i,0);
                                 getData();
                             }else{
                                 Sequel.mengedit("utd_stok_darah","no_kantong='"+tbDarah.getValueAt(i,1).toString()+"'","status='Diambil'");
-                                tbDarah.setValueAt(false,i,0); 
+                                tbDarah.setValueAt(false,i,0);
                             }
                         }
                     }
                     //simpan bhp medis
-                    for(i=0;i<tbMedis.getRowCount();i++){  
+                    for(i=0;i<tbMedis.getRowCount();i++){
                         try {
                             if(Valid.SetAngka(tbMedis.getValueAt(i,0).toString())>0){
                                 if(Sequel.menyimpantf2("utd_penggunaan_medis_penyerahan_darah","?,?,?,?,?","BHP Medis",5,new String[]{
@@ -1212,20 +1195,20 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                     Double.toString(Double.parseDouble(tbMedis.getValueAt(i,0).toString())*Double.parseDouble(tbMedis.getValueAt(i,3).toString()))
                                   })==true){
                                     if(verifikasi_penyerahan_darah_di_kasir.equals("No")){
-                                        Sequel.menyimpan("utd_stok_medis","'"+tbMedis.getValueAt(i,1).toString()+"','-"+tbMedis.getValueAt(i,0).toString()+"','"+tbMedis.getValueAt(i,3).toString()+"'", 
+                                        Sequel.menyimpan("utd_stok_medis","'"+tbMedis.getValueAt(i,1).toString()+"','-"+tbMedis.getValueAt(i,0).toString()+"','"+tbMedis.getValueAt(i,3).toString()+"'",
                                             "stok=stok-"+tbMedis.getValueAt(i,0).toString()+"","kode_brng='"+tbMedis.getValueAt(i,1).toString()+"'");
-                                    }                                        
-                                    tbMedis.setValueAt("",i,0);        
+                                    }
+                                    tbMedis.setValueAt("",i,0);
                                     tbMedis.setValueAt(0,i,4);
                                 }else{
                                     sukses=false;
-                                }   
-                            }                                
+                                }
+                            }
                         } catch (Exception e) {
-                        }                    
+                        }
                     }
                     //simpan bhp non medis
-                    for(i=0;i<tbNonMedis.getRowCount();i++){  
+                    for(i=0;i<tbNonMedis.getRowCount();i++){
                         try {
                             if(Valid.SetAngka(tbNonMedis.getValueAt(i,0).toString())>0){
                                 if(Sequel.menyimpantf2("utd_penggunaan_penunjang_penyerahan_darah","?,?,?,?,?","BHP Non Medis",5,new String[]{
@@ -1233,42 +1216,42 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                      Double.toString(Double.parseDouble(tbNonMedis.getValueAt(i,0).toString())*Double.parseDouble(tbNonMedis.getValueAt(i,3).toString()))
                                  })==true){
                                     if(verifikasi_penyerahan_darah_di_kasir.equals("No")){
-                                        Sequel.menyimpan("utd_stok_penunjang","'"+tbNonMedis.getValueAt(i,1).toString()+"','-"+tbNonMedis.getValueAt(i,0).toString()+"','"+tbNonMedis.getValueAt(i,3).toString()+"'", 
+                                        Sequel.menyimpan("utd_stok_penunjang","'"+tbNonMedis.getValueAt(i,1).toString()+"','-"+tbNonMedis.getValueAt(i,0).toString()+"','"+tbNonMedis.getValueAt(i,3).toString()+"'",
                                              "stok=stok-"+tbNonMedis.getValueAt(i,0).toString()+"","kode_brng='"+tbNonMedis.getValueAt(i,1).toString()+"'");
-                                    }                                    
-                                    tbNonMedis.setValueAt("",i,0);        
+                                    }
+                                    tbNonMedis.setValueAt("",i,0);
                                     tbNonMedis.setValueAt(0,i,4);
                                 }else{
                                     sukses=false;
-                                }   
-                            }                                
+                                }
+                            }
                         } catch (Exception e) {
-                        }                    
+                        }
                     }
 
                     if(sukses==true){
                         if(verifikasi_penyerahan_darah_di_kasir.equals("No")){
-                            Sequel.queryu("delete from tampjurnal");                    
+                            Sequel.queryu("delete from tampjurnal");
                             if(Sequel.menyimpantf2("tampjurnal","'"+Penyerahan_Darah+"','PENJUALAN DARAH UTD','0','"+ttl+"'","Rekening")==false){
                                 sukses=false;
-                            }    
+                            }
                             if(Sequel.menyimpantf2("tampjurnal","'"+akunbayar+"','CARA BAYAR','"+ttl+"','0'","Rekening")==false){
                                 sukses=false;
-                            } 
+                            }
                             if(sukses==true){
                                 sukses=jur.simpanJurnal(nopenyerahan.getText(),"U","PENJUALAN DARAH DI UTD"+", OLEH "+akses.getkode());
-                            }                                                
+                            }
                             if(sukses==true){
                                 Sequel.menyimpan("tagihan_sadewa","'"+nopenyerahan.getText()+"','-','"+nmpengambil.getText().replaceAll("'","")+"','-',concat('"+Valid.SetTgl(tanggal.getSelectedItem()+"")+
                                         "',' ',CURTIME()),'Pelunasan','"+ttl+"','"+ttl+"','Sudah','"+akses.getkode()+"'","No.Nota");
                             }
                         }
                     }
-                        
+
                 }else{
                     sukses=false;
                 }
-                
+
                 if(sukses==true){
                     Sequel.Commit();
                 }else{
@@ -1323,11 +1306,11 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
             JOptionPane.showMessageDialog(null,"Maaf, Silahkan masukkan penjualan...!!!!");
             tbDarah.requestFocus();
         }else {
-            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));        
-            
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+
             Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
             row=tabMode.getRowCount();
-            for(i=0;i<row;i++){  
+            for(i=0;i<row;i++){
                 try {
                     if(tbDarah.getValueAt(i,0).toString().equals("true")){
                            Sequel.menyimpan("temporary","'"+i+"','"+
@@ -1335,12 +1318,12 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                    tabMode.getValueAt(i,2).toString()+"','"+
                                    tabMode.getValueAt(i,3).toString()+"','"+
                                    tabMode.getValueAt(i,4).toString()+"','"+
-                                   tabMode.getValueAt(i,13).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Penjualan Darah"); 
+                                   tabMode.getValueAt(i,13).toString()+"','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','"+akses.getalamatip()+"'","Transaksi Penjualan Darah");
                     }
                 } catch (Exception e) {
-                }                
+                }
             }
-            
+
             Valid.panggilUrl("billing/NotaDarah.php?nopenyerahan="+nopenyerahan.getText()+"&besarppn="+besarppn+"&bayar="+Bayar.getText()+"&tanggal="+Valid.SetTgl(tanggal.getSelectedItem()+"")+"&catatan="+keterangan.getText().replaceAll(" ","_")+"&petugaspj="+NmPetugasPJ.getText().replaceAll(" ","_")+"&pasien="+nmpengambil.getText().replaceAll(" ","_")+"&alamatip="+akses.getalamatip()+"&usere="+koneksiDB.USERHYBRIDWEB()+"&passwordte="+koneksiDB.PASHYBRIDWEB());
             this.setCursor(Cursor.getDefaultCursor());
         }
@@ -1405,10 +1388,10 @@ private void BtnPetugasCrossActionPerformed(java.awt.event.ActionEvent evt) {//G
             petugas.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosed(WindowEvent e) {
-                    if(petugas.getTable().getSelectedRow()!= -1){                   
+                    if(petugas.getTable().getSelectedRow()!= -1){
                         KdPetugasCross.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),0).toString());
                         NmPetugasCross.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),1).toString());
-                    }  
+                    }
                     BtnPetugasCross.requestFocus();
                     petugas=null;
                 }
@@ -1419,10 +1402,10 @@ private void BtnPetugasCrossActionPerformed(java.awt.event.ActionEvent evt) {//G
         }
         if (petugas == null) return;
         if (!petugas.isVisible()) {
-            petugas.isCek();    
+            petugas.isCek();
             petugas.emptTeks();
         }
-        
+
         if (petugas.isVisible()) {
             petugas.toFront();
             return;
@@ -1437,10 +1420,10 @@ private void BtnPetugasPJActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
             petugas.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosed(WindowEvent e) {
-                    if(petugas.getTable().getSelectedRow()!= -1){                   
+                    if(petugas.getTable().getSelectedRow()!= -1){
                         KdPetugasPJ.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),0).toString());
                         NmPetugasPJ.setText(petugas.getTable().getValueAt(petugas.getTable().getSelectedRow(),1).toString());
-                    }  
+                    }
                     BtnPetugasPJ.requestFocus();
                     petugas=null;
                 }
@@ -1451,10 +1434,10 @@ private void BtnPetugasPJActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
         }
         if (petugas == null) return;
         if (!petugas.isVisible()) {
-            petugas.isCek();    
+            petugas.isCek();
             petugas.emptTeks();
         }
-        
+
         if (petugas.isVisible()) {
             petugas.toFront();
             return;
@@ -1476,7 +1459,7 @@ private void tanggalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_t
 
 private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppBersihkanActionPerformed
             int row2=tabMode.getRowCount();
-            for(int r=0;r<row2;r++){ 
+            for(int r=0;r<row2;r++){
                 tabMode.setValueAt("",r,0);
                 tabMode.setValueAt(0,r,6);
                 tabMode.setValueAt(0,r,7);
@@ -1526,34 +1509,6 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         barang.setAlwaysOnTop(false);
         barang.setVisible(true);
     }//GEN-LAST:event_BtnTambahActionPerformed
-
-    private void ppStokActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppStokActionPerformed
-        for(i=0;i<tbDarah.getRowCount();i++){
-            try {
-                stokbarang=0;    
-                psstok=koneksi.prepareStatement("select ifnull(gudangbarang.stok,'0') from gudangbarang where gudangbarang.kd_bangsal=? and gudangbarang.kode_brng=?");
-                try {
-                    psstok.setString(2,tbDarah.getValueAt(i,1).toString());
-                    rsstok=psstok.executeQuery();
-                    if(rsstok.next()){
-                        stokbarang=rsstok.getDouble(1);
-                    }
-                } catch (Exception e) {
-                    System.out.println("Notifikasi : "+e);
-                } finally{
-                    if(rsstok!=null){
-                        rsstok.close();
-                    }
-                    if(psstok!=null){
-                        psstok.close();
-                    }
-                }                    
-                tbDarah.setValueAt(stokbarang,i,11);
-            } catch (Exception e) {
-                tbDarah.setValueAt(0,i,10);
-            }
-        }
-    }//GEN-LAST:event_ppStokActionPerformed
 
     private void AkunBayarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_AkunBayarKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_ENTER){
@@ -1804,7 +1759,6 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
     private widget.panelisi panelisi7;
     private widget.panelisi panelisi8;
     private widget.MenuItem ppBersihkan;
-    private widget.MenuItem ppStok;
     private widget.ScrollPane scrollPane1;
     private widget.ScrollPane scrollPane2;
     private widget.Tanggal tanggal;
@@ -1813,7 +1767,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
     private widget.Table tbNonMedis;
     // End of variables declaration//GEN-END:variables
 
-    private void tampil() {        
+    private void tampil() {
         try {
             jml=0;
             for(i=0;i<tbDarah.getRowCount();i++){
@@ -1836,11 +1790,11 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             kso=new String[jml];
             menejemen=new String[jml];
             biaya=new double[jml];
-            
-            index=0;        
+
+            index=0;
             for(i=0;i<tbDarah.getRowCount();i++){
                 if(tbDarah.getValueAt(i,0).toString().equals("true")){
-                    pilihan[index]=true;                            
+                    pilihan[index]=true;
                     nokantung[index]=tbDarah.getValueAt(i,1).toString();
                     komponen[index]=tbDarah.getValueAt(i,2).toString();
                     gd[index]=tbDarah.getValueAt(i,3).toString();
@@ -1856,10 +1810,10 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                     biaya[index]=Double.parseDouble(tbDarah.getValueAt(i,13).toString());
                     index++;
                 }
-            } 
-            
+            }
+
             Valid.tabelKosong(tabMode);
-            
+
             for(i=0;i<jml;i++){
                 tabMode.addRow(new Object[] {
                     pilihan[i],nokantung[i],komponen[i],gd[i],resus[i],
@@ -1867,9 +1821,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                     bhp[i],kso[i],menejemen[i],biaya[i]
                 });
             }
-            
+
             pilihan=null;
-            nokantung=null; 
+            nokantung=null;
             komponen=null;
             gd=null;
             resus=null;
@@ -1882,7 +1836,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             kso=null;
             menejemen=null;
             biaya=null;
-            
+
             psdarah=koneksi.prepareStatement(
                     "select utd_stok_darah.no_kantong,utd_komponen_darah.nama as darah,utd_stok_darah.golongan_darah,utd_stok_darah.resus,"+
                     "utd_stok_darah.tanggal_aftap,utd_stok_darah.tanggal_kadaluarsa,utd_stok_darah.asal_darah,utd_stok_darah.status,"+
@@ -1924,7 +1878,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             System.out.println("Notifikasi Darah : "+e);
         }
     }
-    
+
     private void tampilMedis() {
         row=tbMedis.getRowCount();
         jml=0;
@@ -1935,9 +1889,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 }
             } catch (Exception e) {
                 jml=jml+0;
-            } 
+            }
         }
-        
+
         kodebarang=new String[jml];
         namabarang=new String[jml];
         satuan=new String[jml];
@@ -1945,7 +1899,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         total=new String[jml];
         jumlah=new String[jml];
         stokasal=new String[jml];
-        index=0;        
+        index=0;
         for(i=0;i<row;i++){
             try {
                 if(Double.parseDouble(tbMedis.getValueAt(i,0).toString())>0){
@@ -1965,7 +1919,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         for(i=0;i<jml;i++){
             tabModeMedis.addRow(new Object[]{jumlah[i],kodebarang[i],namabarang[i],hbeli[i],total[i],satuan[i],stokasal[i]});
         }
-        
+
         kodebarang=null;
         namabarang=null;
         satuan=null;
@@ -1973,7 +1927,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         total=null;
         jumlah=null;
         stokasal=null;
-        
+
         try{
             ps=koneksi.prepareStatement(
                 "select databarang.kode_brng, databarang.nama_brng,utd_stok_medis.hargaterakhir,databarang.kode_sat,utd_stok_medis.stok from databarang inner join utd_stok_medis on databarang.kode_brng=utd_stok_medis.kode_brng "+
@@ -1984,9 +1938,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                     ps.setString(2,"%"+TCariMedis.getText().trim()+"%");
                 }
                 rs=ps.executeQuery();
-                while(rs.next()){                
+                while(rs.next()){
                     tabModeMedis.addRow(new Object[]{"",rs.getString(1),rs.getString(2),rs.getString(3),0,rs.getString(4),rs.getString(5)});
-                }   
+                }
             } catch (Exception e) {
                 System.out.println("Notifikasi : "+e);
             } finally{
@@ -1996,12 +1950,12 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 if(ps!=null){
                     ps.close();
                 }
-            }                          
+            }
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }
-    }   
-    
+    }
+
     private void tampilNonMedis() {
         row=tbNonMedis.getRowCount();
         jml=0;
@@ -2012,9 +1966,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 }
             } catch (Exception e) {
                 jml=jml+0;
-            } 
+            }
         }
-        
+
         kodebarang=new String[jml];
         namabarang=new String[jml];
         satuan=new String[jml];
@@ -2022,7 +1976,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         total=new String[jml];
         jumlah=new String[jml];
         stokasal=new String[jml];
-        index=0;        
+        index=0;
         for(i=0;i<row;i++){
             try {
                 if(Double.parseDouble(tbNonMedis.getValueAt(i,0).toString())>0){
@@ -2042,7 +1996,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         for(i=0;i<jml;i++){
             tabModeNonMedis.addRow(new Object[]{jumlah[i],kodebarang[i],namabarang[i],hbeli[i],total[i],satuan[i],stokasal[i]});
         }
-        
+
         kodebarang=null;
         namabarang=null;
         satuan=null;
@@ -2050,7 +2004,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         total=null;
         jumlah=null;
         stokasal=null;
-        
+
         try{
             ps2=koneksi.prepareStatement("select ipsrsbarang.kode_brng, ipsrsbarang.nama_brng,utd_stok_penunjang.hargaterakhir,ipsrsbarang.kode_sat, "+
                 " utd_stok_penunjang.stok from ipsrsbarang inner join utd_stok_penunjang on ipsrsbarang.kode_brng=utd_stok_penunjang.kode_brng "+
@@ -2059,9 +2013,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 ps2.setString(1,"%"+TCariNonMedis.getText().trim()+"%");
                 ps2.setString(2,"%"+TCariNonMedis.getText().trim()+"%");
                 rs2=ps2.executeQuery();
-                while(rs2.next()){                
+                while(rs2.next()){
                     tabModeNonMedis.addRow(new Object[]{"",rs2.getString(1),rs2.getString(2),rs2.getString(3),0,rs2.getString(4),rs2.getString(5)});
-                }   
+                }
             } catch (Exception e) {
                 System.out.println("Notifikasi : "+e);
             } finally{
@@ -2071,43 +2025,43 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 if(ps2!=null){
                     ps2.close();
                 }
-            }                          
+            }
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }
     }
-    
+
     private void getData(){
         row=tbDarah.getSelectedRow();
-        if(row!= -1){ 
+        if(row!= -1){
             ttl=0;
             int row2=tbDarah.getRowCount();
-            for(int r=0;r<row2;r++){ 
+            for(int r=0;r<row2;r++){
                 if(tbDarah.getValueAt(r,0).toString().equals("true")){
                     y=0;
                     try {
-                        y=Double.parseDouble(tbDarah.getValueAt(r,13).toString()); 
+                        y=Double.parseDouble(tbDarah.getValueAt(r,13).toString());
                     } catch (Exception e) {
                         y=0;
                     }
                     ttl=ttl+y;
-                }             
+                }
             }
             LTotal.setText(Valid.SetAngka(ttl));
             isKembali();
         }
     }
-    
-    
+
+
     private void isKembali(){
         if(!Bayar.getText().trim().equals("")) {
-            bayar=Double.parseDouble(Bayar.getText()); 
+            bayar=Double.parseDouble(Bayar.getText());
         }
         if(ttl>0) {
-            total2=ttl; 
+            total2=ttl;
         }
         if(!Persenppn.getText().trim().equals("")) {
-            ppn=Double.parseDouble(Persenppn.getText()); 
+            ppn=Double.parseDouble(Persenppn.getText());
         }
         if(ppn>0){
             besarppn=(ppn/100)*total2;
@@ -2116,14 +2070,14 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             besarppn=0;
             BesarPPN.setText("0");
         }
-        
+
         tagihanppn=besarppn+total2;
-        TagihanPPn.setText(Valid.SetAngka(tagihanppn));        
-        LKembali.setText(Valid.SetAngka(bayar-tagihanppn));     
+        TagihanPPn.setText(Valid.SetAngka(tagihanppn));
+        LKembali.setText(Valid.SetAngka(bayar-tagihanppn));
     }
-    
-    public void isCek(){        
-        TCari.requestFocus();        
+
+    public void isCek(){
+        TCari.requestFocus();
         BtnSimpan.setEnabled(akses.getutd_penyerahan_darah());
         BtnTambah.setEnabled(akses.getutd_stok_darah());
         if(akses.getjml2()>=1){
@@ -2131,11 +2085,11 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             BtnPetugasPJ.setEnabled(false);
             KdPetugasPJ.setText(akses.getkode());
             NmPetugasPJ.setText(Sequel.CariPetugas(KdPetugasPJ.getText()));
-        }      
+        }
     }
-    
+
     private void emptTeks(){
-        Valid.autoNomer3("select ifnull(MAX(CONVERT(RIGHT(utd_penyerahan_darah.no_penyerahan,5),signed)),0) from utd_penyerahan_darah where utd_penyerahan_darah.tanggal like '%"+Valid.SetTgl(tanggal.getSelectedItem()+"").substring(0,7)+"%'",dateformat.format(tanggal.getDate()).substring(0,7)+"/PD",5,nopenyerahan); 
+        Valid.autoNomer3("select ifnull(MAX(CONVERT(RIGHT(utd_penyerahan_darah.no_penyerahan,5),signed)),0) from utd_penyerahan_darah where utd_penyerahan_darah.tanggal like '%"+Valid.SetTgl(tanggal.getSelectedItem()+"").substring(0,7)+"%'",dateformat.format(tanggal.getDate()).substring(0,7)+"/PD",5,nopenyerahan);
         keterangan.setText("");
         nmpengambil.setText("");
         alamatpengambil.setText("");
@@ -2147,9 +2101,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         BesarPPN.setText("0");
         LKembali.setText("0");
     }
-    
-    private void tampilAkunBayar() {         
-         try{      
+
+    private void tampilAkunBayar() {
+         try{
              file=new File("./cache/akunbayar.iyem");
              file.createNewFile();
              fileWriter = new FileWriter(file);
@@ -2158,7 +2112,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
              try{
                  rs=ps.executeQuery();
                  AkunBayar.removeAllItems();
-                 while(rs.next()){    
+                 while(rs.next()){
                      AkunBayar.addItem(rs.getString(1).replaceAll("\"",""));
                      iyembuilder.append("{\"NamaAkun\":\"").append(rs.getString(1).replaceAll("\"","")).append("\",\"KodeRek\":\"").append(String.valueOf(rs.getString(2)).replace("\\","\\\\").replace("\"","\\\"")).append("\",\"PPN\":\"").append(rs.getDouble(3)).append("\"},");
                  }
@@ -2167,18 +2121,18 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
              } finally{
                  if(rs != null){
                      rs.close();
-                 } 
+                 }
                  if(ps != null){
                      ps.close();
-                 } 
+                 }
              }
-             
+
              if (iyembuilder.length() > 0) {
                 iyembuilder.setLength(iyembuilder.length() - 1);
              }
-             fileWriter.write("{\"akunbayar\":["+iyembuilder+"]}");
-             fileWriter.flush();
-            
+                fileWriter.write("{\"akunbayar\":["+iyembuilder+"]}");
+                fileWriter.flush();
+
              fileWriter.close();
              iyembuilder=null;
         } catch (Exception e) {
@@ -2209,13 +2163,13 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             root = null;
         }
     }
- 
+
     private void LoadTampil(){
         tampil();
         tampilMedis();
         tampilNonMedis();
     }
-    
+
     private void runBackground(Runnable task) {
         if (ceksukses) return;
         if (executor.isShutdown() || executor.isTerminated()) return;
@@ -2241,7 +2195,7 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             ceksukses = false;
         }
     }
-    
+
     @Override
     public void dispose() {
         executor.shutdownNow();

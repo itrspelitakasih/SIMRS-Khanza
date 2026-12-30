@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["noresep"])) {
         $noresep    = validTeks3($iyem["noresep"],20);
@@ -104,10 +104,11 @@
                 $i++;
             }
             
-            if($i==0){
+            if($i==1){
                 $queryresepnonracikan = bukaquery(
-                    "select databarang.nama_brng,detailpiutang.aturan_pakai,detailpiutang.jml,kodesatuan.satuan
-                    from detailpiutang inner join bridging_resep_apotek_bpjs on bridging_resep_apotek_bpjs.no_sep_apotek=detailpiutang.nota_piutang  
+                    "select databarang.nama_brng,detailpiutang.aturan_pakai,detailpiutang.jumlah as jml,kodesatuan.satuan
+                    from detailpiutang inner join bridging_resep_apotek_bpjs on bridging_resep_apotek_bpjs.no_sep_apotek=detailpiutang.nota_piutang
+                    inner join databarang on databarang.kode_brng=detailpiutang.kode_brng inner join kodesatuan on kodesatuan.kode_sat=detailpiutang.kode_sat
                     where bridging_resep_apotek_bpjs.no_resep='$noresep'"
                 );
                 while($rsqueryresepnonracikan= mysqli_fetch_array($queryresepnonracikan)){
