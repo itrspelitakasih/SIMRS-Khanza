@@ -157,7 +157,7 @@ public final class RMDataCatatanKeseimbanganCairan extends javax.swing.JDialog {
         Drain.setDocument(new batasInput((byte)4).getOnlyAngka(Drain));
         NGT.setDocument(new batasInput((byte)4).getOnlyAngka(NGT));
         IWL.setDocument(new batasInput((byte)4).getOnlyAngka(IWL));
-        Keseimbangan.setDocument(new batasInput((byte)4).getOnlyAngka(Keseimbangan));
+        Keseimbangan.setDocument(new batasInput((byte)10).getOnlyAngka(Keseimbangan));
         Keterangan.setDocument(new batasInput((int)200).getKata(Keterangan));
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
         
@@ -1966,7 +1966,9 @@ public final class RMDataCatatanKeseimbanganCairan extends javax.swing.JDialog {
             double totalOutput = urine + drain + ngt + iwl;
             double hasil = totalInput - totalOutput;
 
-            Keseimbangan.setText(String.valueOf(hasil));
+            // dibulatkan 2 desimal dan tanpa ".0" supaya muat di kolom keseimbangan varchar(10)
+            java.math.BigDecimal bulat=java.math.BigDecimal.valueOf(hasil).setScale(2,java.math.RoundingMode.HALF_UP);
+            Keseimbangan.setText(bulat.signum()==0?"0":bulat.stripTrailingZeros().toPlainString());
         } catch (NumberFormatException e) {
             Keseimbangan.setText("0");
         }
