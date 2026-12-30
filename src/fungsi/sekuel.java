@@ -1345,7 +1345,7 @@ public final class sekuel {
             "penilaian_tambahan_perilaku_kekerasan","penilaian_terapi_wicara","penilaian_ulang_nyeri","permintaan_binrohtal","permintaan_labmb",
             "persetujuan_penolakan_tindakan","persetujuan_penundaan_pelayanan","profil_ringkas_rawat_jalan","referensi_mobilejkn_bpjs","rekonsiliasi_obat",
             "satu_sehat_allergy_intolerance","satu_sehat_careplan","satu_sehat_clinicalimpression","satu_sehat_condition","satu_sehat_diet",
-            "satu_sehat_encounter","satu_sehat_episodeofcare","satu_sehat_immunization","satu_sehat_medicationdispense","satu_sehat_observationttvbb",
+            "satu_sehat_encounter","satu_sehat_episodeofcare_anc","satu_sehat_immunization","satu_sehat_medicationdispense","satu_sehat_observationttvbb",
             "satu_sehat_observationttvgcs","satu_sehat_observationttvkesadaran","satu_sehat_observationttvlp","satu_sehat_observationttvnadi",
             "satu_sehat_observationttvrespirasi","satu_sehat_observationttvspo2","satu_sehat_observationttvsuhu","satu_sehat_observationttvtb",
             "satu_sehat_observationttvtensi","satu_sehat_procedure","signin_sebelum_anestesi","signout_sebelum_menutup_luka","sisa_diet_pasien",

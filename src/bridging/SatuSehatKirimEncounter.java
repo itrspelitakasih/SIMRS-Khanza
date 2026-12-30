@@ -1240,7 +1240,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
     private void episodeofcare(String norawat,String poli,String namapasien,String mulai) {
         idepisode="";
         if(poli.toLowerCase().matches("(.*[^a-z])?anc([^a-z].*)?")){
-            idepisode=Sequel.cariIsi("select satu_sehat_episodeofcare.id_encounter from satu_sehat_episodeofcare where satu_sehat_episodeofcare.no_rawat=?",norawat);
+            idepisode=Sequel.cariIsi("select satu_sehat_episodeofcare_anc.id_encounter from satu_sehat_episodeofcare_anc where satu_sehat_episodeofcare_anc.no_rawat=?",norawat);
             if(idepisode.equals("")){
                 try{
                     headers = new HttpHeaders();
@@ -1294,7 +1294,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                     response = root.path("id");
                     if(!response.asText().equals("")){
                         idepisode=response.asText();
-                        Sequel.menyimpan("satu_sehat_episodeofcare","?,?","No.Rawat",2,new String[]{
+                        Sequel.menyimpan("satu_sehat_episodeofcare_anc","?,?","No.Rawat",2,new String[]{
                             norawat,idepisode
                         });
                     }
