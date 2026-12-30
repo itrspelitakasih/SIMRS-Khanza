@@ -1409,6 +1409,10 @@ public final class validasi {
     
     public void SetTgl2(JDateTimePicker dtp,String tgl){            
         try {
+           if(tgl.replaceAll("'","").matches("[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}")){ // kolom tanggal tanpa jam, jangan jatuh ke tanggal hari ini
+               SetTgl(dtp,tgl);
+               return;
+           }
            Date dtpa = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(tgl.replaceAll("'",""));
            dtp.setDate(dtpa);
         } catch (ParseException ex) {

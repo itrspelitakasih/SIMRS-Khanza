@@ -2226,6 +2226,9 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                 }else if((jmlskala1==0)&&(jmlskala2==0)){
                     sukses=false;
                     Valid.textKosong(TCariPemeriksaan,"Skala 1 / Skala 2");
+                }else if((PrimerResusitasi.isSelected()==false)&&(PrimerKritis.isSelected()==false)){
+                    sukses=false;
+                    Valid.textKosong(TCariPemeriksaan,"Keputusan Ruang Resusitasi / Ruang Kritis");
                 }else{
                     if(Sequel.menyimpantf("data_triase_igd","?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','','','','','','','',''","No.Rawat",13,new String[]{
                             TNoRw.getText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+"")+" "+TanggalKunjungan.getSelectedItem().toString().substring(11,19),
@@ -2322,6 +2325,9 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
                 }else if((jmlskala3==0)&&(jmlskala4==0)&&(jmlskala5==0)){
                     sukses=false;
                     Valid.textKosong(TCariPemeriksaan2,"Skala 3 / Skala 4 / Skala 5");
+                }else if((SekunderZonaKuning.isSelected()==false)&&(SekunderZonaHijau.isSelected()==false)){
+                    sukses=false;
+                    Valid.textKosong(TCariPemeriksaan2,"Keputusan Zona Kuning / Zona Hijau");
                 }else{
                     if(Sequel.menyimpantf("data_triase_igd","?,?,?,?,?,?,?,?,?,?,?,?,?,'','','','','','','','','','',''","No.Rawat",13,new String[]{
                             TNoRw.getText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+"")+" "+TanggalKunjungan.getSelectedItem().toString().substring(11,19),
@@ -7662,6 +7668,9 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             }else if((jmlskala1==0)&&(jmlskala2==0)){
                 sukses=false;
                 Valid.textKosong(TCariPemeriksaan,"Skala 1 / Skala 2");
+            }else if((PrimerResusitasi.isSelected()==false)&&(PrimerKritis.isSelected()==false)){
+                sukses=false;
+                Valid.textKosong(TCariPemeriksaan,"Keputusan Ruang Resusitasi / Ruang Kritis");
             }else{
                 if(Sequel.mengedittf("data_triase_igd","no_rawat=?","no_rawat=?,tgl_kunjungan=?,cara_masuk=?,alat_transportasi=?,alasan_kedatangan=?,keterangan_kedatangan=?,kode_kasus=?,tekanan_darah=?,nadi=?,pernapasan=?,suhu=?,saturasi_o2=?,nyeri=?",14,new String[]{
                         TNoRw.getText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+"")+" "+TanggalKunjungan.getSelectedItem().toString().substring(11,19),
@@ -7758,6 +7767,9 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
             }else if((jmlskala3==0)&&(jmlskala4==0)&&(jmlskala5==0)){
                 sukses=false;
                 Valid.textKosong(TCariPemeriksaan2,"Skala 3 / Skala 4 / Skala 5");
+            }else if((SekunderZonaKuning.isSelected()==false)&&(SekunderZonaHijau.isSelected()==false)){
+                sukses=false;
+                Valid.textKosong(TCariPemeriksaan2,"Keputusan Zona Kuning / Zona Hijau");
             }else{
                 if(Sequel.mengedittf("data_triase_igd","no_rawat=?","no_rawat=?,tgl_kunjungan=?,cara_masuk=?,alat_transportasi=?,alasan_kedatangan=?,keterangan_kedatangan=?,kode_kasus=?,tekanan_darah=?,nadi=?,pernapasan=?,suhu=?,saturasi_o2=?,nyeri=?",14,new String[]{
                         TNoRw.getText(),Valid.SetTgl(TanggalKunjungan.getSelectedItem()+"")+" "+TanggalKunjungan.getSelectedItem().toString().substring(11,19),

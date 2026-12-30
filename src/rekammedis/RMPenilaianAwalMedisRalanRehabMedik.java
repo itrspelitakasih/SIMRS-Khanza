@@ -3459,7 +3459,7 @@ public final class RMPenilaianAwalMedisRalanRehabMedik extends javax.swing.JDial
             KeteranganEkstremitas.setText(tbObat.getValueAt(tbObat.getSelectedRow(),29).toString());
             Columna.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),30).toString());
             KeteranganColumna.setText(tbObat.getValueAt(tbObat.getSelectedRow(),31).toString());
-            Muskulos.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),32).toString().contains("Normal"));
+            Muskulos.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),32).toString());
             KeteranganMusku.setText(tbObat.getValueAt(tbObat.getSelectedRow(),33).toString());
             Lainnya.setText(tbObat.getValueAt(tbObat.getSelectedRow(),34).toString());
             Resikojatuh.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),35).toString());

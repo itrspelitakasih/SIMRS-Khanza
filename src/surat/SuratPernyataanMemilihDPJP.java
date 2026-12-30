@@ -2285,6 +2285,8 @@ public final class SuratPernyataanMemilihDPJP extends javax.swing.JDialog {
             TPasien.setText(tbObat.getValueAt(tbObat.getSelectedRow(),3).toString());
             TglLahir.setText(tbObat.getValueAt(tbObat.getSelectedRow(),4).toString());
             Jk.setText(tbObat.getValueAt(tbObat.getSelectedRow(),5).toString().replaceAll("L","Laki-laki").replaceAll("P","Perempuan"));
+            // hubungan dipilih lebih dulu karena mengosongkan data pembuat pernyataan
+            HubunganDenganPasien.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString());
             PembuatPernyataan.setText(tbObat.getValueAt(tbObat.getSelectedRow(),7).toString());
             AlamatPembuatPernyataan.setText(tbObat.getValueAt(tbObat.getSelectedRow(),8).toString());
             if(tbObat.getValueAt(tbObat.getSelectedRow(),10).toString().equals("L")){
@@ -2292,7 +2294,6 @@ public final class SuratPernyataanMemilihDPJP extends javax.swing.JDialog {
             }else{
                 JKPembuatPernyataan.setSelectedIndex(1);
             }
-            HubunganDenganPasien.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString());
             SaksiKeluarga.setText(tbObat.getValueAt(tbObat.getSelectedRow(),12).toString());
             KdDokter.setText(tbObat.getValueAt(tbObat.getSelectedRow(),13).toString());
             NmDokter.setText(tbObat.getValueAt(tbObat.getSelectedRow(),14).toString());
