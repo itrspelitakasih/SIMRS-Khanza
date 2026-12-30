@@ -10,7 +10,6 @@ import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -29,6 +28,8 @@ import javax.swing.table.TableColumn;
 import javax.swing.text.Document;
 import javax.swing.text.html.HTMLEditorKit;
 import javax.swing.text.html.StyleSheet;
+import java.awt.event.WindowAdapter;
+import javax.swing.WindowConstants;
 
 public class LabKeslingRekapPelayanan extends javax.swing.JDialog {
     private final DefaultTableModel tabModeRekapPelayanan;
@@ -41,6 +42,9 @@ public class LabKeslingRekapPelayanan extends javax.swing.JDialog {
     private String tanggalpencarian="";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
+    private LabKeslingCariParameterPengujian parameterpengujian;
+    private LabKeslingPelanggan pelanggan;
+    private LabKeslingCariMasterSampelBakuMutu sampel;
 
     /** Creates new form DlgProgramStudi
      * @param parent
@@ -571,34 +575,35 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
 */
 
     private void btnParameterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnParameterActionPerformed
-        LabKeslingCariParameterPengujian form=new LabKeslingCariParameterPengujian(null,false);
-        form.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(form.getTable().getSelectedRow()!= -1){                   
-                    KodeParameter.setText(form.getTable().getValueAt(form.getTable().getSelectedRow(),0).toString());
-                    NamaParameter.setText(form.getTable().getValueAt(form.getTable().getSelectedRow(),1).toString());
-                }  
-                btnParameter.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        }); 
-        form.emptTeks();
-        form.isCek();
-        form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        form.setLocationRelativeTo(internalFrame1);
-        form.setVisible(true);
+        if (parameterpengujian == null || !parameterpengujian.isDisplayable()) {
+            parameterpengujian=new LabKeslingCariParameterPengujian(null,false);
+            parameterpengujian.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            parameterpengujian.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(parameterpengujian.getTable().getSelectedRow()!= -1){
+                        KodeParameter.setText(parameterpengujian.getTable().getValueAt(parameterpengujian.getTable().getSelectedRow(),0).toString());
+                        NamaParameter.setText(parameterpengujian.getTable().getValueAt(parameterpengujian.getTable().getSelectedRow(),1).toString());
+                    }
+                    btnParameter.requestFocus();
+                    parameterpengujian=null;
+                }
+            });
+
+            parameterpengujian.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            parameterpengujian.setLocationRelativeTo(internalFrame1);
+        }
+        if (parameterpengujian == null) return;
+        if (!parameterpengujian.isVisible()) {
+            parameterpengujian.emptTeks();
+            parameterpengujian.isCek();
+        }
+
+        if (parameterpengujian.isVisible()) {
+            parameterpengujian.toFront();
+            return;
+        }
+        parameterpengujian.setVisible(true);
     }//GEN-LAST:event_btnParameterActionPerformed
 
     private void Tanggal1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Tanggal1KeyPressed
@@ -606,45 +611,45 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     }//GEN-LAST:event_Tanggal1KeyPressed
 
     private void btnPelangganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPelangganActionPerformed
-        LabKeslingPelanggan pelanggan=new LabKeslingPelanggan(null,false);
-        pelanggan.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(pelanggan.getTable().getSelectedRow()!= -1){
-                    KodePelanggan.setText(pelanggan.getTable().getValueAt(pelanggan.getTable().getSelectedRow(),0).toString());
-                    NamaPelanggan.setText(pelanggan.getTable().getValueAt(pelanggan.getTable().getSelectedRow(),1).toString());
-                }  
-                btnPelanggan.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        
-        pelanggan.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    pelanggan.dispose();
-                }                
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        pelanggan.isCek();
-        pelanggan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        pelanggan.setLocationRelativeTo(internalFrame1);
+        if (pelanggan == null || !pelanggan.isDisplayable()) {
+            pelanggan=new LabKeslingPelanggan(null,false);
+            pelanggan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            pelanggan.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(pelanggan.getTable().getSelectedRow()!= -1){
+                        KodePelanggan.setText(pelanggan.getTable().getValueAt(pelanggan.getTable().getSelectedRow(),0).toString());
+                        NamaPelanggan.setText(pelanggan.getTable().getValueAt(pelanggan.getTable().getSelectedRow(),1).toString());
+                    }
+                    btnPelanggan.requestFocus();
+                    pelanggan=null;
+                }
+            });
+
+            pelanggan.getTable().addKeyListener(new KeyListener() {
+                @Override
+                public void keyTyped(KeyEvent e) {}
+                @Override
+                public void keyPressed(KeyEvent e) {
+                    if(e.getKeyCode()==KeyEvent.VK_SPACE){
+                        pelanggan.dispose();
+                    }
+                }
+                @Override
+                public void keyReleased(KeyEvent e) {}
+            });
+            pelanggan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            pelanggan.setLocationRelativeTo(internalFrame1);
+        }
+        if (pelanggan == null) return;
+        if (!pelanggan.isVisible()) {
+            pelanggan.isCek();
+        }
+
+        if (pelanggan.isVisible()) {
+            pelanggan.toFront();
+            return;
+        }
         pelanggan.setVisible(true);
     }//GEN-LAST:event_btnPelangganActionPerformed
 
@@ -840,15 +845,15 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,46).toString()).append("</td>").
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,47).toString()).append("</td>").
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,48).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,49).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,50).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,51).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,52).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,53).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,54).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,55).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,56).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,57).toString()).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,49).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,50).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,51).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,52).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,53).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,54).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,55).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,56).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,57).toString()))).append("</td>").
                                             append("</tr>");
                             }
                             LoadHTML.setText(
@@ -992,15 +997,15 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,46).toString()).append("</td>").
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,47).toString()).append("</td>").
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,48).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,49).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,50).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,51).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,52).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,53).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,54).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,55).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,56).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,57).toString()).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,49).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,50).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,51).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,52).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,53).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,54).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,55).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,56).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,57).toString()))).append("</td>").
                                             append("</tr>");
                             }
                             LoadHTML.setText(
@@ -1144,15 +1149,15 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,46).toString()).append("</td>").
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,47).toString()).append("</td>").
                                                 append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,48).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,49).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,50).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,51).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,52).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,53).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,54).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,55).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,56).toString()).append("</td>").
-                                                append("<td valign='top'>").append(tbRekapPelayanan.getValueAt(i,57).toString()).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,49).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,50).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,51).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,52).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,53).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,54).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,55).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,56).toString()))).append("</td>").
+                                                append("<td valign='top'>").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,57).toString()))).append("</td>").
                                             append("</tr>");
                             }
                             LoadHTML.setText(
@@ -1189,7 +1194,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
                                 "\"Waktu Diterima\";\"No.Permintaan\";\"No.Pelanggan\";\"Nama Pelanggan\";\"Alamat Pelanggan\";\"Kegiatan Usaha\";\"Personal Dihubungi\";\"Kontak Pelanggan\";\"NIP\";\"Sampel Diterima Oleh\";\"Waktu Sampling\";\"Lokasi Sampling\";\"Deskripsi Sampel\";\"Jenis Sampel\";\"Jml.Sampel\";\"Sampling Dilakukan Oleh\";\"Volume Sampel\";\"Wadah Sampel\";\"Kondisi Wadah Sampel\";\"Kode Sampel\";\"Nama Sampel\";\"Baku Mutu\";\"Tanggal Penugasan\";\"Nomor Penugasan\";\"Catatan Penugasan\";\"NIP PJ Pengujian\";\"Nama PJ Pengujian\";\"NIP Analis\";\"Nama Analis\";\"Mulai Pengujian\";\"Selesai Pengujian\";\"Tanggal Verifikasi\";\"No.Verifikasi\";\"Catatan Verifikasi\";\"NIP PJ Verifikasi\";\"Nama PJ Verifikasi\";\"Tanggal Validasi\";\"No.Validasi\";\"Catatan Validasi\";\"NIP PJ Validasi\";\"Nama PJ Validasi\";\"Kode\";\"Nama Parameter\";\"Metode Pengujian\";\"Satuan\";\"Kategori\";\"Nilai Normal\";\"Hasil Pemeriksaan\";\"Keterangan\";\"Jasa Sarana\";\"Paket BHP\";\"Jasa P.J. Lab/Validasi\";\"Jasa P.J. Pengujian\";\"Jasa P.J.Verifikasi\";\"Jasa Petugas/Analis\";\"K.S.O\";\"Jasa Manajemen\";\"Total\"\n"
                             ); 
                             for (int i = 0; i < tabModeRekapPelayanan.getRowCount(); i++) {
-                                htmlContent.append("\"").append(tbRekapPelayanan.getValueAt(i,0).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,1).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,2).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,3).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,4).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,5).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,6).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,7).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,8).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,9).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,10).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,11).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,12).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,13).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,14).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,15).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,16).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,17).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,18).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,19).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,20).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,21).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,22).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,23).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,24).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,25).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,26).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,27).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,28).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,29).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,30).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,31).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,32).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,33).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,34).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,35).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,36).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,37).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,38).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,39).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,40).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,41).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,42).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,43).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,44).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,45).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,46).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,47).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,48).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,49).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,50).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,51).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,52).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,53).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,54).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,55).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,56).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,57).toString()).append("\"\n");
+                                htmlContent.append("\"").append(tbRekapPelayanan.getValueAt(i,0).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,1).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,2).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,3).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,4).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,5).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,6).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,7).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,8).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,9).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,10).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,11).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,12).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,13).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,14).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,15).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,16).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,17).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,18).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,19).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,20).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,21).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,22).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,23).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,24).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,25).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,26).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,27).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,28).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,29).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,30).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,31).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,32).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,33).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,34).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,35).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,36).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,37).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,38).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,39).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,40).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,41).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,42).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,43).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,44).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,45).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,46).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,47).toString()).append("\";\"").append(tbRekapPelayanan.getValueAt(i,48).toString()).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,49).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,50).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,51).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,52).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,53).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,54).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,55).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,56).toString()))).append("\";\"").append(Valid.SetAngka(Valid.SetAngka(tbRekapPelayanan.getValueAt(i,57).toString()))).append("\"\n");
                             }
                             f = new File("DataRekapPelayananLabkesling.csv");            
                             bw = new BufferedWriter(new FileWriter(f));            
@@ -1215,45 +1220,45 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     }//GEN-LAST:event_BtnPrintKeyPressed
 
     private void btnSampelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSampelActionPerformed
-        LabKeslingCariMasterSampelBakuMutu sampel=new LabKeslingCariMasterSampelBakuMutu(null,false);
-        sampel.addWindowListener(new WindowListener() {
-            @Override
-            public void windowOpened(WindowEvent e) {}
-            @Override
-            public void windowClosing(WindowEvent e) {}
-            @Override
-            public void windowClosed(WindowEvent e) {
-                if(sampel.getTable().getSelectedRow()!= -1){
-                    KodeSampel.setText(sampel.getTable().getValueAt(sampel.getTable().getSelectedRow(),0).toString());
-                    NamaSampel.setText(sampel.getTable().getValueAt(sampel.getTable().getSelectedRow(),1).toString());
-                }  
-                btnSampel.requestFocus();
-            }
-            @Override
-            public void windowIconified(WindowEvent e) {}
-            @Override
-            public void windowDeiconified(WindowEvent e) {}
-            @Override
-            public void windowActivated(WindowEvent e) {}
-            @Override
-            public void windowDeactivated(WindowEvent e) {}
-        });
-        
-        sampel.getTable().addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                    sampel.dispose();
-                }                
-            }
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        sampel.isCek();
-        sampel.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        sampel.setLocationRelativeTo(internalFrame1);
+        if (sampel == null || !sampel.isDisplayable()) {
+            sampel=new LabKeslingCariMasterSampelBakuMutu(null,false);
+            sampel.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            sampel.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    if(sampel.getTable().getSelectedRow()!= -1){
+                        KodeSampel.setText(sampel.getTable().getValueAt(sampel.getTable().getSelectedRow(),0).toString());
+                        NamaSampel.setText(sampel.getTable().getValueAt(sampel.getTable().getSelectedRow(),1).toString());
+                    }
+                    btnSampel.requestFocus();
+                    sampel=null;
+                }
+            });
+
+            sampel.getTable().addKeyListener(new KeyListener() {
+                @Override
+                public void keyTyped(KeyEvent e) {}
+                @Override
+                public void keyPressed(KeyEvent e) {
+                    if(e.getKeyCode()==KeyEvent.VK_SPACE){
+                        sampel.dispose();
+                    }
+                }
+                @Override
+                public void keyReleased(KeyEvent e) {}
+            });
+            sampel.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            sampel.setLocationRelativeTo(internalFrame1);
+        }
+        if (sampel == null) return;
+        if (!sampel.isVisible()) {
+            sampel.isCek();
+        }
+
+        if (sampel.isVisible()) {
+            sampel.toFront();
+            return;
+        }
         sampel.setVisible(true);
     }//GEN-LAST:event_btnSampelActionPerformed
 

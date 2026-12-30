@@ -407,9 +407,15 @@ public class PerpustakaanDenda extends javax.swing.JDialog {
         }else if(BesarDenda.getText().trim().equals("")){
             Valid.textKosong(BesarDenda,"Besarnya Denda");
         }else{
-            Sequel.menyimpan("perpustakaan_denda","'"+KodeDenda.getText()+"','"+NmDenda.getText()+"','"+BesarDenda.getText()+"'","Kode Denda");
-            runBackground(() ->tampil());
-            emptTeks();
+            if(Sequel.menyimpantf("perpustakaan_denda","?,?,?","Kode Denda",3,new String[]{
+                KodeDenda.getText(),NmDenda.getText(),BesarDenda.getText()
+            })==true){
+                tabMode.addRow(new Object[]{
+                    KodeDenda.getText(),NmDenda.getText(),BesarDenda.getText()
+                });
+                LCount.setText(""+tabMode.getRowCount());
+                emptTeks();
+            }
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 
@@ -433,8 +439,8 @@ public class PerpustakaanDenda extends javax.swing.JDialog {
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
         Valid.hapusTable(tabMode,KodeDenda,"perpustakaan_denda","kode_denda");
-        runBackground(() ->tampil());
         emptTeks();
+        runBackground(() ->tampil());
 }//GEN-LAST:event_BtnHapusActionPerformed
 
     private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
@@ -664,7 +670,7 @@ public class PerpustakaanDenda extends javax.swing.JDialog {
         BesarDenda.setText("0");
         TCari.setText("");
         KodeDenda.requestFocus();
-        Valid.autoNomer(tabMode,"JD",3,KodeDenda);
+        Valid.autoNomer("perpustakaan_denda","JD",3,KodeDenda);
         KodeDenda.requestFocus();
     }
 

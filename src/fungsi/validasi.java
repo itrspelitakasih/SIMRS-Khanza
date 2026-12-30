@@ -94,11 +94,13 @@ public final class validasi {
 
     public void autoNomer(String tabel,String strAwal,Integer pnj,javax.swing.JTextField teks){
         try {
-            ps=connect.prepareStatement("select * from "+tabel);
+            ps=connect.prepareStatement("select count(*) from "+tabel);
             try{
                rs=ps.executeQuery();
-               rs.last();
-               s=Integer.toString(rs.getRow()+1);
+               s="1";
+               if(rs.next()){
+                   s=Integer.toString(rs.getInt(1)+1);
+               }
                j=s.length();
                s1="";
                for(i = 1;i<=pnj-j;i++){
@@ -737,42 +739,18 @@ public final class validasi {
     }
     
     @SuppressWarnings("empty-statement")
-    public void MyReportPDF2(String reportName,String reportDirName,String judul,Map parameters){
-        Properties systemProp = System.getProperties();
-
-        // Ambil current dir
-        String currentDir = systemProp.getProperty("user.dir");
-
-        File dir = new File(currentDir);
-
-        File fileRpt;
-        String fullPath = "";
-        if (dir.isDirectory()) {
-            String[] isiDir = dir.list();
-            for (String iDir : isiDir) {
-                fileRpt = new File(currentDir + File.separatorChar + iDir + File.separatorChar + reportDirName + File.separatorChar + reportName);
-                if (fileRpt.isFile()) { // Cek apakah file RptMaster.jasper ada
-                    fullPath = fileRpt.toString();
-                    System.out.println("Found Report File at : " + fullPath);
-                } // end if
-            } // end for i
-        } // end if
-
+    public boolean MyReportPDF2(String reportName,String reportDirName,String judul,Map parameters){
+        boolean berhasil=false;
         try {
-            try (Statement stm = connect.createStatement()) {
-                try {
-                    File f = new File("./"+reportDirName+"/"+reportName.replaceAll("jasper","pdf")); 
-                    String namafile="./"+reportDirName+"/"+reportName;
-                    JasperPrint jasperPrint = JasperFillManager.fillReport(namafile, parameters, connect);
-                    JasperExportManager.exportReportToPdfFile(jasperPrint,"./"+reportDirName+"/"+reportName.replaceAll("jasper","pdf"));
-                } catch (Exception rptexcpt) {
-                    System.out.println("Report Can't view because : " + rptexcpt);
-                    JOptionPane.showMessageDialog(null,"Report Can't view because : "+ rptexcpt);
-                }
-            }
-        } catch (Exception e) {
-            System.out.println(e);
+            String namafile="./"+reportDirName+"/"+reportName;
+            JasperPrint jasperPrint = JasperFillManager.fillReport(namafile, parameters, connect);
+            JasperExportManager.exportReportToPdfFile(jasperPrint,"./"+reportDirName+"/"+reportName.replaceAll("jasper","pdf"));
+            berhasil=true;
+        } catch (Exception rptexcpt) {
+            System.out.println("Report Can't view because : " + rptexcpt);
+            JOptionPane.showMessageDialog(null,"Report Can't view because : "+ rptexcpt);
         }
+        return berhasil;
     }
     
     @SuppressWarnings("empty-statement")
@@ -919,6 +897,34 @@ public final class validasi {
         } catch (Exception e) {
             System.out.println(e);
         }
+    }
+
+    public boolean MyReportqryPDF2(String reportName,String reportDirName,String judul,String qry,Map parameters){
+        boolean berhasil=false;
+        try {
+            ps=connect.prepareStatement(qry);
+            try {
+                String namafile="./"+reportDirName+"/"+reportName;
+                rs=ps.executeQuery();
+                JRResultSetDataSource rsdt = new JRResultSetDataSource(rs);
+                JasperPrint jasperPrint = JasperFillManager.fillReport(namafile, parameters,rsdt);
+                JasperExportManager.exportReportToPdfFile(jasperPrint,"./"+reportDirName+"/"+reportName.replaceAll("jasper","pdf"));
+                berhasil=true;
+            } catch (Exception rptexcpt) {
+                System.out.println("Report Can't view because : " + rptexcpt);
+                JOptionPane.showMessageDialog(null,"Report Can't view because : "+ rptexcpt);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps!=null){
+                    ps.close();
+                }
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+        return berhasil;
     }
 
     
@@ -1283,7 +1289,8 @@ public final class validasi {
         }
     }
     
-    public void panggilUrl(String url){
+    public void panggilUrl(String urlasli){
+        String url=koneksiDB.ENKRIPSIURLHYBRIDWEB(urlasli);
         String os = System.getProperty("os.name").toLowerCase();
         Runtime rt = Runtime.getRuntime();                                
         try{ 
@@ -1295,7 +1302,7 @@ public final class validasi {
                 String[] browsers = {"x-www-browser","epiphany", "firefox", "mozilla", "konqueror","chrome","chromium","netscape","opera","links","lynx","midori"};
                 // Build a command string which looks like "browser1 "url" || browser2 "url" ||..."
                 StringBuilder cmd = new StringBuilder();
-                for(i=0; i<browsers.length; i++) cmd.append(i==0  ? "" : " || ").append(browsers[i]).append(" \"").append("http://").append(koneksiDB.HOSTHYBRIDWEB()+":"+koneksiDB.PORTWEB()).append("/").append(koneksiDB.HYBRIDWEB()).append("/").append(url).append( "\" ");
+                for(i=0; i<browsers.length; i++) cmd.append(i==0  ? "" : " || ").append(browsers[i]).append(" \"").append("http://").append(koneksiDB.HOSTHYBRIDWEB()).append(":").append(koneksiDB.PORTWEB()).append("/").append(koneksiDB.HYBRIDWEB()).append("/").append(url).append( "\" ");
                 rt.exec(new String[] { "sh", "-c", cmd.toString() });
             } 
         }catch (Exception e){
@@ -1303,7 +1310,8 @@ public final class validasi {
         } 
     }
     
-    public void panggilUrl2(String url){
+    public void panggilUrl2(String urlasli){
+        String url=koneksiDB.ENKRIPSIURLHYBRIDWEB(urlasli);
         String os = System.getProperty("os.name").toLowerCase();
         Runtime rt = Runtime.getRuntime();                                
         try{ 
@@ -1401,6 +1409,10 @@ public final class validasi {
     
     public void SetTgl2(JDateTimePicker dtp,String tgl){            
         try {
+           if(tgl.replaceAll("'","").matches("[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}")){ // kolom tanggal tanpa jam, jangan jatuh ke tanggal hari ini
+               SetTgl(dtp,tgl);
+               return;
+           }
            Date dtpa = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(tgl.replaceAll("'",""));
            dtp.setDate(dtpa);
         } catch (ParseException ex) {
@@ -1531,6 +1543,7 @@ public final class validasi {
     }
     
     public String terbilang(double angka){
+        angka=Math.floor(angka);
         if(angka<12)
         {
           return nomina[(int)angka];
@@ -1569,6 +1582,16 @@ public final class validasi {
         if(angka >= 1000000 && angka <=999999999)
         {
             return terbilang((int)angka/1000000)+" juta "+ terbilang(angka%1000000);
+        }
+        
+        if(angka >= 1000000000 && angka <1000000000000.0)
+        {
+            return terbilang((long)(angka/1000000000))+" milyar "+ terbilang(angka%1000000000);
+        }
+        
+        if(angka >= 1000000000000.0)
+        {
+            return terbilang((long)(angka/1000000000000.0))+" triliun "+ terbilang(angka%1000000000000.0);
         }
         
         return "";

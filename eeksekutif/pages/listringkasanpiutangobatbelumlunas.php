@@ -1,3 +1,8 @@
+<?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
 <div class="block-header">
     <h2><center>PIUTANG OBAT BELUM LUNAS</center></h2>
 </div>
@@ -63,9 +68,6 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
 <script>
 $(function() {
     var dataLinePasien = <?= json_encode($dataLinePasien) ?>;

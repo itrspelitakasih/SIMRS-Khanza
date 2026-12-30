@@ -1,16 +1,16 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
     $perusahaan   = validTeks4(encrypt_decrypt($_SESSION["ses_emcu"],"d"),20);
     $nm_pasien    = "";
     $no_rkm_medis = "";
-    $iyem         = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem         = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem         = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["no_rkm_medis"])) {
-        $nm_pasien    = $iyem["nm_pasien"];
-        $no_rkm_medis = $iyem["no_rkm_medis"];
+        $nm_pasien    = validTeks(isset($iyem["nm_pasien"])?$iyem["nm_pasien"]:"");
+        $no_rkm_medis = validTeks($iyem["no_rkm_medis"]);
     }else{
         exit(header("Location:../index.php"));
     }
@@ -61,4 +61,3 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>

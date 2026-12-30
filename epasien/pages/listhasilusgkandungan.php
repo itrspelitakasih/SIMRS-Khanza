@@ -1,9 +1,9 @@
 <?php
-    if(strpos($_SERVER['REQUEST_URI'],"pages")){
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
         exit(header("Location:../index.php"));
     }
     
-    $iyem = trim(isset($_GET['iyem']))?trim($_GET['iyem']):NULL;
+    $iyem = isset($_GET['iyem'])?trim($_GET['iyem']):NULL;
     $iyem = json_decode(encrypt_decrypt($iyem,"d"),true); 
     if (isset($iyem["norawat"])) {
         $norawat    = validTeks3($iyem["norawat"],20);
@@ -117,7 +117,7 @@
                 "select hasil_pemeriksaan_usg_gambar.photo from hasil_pemeriksaan_usg_gambar where hasil_pemeriksaan_usg_gambar.no_rawat='".$norawat."'"
             );
             if($rsquerygambarusg= mysqli_fetch_array($querygambarusg)){
-                $src = 'data: image/jpeg;base64,'.base64_encode(file_get_contents("http://".host()."/webapps/hasilpemeriksaanusg/".$rsquerygambarusg["photo"]));
+                $src = 'data: image/jpeg;base64,'.base64_encode((string)@file_get_contents("http://".host()."/webapps/hasilpemeriksaanusg/".$rsquerygambarusg["photo"]));
                 echo "              <tr>
                                         <td valign='middle' colspan='3'><img alt='Gambar USG' src='$src' width='100%' height='500px'/></td>
                                     </tr>";

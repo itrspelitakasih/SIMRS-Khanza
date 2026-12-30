@@ -327,7 +327,7 @@ public final class DlgMCU extends javax.swing.JDialog {
         "tagihan_obat_langsung","resep_luar","surat_bebas_tbc","surat_buta_warna",
         "surat_bebas_tato","tambahan_biaya","ubah_penjab","uji_fungsi_kfr",
         "satu_sehat_clinicalimpression","satu_sehat_condition","satu_sehat_diagnosticreport_lab","satu_sehat_diagnosticreport_lab_mb",
-        "satu_sehat_diagnosticreport_radiologi","satu_sehat_diet","satu_sehat_encounter","satu_sehat_episodeofcare",
+        "satu_sehat_diagnosticreport_radiologi","satu_sehat_diet","satu_sehat_encounter","satu_sehat_episodeofcare_anc",
         "satu_sehat_immunization","satu_sehat_medicationdispense","satu_sehat_observationttvbb","satu_sehat_observationttvgcs",
         "satu_sehat_observationttvkesadaran","satu_sehat_observationttvlp","satu_sehat_observationttvnadi","satu_sehat_observationttvrespirasi",
         "satu_sehat_observationttvspo2","satu_sehat_observationttvsuhu","satu_sehat_observationttvtb","satu_sehat_observationttvtensi",

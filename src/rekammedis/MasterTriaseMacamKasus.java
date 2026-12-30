@@ -379,9 +379,15 @@ public class MasterTriaseMacamKasus extends javax.swing.JDialog {
         }else if(TNm.getText().trim().equals("")){
             Valid.textKosong(TNm,"Macam Kasus");
         }else{
-            Sequel.menyimpan("master_triase_macam_kasus","'"+TKd.getText()+"','"+TNm.getText()+"'","Kode");
-            runBackground(() ->tampil());
-            emptTeks();
+            if(Sequel.menyimpantf("master_triase_macam_kasus","?,?","Kode",2,new String[]{
+                TKd.getText(),TNm.getText()
+            })==true){
+                tabMode.addRow(new Object[]{
+                    TKd.getText(),TNm.getText()
+                });
+                LCount.setText(""+tabMode.getRowCount());
+                emptTeks();
+            }
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 
@@ -629,7 +635,7 @@ public class MasterTriaseMacamKasus extends javax.swing.JDialog {
         TNm.setText("");
         TCari.setText("");
         TKd.requestFocus();
-        Valid.autoNomer(tabMode,"",3,TKd);
+        Valid.autoNomer("master_triase_macam_kasus","",3,TKd);
         TKd.requestFocus();
     }
 

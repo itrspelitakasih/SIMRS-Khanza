@@ -524,8 +524,10 @@ public final class DlgBarcodeRalan extends javax.swing.JDialog {
     private void NoRawatKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NoRawatKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_ENTER){
             setNoRm(NoRawat.getText());
-            runBackground(() ->tampiltindakan());
-            runBackground(() ->tampilobat());
+            runBackground(() ->{
+                tampiltindakan();
+                tampilobat();
+            });
         }
     }//GEN-LAST:event_NoRawatKeyPressed
 
@@ -982,8 +984,6 @@ public final class DlgBarcodeRalan extends javax.swing.JDialog {
                 public void changedUpdate(DocumentEvent e) {
                     if(TCariObat.getText().length()>2){
                         runBackground(() ->tampilobat());
-                    }if(TCariObat.getText().length()>2){
-                        runBackground(() ->tampilobat());
                     }
                 }
             });
@@ -1225,7 +1225,7 @@ public final class DlgBarcodeRalan extends javax.swing.JDialog {
         kolomHargaTetap="ralan";
         TCariTindakan.requestFocus();
         
-        bangsal=Sequel.cariIsi("select kd_bangsal from set_depo_ralan where kd_poli=?",Sequel.cariIsi("select reg_periksa.kd_poli from reg_periksa where reg_periksa.no_rawat=?",norwt));
+        bangsal=Sequel.cariIsi("select kd_bangsal from set_depo_ralan where kd_poli=?",this.kd_poli);
         if(bangsal.equals("")){
             if(lokasidepoutama.getDepoDefault().equals("")){
                 lokasidepoutama.SetLokasiDepoUtama();

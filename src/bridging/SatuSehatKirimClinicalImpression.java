@@ -458,60 +458,57 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         try{
             htmlContent = new StringBuilder();
-            htmlContent.append(
-                "<tr class='isi2'>"+
-                    "<td valign='top' colspan='19' align='center'>"+
-                        "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                        akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                        akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                        "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT CLINICAL IMPRESSION<br><br></font>"+
-                    "</td>"+
-                "</tr>"+
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Rawat</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Lanjut</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Pulang</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keluhan/Subjek/Objek</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Asesmen/Clinical Impression</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas/Dokter/Praktisi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Praktisi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ICD 10</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Penyakit</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Condition</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Clinicial Impression</b></td>"+
-                "</tr>"
-            );
+            htmlContent.append("<tr class='isi2'>").
+                            append("<td valign='top' colspan='19' align='center'>").
+                                append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                append("<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT CLINICAL IMPRESSION<br><br></font>").
+                            append("</td>").
+                        append("</tr>").
+                        append("<tr class='isi'>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Rawat</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Lanjut</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Pulang</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Keluhan/Subjek/Objek</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Asesmen/Clinical Impression</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas/Dokter/Praktisi</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Praktisi</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Jam</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ICD 10</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Penyakit</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Condition</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Clinicial Impression</b></td>").
+                        append("</tr>");
             for (i = 0; i < tabMode.getRowCount(); i++) {
-                htmlContent.append(
-                    "<tr class='isi'>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,1).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,2).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,3).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,4).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,5).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,6).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,7).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,8).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,9).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,10).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,11).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,12).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,13).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,14).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,15).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,16).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,17).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,18).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,19).toString()+"</td>"+
-                    "</tr>");
+                htmlContent.append("<tr class='isi'>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,1).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,2).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,3).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,4).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,5).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,6).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,7).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,8).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,9).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,10).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,11).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,12).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,13).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,14).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,15).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,16).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,17).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,18).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,19).toString()).append("</td>").
+                            append("</tr>");
             }
             LoadHTML.setText(
                 "<html>"+
@@ -649,21 +646,21 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
                         json = "{" +
                                     "\"resourceType\": \"ClinicalImpression\"," +
                                     "\"status\": \"completed\"," +
-                                    "\"description\" : \""+tbObat.getValueAt(i,10).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ") +"\"," +
+                                    "\"description\" : \""+tbObat.getValueAt(i,10).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"," +
                                     "\"subject\" : {"+
                                        "\"reference\" : \"Patient/"+idpasien+"\","+
-                                       "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\""+
+                                       "\"display\" : \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                     "},"+
                                     "\"encounter\" : { " +
                                       "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,9).toString()+"\","+
-                                      "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
+                                      "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+" pada tanggal "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                     "},"+
                                     "\"effectiveDateTime\": \""+tbObat.getValueAt(i,14).toString()+"T"+tbObat.getValueAt(i,15).toString()+"+07:00\"," +
                                     "\"date\": \""+tbObat.getValueAt(i,14).toString()+"T"+tbObat.getValueAt(i,15).toString()+"+07:00\"," +
                                     "\"assessor\" : {"+
                                       "\"reference\" : \"Practitioner/"+iddokter+"\""+
                                     "},"+
-                                    "\"summary\" : \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\","+
+                                    "\"summary\" : \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\","+
                                     "\"finding\": [" +
                                         "{" +
                                             "\"itemCodeableConcept\": {"+
@@ -671,7 +668,7 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
                                                     "{"+
                                                         "\"system\": \"http://hl7.org/fhir/sid/icd-10\","+
                                                         "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\","+
-                                                        "\"display\": \""+tbObat.getValueAt(i,17).toString()+"\""+
+                                                        "\"display\": \""+tbObat.getValueAt(i,17).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                                     "}"+
                                                 "]"+
                                             "},"+
@@ -743,21 +740,21 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
                                     "\"resourceType\": \"ClinicalImpression\"," +
                                     "\"id\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
                                     "\"status\": \"completed\"," +
-                                    "\"description\" : \""+tbObat.getValueAt(i,10).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
+                                    "\"description\" : \""+tbObat.getValueAt(i,10).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\"," +
                                     "\"subject\" : {"+
                                        "\"reference\" : \"Patient/"+idpasien+"\","+
-                                       "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\""+
+                                       "\"display\" : \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                     "},"+
                                     "\"encounter\" : { " +
                                       "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,9).toString()+"\","+
-                                      "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
+                                      "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+" pada tanggal "+tbObat.getValueAt(i,1).toString().replace("\\", "/").replace("\"", "'")+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                     "},"+
                                     "\"effectiveDateTime\": \""+tbObat.getValueAt(i,14).toString()+"T"+tbObat.getValueAt(i,15).toString()+"+07:00\"," +
                                     "\"date\": \""+tbObat.getValueAt(i,14).toString()+"T"+tbObat.getValueAt(i,15).toString()+"+07:00\"," +
                                     "\"assessor\" : {"+
                                       "\"reference\" : \"Practitioner/"+iddokter+"\""+
                                     "},"+
-                                    "\"summary\" : \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\","+
+                                    "\"summary\" : \""+tbObat.getValueAt(i,11).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ").replace("\\", "/").replace("\"", "'")+"\","+
                                     "\"finding\": [" +
                                         "{" +
                                             "\"itemCodeableConcept\": {"+
@@ -765,7 +762,7 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
                                                     "{"+
                                                         "\"system\": \"http://hl7.org/fhir/sid/icd-10\","+
                                                         "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\","+
-                                                        "\"display\": \""+tbObat.getValueAt(i,17).toString()+"\""+
+                                                        "\"display\": \""+tbObat.getValueAt(i,17).toString().replace("\\", "/").replace("\"", "'")+"\""+
                                                     "}"+
                                                 "]"+
                                             "},"+
@@ -898,6 +895,9 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join satu_sehat_condition on satu_sehat_condition.no_rawat=reg_periksa.no_rawat and satu_sehat_condition.status='Ralan' "+
+                   "and satu_sehat_condition.kd_penyakit=(select diagnosa_pasien.kd_penyakit from diagnosa_pasien inner join satu_sehat_condition as kondisi "+
+                   "on kondisi.no_rawat=diagnosa_pasien.no_rawat and kondisi.kd_penyakit=diagnosa_pasien.kd_penyakit and kondisi.status=diagnosa_pasien.status "+
+                   "where diagnosa_pasien.no_rawat=reg_periksa.no_rawat and diagnosa_pasien.status='Ralan' order by diagnosa_pasien.prioritas limit 1) "+
                    "inner join penyakit on penyakit.kd_penyakit=satu_sehat_condition.kd_penyakit "+
                    "inner join pemeriksaan_ralan on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik "+
@@ -951,6 +951,9 @@ public final class SatuSehatKirimClinicalImpression extends javax.swing.JDialog 
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
                    "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join satu_sehat_condition on satu_sehat_condition.no_rawat=reg_periksa.no_rawat and satu_sehat_condition.status='Ranap' "+
+                   "and satu_sehat_condition.kd_penyakit=(select diagnosa_pasien.kd_penyakit from diagnosa_pasien inner join satu_sehat_condition as kondisi "+
+                   "on kondisi.no_rawat=diagnosa_pasien.no_rawat and kondisi.kd_penyakit=diagnosa_pasien.kd_penyakit and kondisi.status=diagnosa_pasien.status "+
+                   "where diagnosa_pasien.no_rawat=reg_periksa.no_rawat and diagnosa_pasien.status='Ranap' order by diagnosa_pasien.prioritas limit 1) "+
                    "inner join penyakit on penyakit.kd_penyakit=satu_sehat_condition.kd_penyakit "+
                    "inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik "+

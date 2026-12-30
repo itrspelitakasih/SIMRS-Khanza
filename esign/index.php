@@ -1,4 +1,5 @@
 <?php
+    header_remove("X-Powered-By");
     header("X-Robots-Tag: noindex", true);
     header("Access-Control-Allow-Origin: *");
     header("Content-Type: application/json");
@@ -17,7 +18,7 @@
     if(!empty($url[0])){
         if ($method == 'POST') {
             if ((!empty($header['username'])) && (!empty($header['password'])) && (!empty($header['url']))) {
-                if(strpos($header['username'],"'")||strpos($header['username'],"\\")){
+                if((strpos($header['username'],"'")!==false)||(strpos($header['username'],"\\")!==false)){
                     $response = array(
                         'metadata' => array(
                             'message' => 'username salah..!!',
@@ -25,7 +26,7 @@
                         )
                     );
                     http_response_code(201);
-                }else if(strpos($header['password'],"'")||strpos($header['password'],"\\")){
+                }else if((strpos($header['password'],"'")!==false)||(strpos($header['password'],"\\")!==false)){
                     $response = array(
                         'metadata' => array(
                             'message' => 'password salah..!!',
@@ -33,7 +34,7 @@
                         )
                     );
                     http_response_code(201);
-                }else if(strpos($header['url'],"'")||strpos($header['url'],"\\")){
+                }else if((strpos($header['url'],"'")!==false)||(strpos($header['url'],"\\")!==false)){
                     $response = array(
                         'metadata' => array(
                             'message' => 'url salah..!!',
@@ -85,7 +86,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['passphrase'],"'")||strpos($decode['passphrase'],"\\")){
+                        }else if((strpos($decode['passphrase'],"'")!==false)||(strpos($decode['passphrase'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format passphrase tidak sesuai',
@@ -101,7 +102,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['tampilan'],"'")||strpos($decode['tampilan'],"\\")){
+                        }else if((strpos($decode['tampilan'],"'")!==false)||(strpos($decode['tampilan'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format tampilan tidak sesuai',
@@ -125,7 +126,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['image'],"'")||strpos($decode['image'],"\\")){
+                        }else if((strpos($decode['image'],"'")!==false)||(strpos($decode['image'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format image tidak sesuai',
@@ -149,7 +150,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['linkQR'],"'")||strpos($decode['linkQR'],"\\")){
+                        }else if((strpos($decode['linkQR'],"'")!==false)||(strpos($decode['linkQR'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format linkQR tidak sesuai',
@@ -165,7 +166,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['width'],"'")||strpos($decode['width'],"\\")){
+                        }else if((strpos($decode['width'],"'")!==false)||(strpos($decode['width'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format width tidak sesuai',
@@ -181,7 +182,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['height'],"'")||strpos($decode['height'],"\\")){
+                        }else if((strpos($decode['height'],"'")!==false)||(strpos($decode['height'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format height tidak sesuai',
@@ -197,7 +198,7 @@
                                 )
                             );
                             http_response_code(201);
-                        }else if(strpos($decode['tag_koordinat'],"'")||strpos($decode['tag_koordinat'],"\\")){
+                        }else if((strpos($decode['tag_koordinat'],"'")!==false)||(strpos($decode['tag_koordinat'],"\\")!==false)){
                             $response = array(
                                 'metadata' => array(
                                     'message' => 'format tag_koordinat tidak sesuai',
@@ -226,15 +227,15 @@
                             if ($_FILES['file']['error'] === UPLOAD_ERR_OK) {
                                 $file          = $_FILES['file']['tmp_name'];
                                 $nik           = validTeks($decode['nik']);
-                                $passphrase    = validTeks($decode['passphrase']);
+                                $passphrase    = $decode['passphrase'];
                                 $tampilan      = validTeks($decode['tampilan']);
                                 $image         = validTeks($decode['image']);
                                 $linkQR        = validTeks($decode['linkQR']);
                                 $width         = validTeks($decode['width']);
                                 $height        = validTeks($decode['height']);
                                 $tag_koordinat = validTeks($decode['tag_koordinat']);
-                                $username      = validTeks($header['username']);
-                                $password      = validTeks($header['password']);
+                                $username      = $header['username'];
+                                $password      = $header['password'];
                                 $url           = validTeks($header['url']);
                                 $data = array(
                                     'file' => curl_file_create($file, 'application/pdf', $_FILES['file']['name']),
@@ -250,6 +251,7 @@
 
                                 $ch = curl_init();
                                 curl_setopt($ch, CURLOPT_URL, $url);
+                                curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
                                 curl_setopt($ch, CURLOPT_POST, true);
                                 curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
                                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -272,11 +274,11 @@
                                 } else {
                                     $response = array(
                                         'metadata' => array(
-                                            'message' => htmlspecialchars($response),
-                                            'code' => $http_code
+                                            'message' => ($http_code==0?curl_error($ch):htmlspecialchars($response)),
+                                            'code' => ($http_code==0?201:$http_code)
                                         )
                                     );
-                                    http_response_code($http_code);
+                                    http_response_code(($http_code==0?201:$http_code));
                                 }
 
                                 curl_close($ch);

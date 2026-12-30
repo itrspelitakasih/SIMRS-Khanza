@@ -31,6 +31,7 @@ import org.springframework.security.crypto.codec.Base64;
 import org.springframework.web.client.RestTemplate;
 
 public class ApiMEDQLAB {        
+    private RestTemplate rest;
     private Connection koneksi=koneksiDB.condb();
     private String Consid,Secretkey;
     private PreparedStatement ps,ps2,ps3;
@@ -230,7 +231,8 @@ public class ApiMEDQLAB {
                     "permintaan_lab.informasi_tambahan,permintaan_lab.diagnosa_klinis from permintaan_lab "+
                     "inner join reg_periksa inner join pasien inner join dokter inner join bangsal inner join kamar inner join kamar_inap inner join penjab  "+
                     "on permintaan_lab.no_rawat=reg_periksa.no_rawat and reg_periksa.no_rkm_medis=pasien.no_rkm_medis and reg_periksa.kd_pj=penjab.kd_pj "+
-                    "and permintaan_lab.dokter_perujuk=dokter.kd_dokter and kamar.kd_bangsal=bangsal.kd_bangsal and reg_periksa.no_rawat=kamar_inap.no_rawat and kamar_inap.kd_kamar=kamar.kd_kamar where "+
+                    "and permintaan_lab.dokter_perujuk=dokter.kd_dokter and kamar.kd_bangsal=bangsal.kd_bangsal and reg_periksa.no_rawat=kamar_inap.no_rawat and kamar_inap.kd_kamar=kamar.kd_kamar "+
+                    "and concat(kamar_inap.tgl_masuk,' ',kamar_inap.jam_masuk)=(select max(concat(terakhir.tgl_masuk,' ',terakhir.jam_masuk)) from kamar_inap as terakhir where terakhir.no_rawat=reg_periksa.no_rawat) where "+
                     "permintaan_lab.noorder=?");
              try {
                 ps.setString(1,nopermintaan);
@@ -467,21 +469,26 @@ public class ApiMEDQLAB {
         }
     }
     
-    public RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
-        SSLContext sslContext = SSLContext.getInstance("SSL");
-        javax.net.ssl.TrustManager[] trustManagers= {
-            new X509TrustManager() {
-                public X509Certificate[] getAcceptedIssuers() {return null;}
-                public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-                public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
-            }
-        };
-        sslContext.init(null,trustManagers , new SecureRandom());
-        SSLSocketFactory sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        Scheme scheme=new Scheme("https",443,sslFactory);
-        HttpComponentsClientHttpRequestFactory factory=new HttpComponentsClientHttpRequestFactory();
-        factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
-        return new RestTemplate(factory);
+    //koneksi dipakai ulang, sebelumnya setiap permintaan membuat HttpClient baru yang tidak pernah ditutup
+    public synchronized RestTemplate getRest() throws NoSuchAlgorithmException, KeyManagementException {
+        if(rest==null){
+            SSLContext sslContext = SSLContext.getInstance("SSL");
+            javax.net.ssl.TrustManager[] trustManagers= {
+                new X509TrustManager() {
+                    public X509Certificate[] getAcceptedIssuers() {return null;}
+                    public void checkServerTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                    public void checkClientTrusted(X509Certificate[] arg0, String arg1)throws CertificateException {}
+                }
+            };
+            sslContext.init(null,trustManagers , new SecureRandom());
+            SSLSocketFactory sslFactory=new SSLSocketFactory(sslContext,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
+            Scheme scheme=new Scheme("https",443,sslFactory);
+            HttpComponentsClientHttpRequestFactory factory=new HttpComponentsClientHttpRequestFactory();
+            factory.getHttpClient().getConnectionManager().getSchemeRegistry().register(scheme);
+            factory.getHttpClient().getParams().setParameter("http.protocol.cookie-policy","ignoreCookies");
+            rest=new RestTemplate(factory);
+        }
+        return rest;
     }
 
 }

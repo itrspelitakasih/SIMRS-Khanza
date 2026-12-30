@@ -1,4 +1,5 @@
 <?php
+    header_remove("X-Powered-By");
 
     $db_hostname    = "localhost";
     $db_username    = "root";
@@ -14,10 +15,23 @@
 
     function  bukakoneksi(){
      	global $db_hostname, $db_username, $db_password, $db_name;
-         $konektor=mysqli_connect($db_hostname,$db_username,$db_password)
-         or die ("<font color=red><h3>Not Connected ..!!</h3></font>");
-         $db_select=mysqli_select_db($konektor, $db_name)
-         or die("<font color=red><h3>Cannot chose database..!!</h3></font>". mysqli_error());
+         try{
+             $konektor=mysqli_connect($db_hostname,$db_username,$db_password);
+         }catch(mysqli_sql_exception $e){
+             $konektor=false;
+         }
+         if(!$konektor){
+             die("<font color=red><h3>Not Connected ..!!</h3></font>");
+         }
+         try{
+             $db_select=mysqli_select_db($konektor, $db_name);
+         }catch(mysqli_sql_exception $e){
+             $db_select=false;
+         }
+         if(!$db_select){
+             mysqli_close($konektor);
+             die("<font color=red><h3>Cannot chose database..!!</h3></font>");
+         }
 	return $konektor;
     }
      
@@ -28,13 +42,6 @@
 	$clean = mysqli_real_escape_string($konektor,$dirty);	
 	mysqli_close($konektor);
 	return preg_replace('/[^a-zA-Z0-9\s_,@. ]/', '',$clean);
-    }
-    
-    function mysql_safe_query($format) {
-        $args = array_slice(func_get_args(),1);
-        $args = array_map('mysql_safe_string',$args);
-        $query = vsprintf($format,$args);
-        return mysqli_query($query);
     }
     
     function validUrl($url){
@@ -324,8 +331,14 @@
 
     function bukaquery($sql){    
         $konektor=bukakoneksi();
-        $result=mysqli_query($konektor, $sql)
-        or die (/*mysqli_error($konektor).*/"hmmmmmmm.....??????????");
+        try{
+            $result=mysqli_query($konektor,$sql);
+        }catch(mysqli_sql_exception $e){
+            $result=false;
+        }
+        if(!$result){
+            die(/*mysqli_error($konektor).*/"hmmmmmmm.....??????????");
+        }
         mysqli_close($konektor);
         return $result;
     }
@@ -337,23 +350,39 @@
      
     function bukaquery2($sql){
         $konektor=bukakoneksi();
-        $result=mysqli_query($konektor,$sql);
+        try{
+            $result=mysqli_query($konektor,$sql);
+        }catch(mysqli_sql_exception $e){
+            $result=false;
+        }
         mysqli_close($konektor);
         return $result;
     }
 
     function bukainput($sql){
         $konektor=bukakoneksi();
-        $result=mysqli_query($konektor,$sql)
-        or die(/*mysqli_error().*/"<br/><font color=red><b>Gagal..!!</b>");
+        try{
+            $result=mysqli_query($konektor,$sql);
+        }catch(mysqli_sql_exception $e){
+            $result=false;
+        }
+        if(!$result){
+            die(/*mysqli_error().*/"<br/><font color=red><b>Gagal..!!</b>");
+        }
         mysqli_close($konektor);
         return $result;
     }
 
     function hapusinput($sql){
         $konektor=bukakoneksi();
-        $result=mysqli_query($konektor,$sql)
-        or die("<font color=red><b>Gagal</b>, Data masih dipakai di tabel lain !");
+        try{
+            $result=mysqli_query($konektor,$sql);
+        }catch(mysqli_sql_exception $e){
+            $result=false;
+        }
+        if(!$result){
+            die("<font color=red><b>Gagal</b>, Data masih dipakai di tabel lain !");
+        }
         mysqli_close($konektor);
         return $result;
     }
@@ -434,12 +463,6 @@
 
     function Zet($url){
          echo"<html><head><title></title><meta http-equiv='refresh' content='0;URL=$url'></head><body></body></html>";
-    }
-
-    function JurusKibasNaga(){
-        $id	= $_SERVER['REMOTE_ADDR'];
-        $sql = bukaquery("DELETE FROM tmp WHERE ID='$id'");
-        return $sql;
     }
 
 

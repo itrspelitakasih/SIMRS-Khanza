@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncaristokkeluar2 = $blnsekarang;
     $tglcaristokkeluar2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncaristokkeluar  = validTeks(trim(isset($_POST['tgl_cari_stokkeluar']))?substr($_POST['tgl_cari_stokkeluar'],6,4):$thnsekarang);
-        $blncaristokkeluar  = validTeks(trim(isset($_POST['tgl_cari_stokkeluar']))?substr($_POST['tgl_cari_stokkeluar'],3,2):$blnsekarang);
-        $tglcaristokkeluar  = validTeks(trim(isset($_POST['tgl_cari_stokkeluar']))?substr($_POST['tgl_cari_stokkeluar'],0,2):$tglsekarang);
-        $thncaristokkeluar2 = validTeks(trim(isset($_POST['tgl_cari_stokkeluar2']))?substr($_POST['tgl_cari_stokkeluar2'],6,4):$thnsekarang);
-        $blncaristokkeluar2 = validTeks(trim(isset($_POST['tgl_cari_stokkeluar2']))?substr($_POST['tgl_cari_stokkeluar2'],3,2):$blnsekarang);
-        $tglcaristokkeluar2 = validTeks(trim(isset($_POST['tgl_cari_stokkeluar2']))?substr($_POST['tgl_cari_stokkeluar2'],0,2):$tglsekarang);
+        $thncaristokkeluar  = validTeks(isset($_POST['tgl_cari_stokkeluar'])?substr($_POST['tgl_cari_stokkeluar'],6,4):$thnsekarang);
+        $blncaristokkeluar  = validTeks(isset($_POST['tgl_cari_stokkeluar'])?substr($_POST['tgl_cari_stokkeluar'],3,2):$blnsekarang);
+        $tglcaristokkeluar  = validTeks(isset($_POST['tgl_cari_stokkeluar'])?substr($_POST['tgl_cari_stokkeluar'],0,2):$tglsekarang);
+        $thncaristokkeluar2 = validTeks(isset($_POST['tgl_cari_stokkeluar2'])?substr($_POST['tgl_cari_stokkeluar2'],6,4):$thnsekarang);
+        $blncaristokkeluar2 = validTeks(isset($_POST['tgl_cari_stokkeluar2'])?substr($_POST['tgl_cari_stokkeluar2'],3,2):$blnsekarang);
+        $tglcaristokkeluar2 = validTeks(isset($_POST['tgl_cari_stokkeluar2'])?substr($_POST['tgl_cari_stokkeluar2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -189,11 +194,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieJumlah = <?= json_encode($dataPieJumlah) ?>;

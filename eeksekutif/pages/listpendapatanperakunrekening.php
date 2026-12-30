@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang         = date("Y-m-d");
     $thnsekarang      = substr($sekarang,0,4);
     $blnsekarang      = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncarirekening2 = $blnsekarang;
     $tglcarirekening2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncarirekening  = validTeks(trim(isset($_POST['tgl_cari_rekening']))?substr($_POST['tgl_cari_rekening'],6,4):$thnsekarang);
-        $blncarirekening  = validTeks(trim(isset($_POST['tgl_cari_rekening']))?substr($_POST['tgl_cari_rekening'],3,2):$blnsekarang);
-        $tglcarirekening  = validTeks(trim(isset($_POST['tgl_cari_rekening']))?substr($_POST['tgl_cari_rekening'],0,2):$tglsekarang);
-        $thncarirekening2 = validTeks(trim(isset($_POST['tgl_cari_rekening2']))?substr($_POST['tgl_cari_rekening2'],6,4):$thnsekarang);
-        $blncarirekening2 = validTeks(trim(isset($_POST['tgl_cari_rekening2']))?substr($_POST['tgl_cari_rekening2'],3,2):$blnsekarang);
-        $tglcarirekening2 = validTeks(trim(isset($_POST['tgl_cari_rekening2']))?substr($_POST['tgl_cari_rekening2'],0,2):$tglsekarang);
+        $thncarirekening  = validTeks(isset($_POST['tgl_cari_rekening'])?substr($_POST['tgl_cari_rekening'],6,4):$thnsekarang);
+        $blncarirekening  = validTeks(isset($_POST['tgl_cari_rekening'])?substr($_POST['tgl_cari_rekening'],3,2):$blnsekarang);
+        $tglcarirekening  = validTeks(isset($_POST['tgl_cari_rekening'])?substr($_POST['tgl_cari_rekening'],0,2):$tglsekarang);
+        $thncarirekening2 = validTeks(isset($_POST['tgl_cari_rekening2'])?substr($_POST['tgl_cari_rekening2'],6,4):$thnsekarang);
+        $blncarirekening2 = validTeks(isset($_POST['tgl_cari_rekening2'])?substr($_POST['tgl_cari_rekening2'],3,2):$blnsekarang);
+        $tglcarirekening2 = validTeks(isset($_POST['tgl_cari_rekening2'])?substr($_POST['tgl_cari_rekening2'],0,2):$tglsekarang);
     }
     
     $kategoriKosong = [
@@ -701,11 +706,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataPieAkun = <?= json_encode($dataPieAkun) ?>;

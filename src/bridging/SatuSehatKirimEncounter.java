@@ -49,7 +49,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
     private validasi Valid=new validasi();
     private Connection koneksi=koneksiDB.condb();
     private PreparedStatement ps;
-    private ResultSet rs;   
+    private ResultSet rs;
     private int i=0;
     private String link="",json="",iddokter="",idpasien="",idepisode="";
     private ApiSatuSehat api=new ApiSatuSehat();
@@ -58,11 +58,11 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
     private ObjectMapper mapper = new ObjectMapper();
     private JsonNode root;
     private JsonNode response;
-    private SatuSehatCekNIK cekViaSatuSehat=new SatuSehatCekNIK();  
-    private StringBuilder htmlContent;   
+    private SatuSehatCekNIK cekViaSatuSehat=new SatuSehatCekNIK();
+    private StringBuilder htmlContent;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private volatile boolean ceksukses = false; 
-    
+    private volatile boolean ceksukses = false;
+
     /** Creates new form DlgKamar
      * @param parent
      * @param modal */
@@ -86,9 +86,9 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                 return a;
              }
              Class[] types = new Class[] {
-                 java.lang.Boolean.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, 
-                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, 
-                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, 
+                 java.lang.Boolean.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class,
+                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class,
+                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class,
                  java.lang.String.class
              };
              @Override
@@ -139,15 +139,15 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
             }
         }
         tbObat.setDefaultRenderer(Object.class, new WarnaTable());
-        
+
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
-        
+
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
         } catch (Exception e) {
             System.out.println("Notif : "+e);
-        }  
-        
+        }
+
         HTMLEditorKit kit = new HTMLEditorKit();
         LoadHTML.setEditable(true);
         LoadHTML.setEditorKit(kit);
@@ -166,8 +166,8 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         Document doc = kit.createDefaultDocument();
         LoadHTML.setDocument(doc);
     }
-    
-    
+
+
 
     /** This method is called from within the constructor to
      * initialize the form.
@@ -446,52 +446,49 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         try{
             htmlContent = new StringBuilder();
-            htmlContent.append(
-                "<tr class='isi2'>"+
-                    "<td valign='top' colspan='15' align='center'>"+
-                        "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                        akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                        akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                        "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT ENCOUNTER<br><br></font>"+
-                    "</td>"+
-                "</tr>"+
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Dokter</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Dokter</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Dokter</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Poli</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Poli/Unit</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Lokasi Unit</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Rawat</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Lanjut</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Pulang</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>"+
-                "</tr>"
-            );
+            htmlContent.append("<tr class='isi2'>").
+                            append("<td valign='top' colspan='15' align='center'>").
+                                append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                                append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                                append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                                append("<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT ENCOUNTER<br><br></font>").
+                            append("</td>").
+                        append("</tr>").
+                        append("<tr class='isi'>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Dokter</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Dokter</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Dokter</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Kode Poli</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Poli/Unit</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Lokasi Unit</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Rawat</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Stts Lanjut</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Pulang</b></td>").
+                            append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>").
+                        append("</tr>");
             for (i = 0; i < tabMode.getRowCount(); i++) {
-                htmlContent.append(
-                    "<tr class='isi'>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,1).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,2).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,3).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,4).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,5).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,6).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,7).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,8).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,9).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,10).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,11).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,12).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,13).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,14).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,15).toString()+"</td>"+
-                    "</tr>");
+                htmlContent.append("<tr class='isi'>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,1).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,2).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,3).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,4).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,5).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,6).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,7).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,8).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,9).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,10).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,11).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,12).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,13).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,14).toString()).append("</td>").
+                                append("<td valign='top'>").append(tbObat.getValueAt(i,15).toString()).append("</td>").
+                            append("</tr>");
             }
             LoadHTML.setText(
                 "<html>"+
@@ -622,161 +619,8 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                 try {
                     iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,8).toString());
                     idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
-                    if(tbObat.getValueAt(i,10).toString().toLowerCase().contains("anc")){
-                        idepisode="";
-                        try{
-                            headers = new HttpHeaders();
-                            headers.setContentType(MediaType.APPLICATION_JSON);
-                            headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                            json = "{" +
-                                        "\"resourceType\": \"EpisodeOfCare\"," +
-                                        "\"identifier\": [" +
-                                            "{" +
-                                                "\"system\": \"http://sys-ids.kemkes.go.id/episode-of-care/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,2).toString()+"\"" +
-                                            "}" +
-                                        "]" +
-                                        "\"status\": \"active\"," +
-                                        "\"statusHistory\": [" +
-                                            "{" +
-                                                "\"status\": \"active\"," +
-                                                "\"period\": {" +
-                                                    "\"start\": \""+tbObat.getValueAt(i,1).toString()+"\"" +
-                                                "}" +
-                                            "}" +
-                                        "]," +
-                                        "\"type\": [" +
-                                            "{" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type\"," +
-                                                        "\"code\": \"ANC\"," +
-                                                        "\"display\": \"Antenatal Care\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}" +
-                                        "]," +
-                                        "\"patient\": {" +
-                                            "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
-                                        "}," +
-                                        "\"period\": {" +
-                                            "\"start\": \""+tbObat.getValueAt(i,1).toString()+"\"" +
-                                        "}," +
-                                        "\"managingOrganization\": {" +
-                                            "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
-                                        "}" +
-                                    "}";
-                            System.out.println("URL : "+link+"/EpisodeOfCare");
-                            System.out.println("Request JSON : "+json);
-                            requestEntity = new HttpEntity(json,headers);
-                            json=api.getRest().exchange(link+"/EpisodeOfCare", HttpMethod.POST, requestEntity, String.class).getBody();
-                            System.out.println("Result JSON : "+json);
-                            root = mapper.readTree(json);
-                            response = root.path("id");
-                            if(!response.asText().equals("")){
-                                idepisode=response.asText();
-                                Sequel.menyimpan("satu_sehat_episodeofcare","?,?","No.Rawat",2,new String[]{
-                                    tbObat.getValueAt(i,2).toString(),response.asText()
-                                });
-                            }
-                        }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+ApiSatuSehat.pesanError(e));
-                        }
-                        
-                        try{
-                            headers = new HttpHeaders();
-                            headers.setContentType(MediaType.APPLICATION_JSON);
-                            headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                            json = "{" +
-                                        "\"resourceType\": \"Encounter\"," +
-                                        "\"status\": \"arrived\"," +
-                                        "\"class\": {" +
-                                            "\"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\"," +
-                                            "\"code\": \""+(tbObat.getValueAt(i,13).toString().equals("Ralan")?"AMB":"IMP")+"\"," +
-                                            "\"display\": \""+(tbObat.getValueAt(i,13).toString().equals("Ralan")?"ambulatory":"inpatient encounter")+"\"" +
-                                        "}," +
-                                        "\"subject\": {" +
-                                            "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
-                                        "}," +
-                                        "\"participant\": [" +
-                                            "{" +
-                                                "\"type\": [" +
-                                                    "{" +
-                                                        "\"coding\": [" +
-                                                            "{" +
-                                                                "\"system\": \"http://terminology.hl7.org/CodeSystem/v3-ParticipationType\"," +
-                                                                "\"code\": \"ATND\"," +
-                                                                "\"display\": \"attender\"" +
-                                                            "}" +
-                                                        "]" +
-                                                    "}" +
-                                                "]," +
-                                                "\"individual\": {" +
-                                                    "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
-                                                "}" +
-                                            "}" +
-                                        "]," +
-                                        "\"period\": {" +
-                                            "\"start\": \""+tbObat.getValueAt(i,1).toString()+"\"" +
-                                        "}," +
-                                        "\"location\": [" +
-                                            "{" +
-                                                "\"location\": {" +
-                                                    "\"reference\": \"Location/"+tbObat.getValueAt(i,11).toString()+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
-                                                "}" +
-                                            "}" +
-                                        "]," +
-                                        "\"statusHistory\": [" +
-                                            "{" +
-                                                "\"status\": \"arrived\"," +
-                                                "\"period\": {" +
-                                                    "\"start\": \""+tbObat.getValueAt(i,1).toString()+"\"," +
-                                                    "\"end\": \""+tbObat.getValueAt(i,14).toString()+"\"" +
-                                                "}" +
-                                            "}" +
-                                        "]," +
-                                        "\"serviceProvider\": {" +
-                                            "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
-                                        "}," +
-                                        "\"episodeOfCare\": [" +
-                                            "{" +
-                                                "\"reference\": \"EpisodeOfCare/"+idepisode+"\"" +
-                                            "}" +
-                                        "],"+
-                                        "\"identifier\": [" +
-                                            "{" +
-                                                "\"system\": \"http://sys-ids.kemkes.go.id/encounter/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,2).toString()+"\"" +
-                                            "}," +
-                                            "{" +
-                                                "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\"," +
-                                                "\"value\": \"K1A\"" +
-                                            "}"+
-                                        "]" +
-                                    "}";
-                            System.out.println("URL : "+link+"/Encounter");
-                            System.out.println("Request JSON : "+json);
-                            requestEntity = new HttpEntity(json,headers);
-                            json=api.getRest().exchange(link+"/Encounter", HttpMethod.POST, requestEntity, String.class).getBody();
-                            System.out.println("Result JSON : "+json);
-                            root = mapper.readTree(json);
-                            response = root.path("id");
-                            if(!response.asText().equals("")){
-                                if(Sequel.menyimpantf2("satu_sehat_encounter","?,?","No.Rawat",2,new String[]{
-                                    tbObat.getValueAt(i,2).toString(),response.asText()
-                                })==true){
-                                    tbObat.setValueAt(response.asText(),i,15);
-                                    tbObat.setValueAt(false,i,0);
-                                }
-                            }
-                        }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+ApiSatuSehat.pesanError(e));
-                        }
-                    }else if(tbObat.getValueAt(i,9).toString().matches("UGD|UGD-K|IGDK")){
+                    episodeofcare(tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,10).toString(),tbObat.getValueAt(i,4).toString(),tbObat.getValueAt(i,1).toString());
+                    if(tbObat.getValueAt(i,9).toString().matches("UGD|UGD-K|IGDK")){
                         try{
                             headers = new HttpHeaders();
                             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -791,7 +635,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"participant\": [" +
                                             "{" +
@@ -808,7 +652,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                                 "]," +
                                                 "\"individual\": {" +
                                                     "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -819,7 +663,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                             "{" +
                                                 "\"location\": {" +
                                                     "\"reference\": \"Location/"+tbObat.getValueAt(i,11).toString()+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -959,7 +803,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"participant\": [" +
                                             "{" +
@@ -976,7 +820,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                                 "]," +
                                                 "\"individual\": {" +
                                                     "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -987,7 +831,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                             "{" +
                                                 "\"location\": {" +
                                                     "\"reference\": \"Location/"+tbObat.getValueAt(i,11).toString()+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -1003,11 +847,13 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                         "\"serviceProvider\": {" +
                                             "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                         "}," +
+                                        (idepisode.equals("")?"":"\"episodeOfCare\": [{\"reference\": \"EpisodeOfCare/"+idepisode+"\"}],") +
                                         "\"identifier\": [" +
                                             "{" +
                                                 "\"system\": \"http://sys-ids.kemkes.go.id/encounter/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                 "\"value\": \""+tbObat.getValueAt(i,2).toString()+"\"" +
                                             "}" +
+                                            (idepisode.equals("")?"":",{\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\",\"value\": \"K1A\"}") +
                                         "]" +
                                     "}";
                             System.out.println("URL : "+link+"/Encounter");
@@ -1054,6 +900,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                 try {
                     iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,8).toString());
                     idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
+                    episodeofcare(tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,10).toString(),tbObat.getValueAt(i,4).toString(),tbObat.getValueAt(i,1).toString());
                     if(tbObat.getValueAt(i,9).toString().matches("UGD|UGD-K|IGDK")){
                         try{
                             headers = new HttpHeaders();
@@ -1068,7 +915,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                                 "\"value\": \""+tbObat.getValueAt(i,2).toString()+"\"" +
                                             "}" +
                                         "]," +
-                                        "\"status\": \"arrived\"," +
+                                        "\"status\": \"finished\"," +
                                         "\"class\": {" +
                                             "\"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\"," +
                                             "\"code\": \"EMER\"," +
@@ -1076,7 +923,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"participant\": [" +
                                             "{" +
@@ -1093,7 +940,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                                 "]," +
                                                 "\"individual\": {" +
                                                     "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -1104,7 +951,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                             "{" +
                                                 "\"location\": {" +
                                                     "\"reference\": \"Location/"+tbObat.getValueAt(i,11).toString()+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -1138,13 +985,15 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                             json = "{" +
                                         "\"resourceType\": \"Encounter\"," +
                                         "\"id\": \""+tbObat.getValueAt(i,15).toString()+"\"," +
+                                        (idepisode.equals("")?"":"\"episodeOfCare\": [{\"reference\": \"EpisodeOfCare/"+idepisode+"\"}],") +
                                         "\"identifier\": [" +
                                             "{" +
                                                 "\"system\": \"http://sys-ids.kemkes.go.id/encounter/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                                 "\"value\": \""+tbObat.getValueAt(i,2).toString()+"\"" +
                                             "}" +
+                                            (idepisode.equals("")?"":",{\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\",\"value\": \"K1A\"}") +
                                         "]," +
-                                        "\"status\": \"arrived\"," +
+                                        "\"status\": \"finished\"," +
                                         "\"class\": {" +
                                             "\"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\"," +
                                             "\"code\": \""+(tbObat.getValueAt(i,13).toString().equals("Ralan")?"AMB":"IMP")+"\"," +
@@ -1152,7 +1001,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                         "}," +
                                         "\"subject\": {" +
                                             "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                            "\"display\": \""+tbObat.getValueAt(i,4).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                         "}," +
                                         "\"participant\": [" +
                                             "{" +
@@ -1169,7 +1018,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                                 "]," +
                                                 "\"individual\": {" +
                                                     "\"reference\": \"Practitioner/"+iddokter+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,7).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -1180,7 +1029,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                             "{" +
                                                 "\"location\": {" +
                                                     "\"reference\": \"Location/"+tbObat.getValueAt(i,11).toString()+"\"," +
-                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString()+"\"" +
+                                                    "\"display\": \""+tbObat.getValueAt(i,10).toString().replace("\\", "/").replace("\"", "'")+"\"" +
                                                 "}" +
                                             "}" +
                                         "]," +
@@ -1250,7 +1099,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                     }
                 }
             });
-        } 
+        }
     }//GEN-LAST:event_formWindowOpened
 
     /**
@@ -1351,11 +1200,11 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         BtnUpdate.setEnabled(akses.getsatu_sehat_kirim_encounter());
         BtnPrint.setEnabled(akses.getsatu_sehat_kirim_encounter());
     }
-    
+
     public JTable getTable(){
         return tbObat;
     }
-    
+
     private void runBackground(Runnable task) {
         if (ceksukses) return;
         if (executor.isShutdown() || executor.isTerminated()) return;
@@ -1381,10 +1230,78 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
             ceksukses = false;
         }
     }
-    
+
     @Override
     public void dispose() {
         executor.shutdownNow();
         super.dispose();
+    }
+
+    private void episodeofcare(String norawat,String poli,String namapasien,String mulai) {
+        idepisode="";
+        if(poli.toLowerCase().matches("(.*[^a-z])?anc([^a-z].*)?")){
+            idepisode=Sequel.cariIsi("select satu_sehat_episodeofcare_anc.id_encounter from satu_sehat_episodeofcare_anc where satu_sehat_episodeofcare_anc.no_rawat=?",norawat);
+            if(idepisode.equals("")){
+                try{
+                    headers = new HttpHeaders();
+                    headers.setContentType(MediaType.APPLICATION_JSON);
+                    headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
+                    json = "{" +
+                            "\"resourceType\": \"EpisodeOfCare\"," +
+                            "\"identifier\": [" +
+                                "{" +
+                                    "\"system\": \"http://sys-ids.kemkes.go.id/episode-of-care/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                    "\"value\": \""+norawat+"\"" +
+                                "}" +
+                            "]," +
+                            "\"status\": \"active\"," +
+                            "\"statusHistory\": [" +
+                                "{" +
+                                    "\"status\": \"active\"," +
+                                    "\"period\": {" +
+                                        "\"start\": \""+mulai+"\"" +
+                                    "}" +
+                                "}" +
+                            "]," +
+                            "\"type\": [" +
+                                "{" +
+                                    "\"coding\": [" +
+                                        "{" +
+                                            "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type\"," +
+                                            "\"code\": \"ANC\"," +
+                                            "\"display\": \"Antenatal Care\"" +
+                                        "}" +
+                                    "]" +
+                                "}" +
+                            "]," +
+                            "\"patient\": {" +
+                                "\"reference\": \"Patient/"+idpasien+"\"," +
+                                "\"display\": \""+namapasien+"\"" +
+                            "}," +
+                            "\"period\": {" +
+                                "\"start\": \""+mulai+"\"" +
+                            "}," +
+                            "\"managingOrganization\": {" +
+                                "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
+                            "}" +
+                        "}";
+                    System.out.println("URL : "+link+"/EpisodeOfCare");
+                    System.out.println("Request JSON : "+json);
+                    requestEntity = new HttpEntity(json,headers);
+                    json=api.getRest().exchange(link+"/EpisodeOfCare", HttpMethod.POST, requestEntity, String.class).getBody();
+                    System.out.println("Result JSON : "+json);
+                    root = mapper.readTree(json);
+                    response = root.path("id");
+                    if(!response.asText().equals("")){
+                        idepisode=response.asText();
+                        Sequel.menyimpan("satu_sehat_episodeofcare_anc","?,?","No.Rawat",2,new String[]{
+                            norawat,idepisode
+                        });
+                    }
+                }catch(Exception e){
+                    System.out.println("Notifikasi Bridging : "+e);
+                }
+            }
+        }
     }
 }

@@ -18,7 +18,7 @@ public final class akses {
     private static final Connection koneksi=koneksiDB.condb();
     private static PreparedStatement ps,ps2;
     private static ResultSet rs,rs2;
-    private static String kode="",kdbangsal="",alamatip="",namars="",alamatrs="",kabupatenrs="",propinsirs="",kontakrs="",emailrs="",form="",namauser="",kode_ppk="",kode_ppk_kemenkes=""; 
+    private static String kode="",kdbangsal="",alamatip="",namars="",alamatrs="",kabupatenrs="",propinsirs="",kontakrs="",emailrs="",form="",namauser="",kode_ppk="",kode_ppk_kemenkes="";
     private static int jml1=0,jml2=0,lebar=0,tinggi=0;
     private static boolean aktif=false,admin=false,user=false,vakum=false,aplikasi=false,penyakit=false,obat_penyakit=false,dokter=false,jadwal_praktek=false,petugas=false,pasien=false,registrasi=false,
             tindakan_ralan=false,kamar_inap=false,tindakan_ranap=false,operasi=false,rujukan_keluar=false,rujukan_masuk=false,beri_obat=false,
@@ -217,7 +217,8 @@ public final class akses {
             pembayaran_bank_mandiri=false,penilaian_ulang_nyeri=false,penilaian_terapi_wicara=false,bpjs_obat_23hari_apotek=false,pengkajian_restrain=false,
             bpjs_kunjungan_sep_apotek=false,bpjs_monitoring_klaim_apotek=false,bpjs_daftar_pelayanan_obat_apotek=false,penilaian_awal_medis_ralan_paru=false,
             catatan_keperawatan_ralan=false,catatan_persalinan=false,skor_aldrette_pasca_anestesi=false,skor_steward_pasca_anestesi=false,skor_bromage_pasca_anestesi=false,
-            penilaian_pre_induksi=false,hasil_usg_urologi=false,hasil_usg_gynecologi=false,hasil_pemeriksaan_ekg=false,hapus_edit_sep_bpjs=false,satu_sehat_kirim_diet=false,
+            penilaian_pre_induksi=false,hasil_usg_urologi=false,hasil_usg_gynecologi=false,hasil_pemeriksaan_ekg=false,hapus_edit_sep_bpjs=false,
+            satu_sehat_kirim_diet=false,satu_sehat_kirim_nutritionorder=false,satu_sehat_mapping_penjab=false,satu_sehat_coverage=false,satu_sehat_mapping_diet=false,
             satu_sehat_mapping_obat=false,dapur_ringkasan_pembelian=false,satu_sehat_kirim_medication=false,satu_sehat_kirim_medicationrequest=false,
             penatalaksanaan_terapi_okupasi=false,satu_sehat_kirim_medicationdispense=false,hasil_usg_neonatus=false,hasil_endoskopi_faring_laring=false,
             satu_sehat_mapping_radiologi=false,satu_sehat_kirim_servicerequest_radiologi=false,hasil_endoskopi_hidung=false,satu_sehat_kirim_specimen_radiologi=false,
@@ -270,17 +271,24 @@ public final class akses {
             hasil_usg_testis=false,hasil_usg_kepala=false,hasil_usg_mammae=false,hasil_spirometri=false,surat_pernyataan_bersedia_dirujuk=false,surat_kesediaan_menunggu_igd=false,
             penilaian_awal_medis_gigi_mulut=false,laporan_meso=false,pcra_icra_kelas_kewaspadaan=false,pcra_icra_matriks_kelas_kewaspadaan=false,pcra_icra_pengkajian_risiko_infeksi=false,
             pcra_icra_item_monitoring_infeksi=false,pcra_icra_monitoring_infeksi=false,pcra_icra_item_evaluasi=false,pcra_icra_evaluasi_akhir=false,
-            pcra_icra_item_monitoring_konstruksi=false,pcra_icra_monitoring_konstruksi=false,pcra_icra_item_evaluasi_konstruksi=false,pcra_icra_evaluasi_konstruksi=false,pcra_icra_rekap_status_proyek=false,odontogram=false;
-    
+            pcra_icra_item_monitoring_konstruksi=false,pcra_icra_monitoring_konstruksi=false,pcra_icra_item_evaluasi_konstruksi=false,pcra_icra_evaluasi_konstruksi=false,
+            pcra_icra_rekap_status_proyek=false,pcra_icra_jadwal_monitoring_konstruksi=false,pcra_icra_jadwal_monitoring_infeksi=false,pcra_icra_pengingat_monitoring_konstruksi=false,
+            pcra_icra_pengingat_monitoring_infeksi=false,pcra_icra_analisis_temuan_konstruksi=false,pcra_icra_analisis_temuan_infeksi=false,pcra_icra_rekap_kinerja_kontraktor=false,
+            pcra_icra_rekap_kepatuhan_konstruksi=false,pcra_icra_rekap_kepatuhan_infeksi=false,rekap_kepatuhan_kebersihan_tangan=false,skp_rekap_kepatuhan_petugas=false,
+            rekap_kepatuhan_bundle_hais=false,rekap_kepatuhan_audit_ppi=false,rekap_pasien_isolasi=false,penilaian_awal_keperawatan_invasif_non_bedah=false,penilaian_awal_fungsi_kognitif_moca_ina=false,
+            penilaian_awal_keperawatan_intensif_dewasa=false,master_masalah_keperawatan_intensif=false,master_rencana_keperawatan_intensif=false,penilaian_awal_keperawatan_intensif_anak=false,
+            master_masalah_keperawatan_intensif_anak=false,master_rencana_keperawatan_intensif_anak=false,penilaian_awal_keperawatan_intensif_neonatus=false,master_masalah_keperawatan_intensif_neonatus=false,
+            master_rencana_keperawatan_intensif_neonatus=false,odontogram=false;
+
     public static void setData(String user, String pass) {
-        try {        
-                ps=koneksi.prepareStatement("select * from admin where admin.usere=AES_ENCRYPT(?,'nur') and admin.passworde=AES_ENCRYPT(?,'windi')");               
+        try {
+                ps=koneksi.prepareStatement("select * from admin where admin.usere=AES_ENCRYPT(?,'nur') and admin.passworde=AES_ENCRYPT(?,'windi')");
                 ps2=koneksi.prepareStatement("select * from user where user.id_user=AES_ENCRYPT(?,'nur') and user.password=AES_ENCRYPT(?,'windi')");
                 try {
                     ps.setString(1,user);
                     ps.setString(2,pass);
                     rs=ps.executeQuery();
-                    rs.last();           
+                    rs.last();
 
                     ps2.setString(1,user);
                     ps2.setString(2,pass);
@@ -288,7 +296,7 @@ public final class akses {
                     rs2.last();
 
                     akses.jml1=rs.getRow();
-                    akses.jml2=rs2.getRow();               
+                    akses.jml2=rs2.getRow();
                     if(rs.getRow()>=1){
                         akses.kode="Admin Utama";
                         akses.penyakit=true;
@@ -407,7 +415,7 @@ public final class akses {
                         akses.billing_ralan=true;
                         akses.billing_ranap=true;
                         akses.jm_ranap_dokter=true;
-                        akses.igd=true;                    
+                        akses.igd=true;
                         akses.barcoderalan=true;
                         akses.barcoderanap=true;
                         akses.set_harga_obat_ralan=true;
@@ -433,7 +441,7 @@ public final class akses {
                         akses.sms=true;
                         akses.sidikjari=true;
                         akses.jam_masuk=true;
-                        akses.jadwal_pegawai=true;                    
+                        akses.jadwal_pegawai=true;
                         akses.parkir_barcode=true;
                         akses.set_nota=true;
                         akses.dpjp_ranap=true;
@@ -451,7 +459,7 @@ public final class akses {
                         akses.pemasukan_lain=true;
                         akses.pengaturan_rekening=true;
                         akses.closing_kasir=true;
-                        akses.keterlambatan_presensi=true; 
+                        akses.keterlambatan_presensi=true;
                         akses.set_harga_kamar=true;
                         akses.rekap_per_shift=true;
                         akses.bpjs_cek_nik=true;
@@ -561,7 +569,7 @@ public final class akses {
                         akses.grafik_kunjungan_statusbataltanggal=true;
                         akses.kategori_barang=true;
                         akses.golongan_barang=true;
-                        akses.pemberian_obat_pertanggal=true;                        
+                        akses.pemberian_obat_pertanggal=true;
                         akses.penjualan_obat_pertanggal=true;
                         akses.pcare_cek_kesadaran=true;
                         akses.pembatalan_periksa_dokter=true;
@@ -665,7 +673,7 @@ public final class akses {
                         akses.surat_rak=true;
                         akses.surat_ruang=true;
                         akses.surat_klasifikasi=true;
-                        akses.surat_status=true; 
+                        akses.surat_status=true;
                         akses.surat_sifat=true;
                         akses.surat_balas=true;
                         akses.surat_masuk=true;
@@ -1295,6 +1303,10 @@ public final class akses {
                         akses.hasil_pemeriksaan_ekg=true;
                         akses.hapus_edit_sep_bpjs=true;
                         akses.satu_sehat_kirim_diet=true;
+                        akses.satu_sehat_kirim_nutritionorder=true;
+                        akses.satu_sehat_mapping_penjab=true;
+                        akses.satu_sehat_coverage=true;
+                        akses.satu_sehat_mapping_diet=true;
                         akses.satu_sehat_mapping_obat=true;
                         akses.dapur_ringkasan_pembelian=true;
                         akses.satu_sehat_kirim_medication=true;
@@ -1540,7 +1552,32 @@ public final class akses {
                         akses.pcra_icra_item_evaluasi_konstruksi=true;
                         akses.pcra_icra_evaluasi_konstruksi=true;
                         akses.pcra_icra_rekap_status_proyek=true;
-                    }else if(rs2.getRow()>=1){   
+                        akses.pcra_icra_jadwal_monitoring_konstruksi=true;
+                        akses.pcra_icra_jadwal_monitoring_infeksi=true;
+                        akses.pcra_icra_pengingat_monitoring_konstruksi=true;
+                        akses.pcra_icra_pengingat_monitoring_infeksi=true;
+                        akses.pcra_icra_analisis_temuan_konstruksi=true;
+                        akses.pcra_icra_analisis_temuan_infeksi=true;
+                        akses.pcra_icra_rekap_kinerja_kontraktor=true;
+                        akses.pcra_icra_rekap_kepatuhan_konstruksi=true;
+                        akses.pcra_icra_rekap_kepatuhan_infeksi=true;
+                        akses.rekap_kepatuhan_kebersihan_tangan=true;
+                        akses.skp_rekap_kepatuhan_petugas=true;
+                        akses.rekap_kepatuhan_bundle_hais=true;
+                        akses.rekap_kepatuhan_audit_ppi=true;
+                        akses.rekap_pasien_isolasi=true;
+                        akses.penilaian_awal_keperawatan_invasif_non_bedah=true;
+                        akses.penilaian_awal_fungsi_kognitif_moca_ina=true;
+                        akses.penilaian_awal_keperawatan_intensif_dewasa=true;
+                        akses.master_masalah_keperawatan_intensif=true;
+                        akses.master_rencana_keperawatan_intensif=true;
+                        akses.penilaian_awal_keperawatan_intensif_anak=true;
+                        akses.master_masalah_keperawatan_intensif_anak=true;
+                        akses.master_rencana_keperawatan_intensif_anak=true;
+                        akses.penilaian_awal_keperawatan_intensif_neonatus=true;
+                        akses.master_masalah_keperawatan_intensif_neonatus=true;
+                        akses.master_rencana_keperawatan_intensif_neonatus=true;
+                    }else if(rs2.getRow()>=1){
                         rs2.beforeFirst();
                         rs2.next();
                         akses.kode=user;
@@ -1656,14 +1693,14 @@ public final class akses {
                         akses.set_oto_ralan=rs2.getBoolean("set_oto_ralan");
                         akses.biaya_harian=rs2.getBoolean("biaya_harian");
                         akses.biaya_masuk_sekali=rs2.getBoolean("biaya_masuk_sekali");
-                        akses.set_no_rm=rs2.getBoolean("set_no_rm");                    
-                        akses.billing_ralan=rs2.getBoolean("billing_ralan"); 
-                        akses.billing_ranap=rs2.getBoolean("billing_ranap"); 
-                        akses.jm_ranap_dokter=rs2.getBoolean("jm_ranap_dokter");   
-                        akses.igd=rs2.getBoolean("igd");                    
-                        akses.barcoderalan=rs2.getBoolean("barcoderalan"); 
-                        akses.barcoderanap=rs2.getBoolean("barcoderanap"); 
-                        akses.set_harga_obat_ralan=rs2.getBoolean("set_harga_obat_ralan"); 
+                        akses.set_no_rm=rs2.getBoolean("set_no_rm");
+                        akses.billing_ralan=rs2.getBoolean("billing_ralan");
+                        akses.billing_ranap=rs2.getBoolean("billing_ranap");
+                        akses.jm_ranap_dokter=rs2.getBoolean("jm_ranap_dokter");
+                        akses.igd=rs2.getBoolean("igd");
+                        akses.barcoderalan=rs2.getBoolean("barcoderalan");
+                        akses.barcoderanap=rs2.getBoolean("barcoderanap");
+                        akses.set_harga_obat_ralan=rs2.getBoolean("set_harga_obat_ralan");
                         akses.set_harga_obat_ranap=rs2.getBoolean("set_harga_obat_ranap");
                         akses.penyakit_pd3i=rs2.getBoolean("penyakit_pd3i");
                         akses.surveilans_pd3i=rs2.getBoolean("surveilans_pd3i");
@@ -1683,11 +1720,11 @@ public final class akses {
                         akses.rl37=rs2.getBoolean("rl37");
                         akses.rl38=rs2.getBoolean("rl38");
                         akses.harian_tindakan_dokter=rs2.getBoolean("harian_tindakan_dokter");
-                        akses.sms=rs2.getBoolean("sms");                    
-                        akses.sidikjari=rs2.getBoolean("sidikjari");  
-                        akses.jam_masuk=rs2.getBoolean("jam_masuk");  
-                        akses.jadwal_pegawai=rs2.getBoolean("jadwal_pegawai");  
-                        akses.parkir_barcode=rs2.getBoolean("parkir_barcode"); 
+                        akses.sms=rs2.getBoolean("sms");
+                        akses.sidikjari=rs2.getBoolean("sidikjari");
+                        akses.jam_masuk=rs2.getBoolean("jam_masuk");
+                        akses.jadwal_pegawai=rs2.getBoolean("jadwal_pegawai");
+                        akses.parkir_barcode=rs2.getBoolean("parkir_barcode");
                         akses.set_nota=rs2.getBoolean("set_nota");
                         akses.dpjp_ranap=rs2.getBoolean("dpjp_ranap");
                         akses.mutasi_barang=rs2.getBoolean("mutasi_barang");
@@ -1764,7 +1801,7 @@ public final class akses {
                         akses.mutasi_berkas=rs2.getBoolean("mutasi_berkas");
                         akses.akun_piutang=rs2.getBoolean("akun_piutang");
                         akses.harian_kso=rs2.getBoolean("harian_kso");
-                        akses.bulanan_kso=rs2.getBoolean("bulanan_kso");                        
+                        akses.bulanan_kso=rs2.getBoolean("bulanan_kso");
                         akses.harian_menejemen=rs2.getBoolean("harian_menejemen");
                         akses.bulanan_menejemen=rs2.getBoolean("bulanan_menejemen");
                         akses.inhealth_cek_eligibilitas=rs2.getBoolean("inhealth_cek_eligibilitas");
@@ -1777,12 +1814,12 @@ public final class akses {
                         akses.detail_piutang_penjab=rs2.getBoolean("detail_piutang_penjab");
                         akses.lama_pelayanan_ralan=rs2.getBoolean("lama_pelayanan_ralan");
                         akses.catatan_pasien=rs2.getBoolean("catatan_pasien");
-                        akses.rl4b=rs2.getBoolean("rl4b");                        
-                        akses.rl4asebab=rs2.getBoolean("rl4asebab"); 
-                        akses.rl4bsebab=rs2.getBoolean("rl4bsebab"); 
+                        akses.rl4b=rs2.getBoolean("rl4b");
+                        akses.rl4asebab=rs2.getBoolean("rl4asebab");
+                        akses.rl4bsebab=rs2.getBoolean("rl4bsebab");
                         akses.data_HAIs=rs2.getBoolean("data_HAIs");
                         akses.harian_HAIs=rs2.getBoolean("harian_HAIs");
-                        akses.bulanan_HAIs=rs2.getBoolean("bulanan_HAIs");                        
+                        akses.bulanan_HAIs=rs2.getBoolean("bulanan_HAIs");
                         akses.hitung_bor=rs2.getBoolean("hitung_bor");
                         akses.perusahaan_pasien=rs2.getBoolean("perusahaan_pasien");
                         akses.resep_dokter=rs2.getBoolean("resep_dokter");
@@ -1799,11 +1836,11 @@ public final class akses {
                         akses.berkas_digital_perawatan=rs2.getBoolean("berkas_digital_perawatan");
                         akses.penyakit_menular_ranap=rs2.getBoolean("penyakit_menular_ranap");
                         akses.penyakit_menular_ralan=rs2.getBoolean("penyakit_menular_ralan");
-                        akses.grafik_kunjungan_perbulan=rs2.getBoolean("grafik_kunjungan_perbulan");                        
+                        akses.grafik_kunjungan_perbulan=rs2.getBoolean("grafik_kunjungan_perbulan");
                         akses.grafik_kunjungan_pertanggal=rs2.getBoolean("grafik_kunjungan_pertanggal");
                         akses.grafik_kunjungan_demografi=rs2.getBoolean("grafik_kunjungan_demografi");
                         akses.grafik_kunjungan_statusdaftartahun=rs2.getBoolean("grafik_kunjungan_statusdaftartahun");
-                        akses.grafik_kunjungan_statusdaftartahun2=rs2.getBoolean("grafik_kunjungan_statusdaftartahun2");                        
+                        akses.grafik_kunjungan_statusdaftartahun2=rs2.getBoolean("grafik_kunjungan_statusdaftartahun2");
                         akses.grafik_kunjungan_statusdaftarbulan=rs2.getBoolean("grafik_kunjungan_statusdaftarbulan");
                         akses.grafik_kunjungan_statusdaftarbulan2=rs2.getBoolean("grafik_kunjungan_statusdaftarbulan2");
                         akses.grafik_kunjungan_statusdaftartanggal=rs2.getBoolean("grafik_kunjungan_statusdaftartanggal");
@@ -1816,16 +1853,16 @@ public final class akses {
                         akses.golongan_barang=rs2.getBoolean("golongan_barang");
                         akses.pemberian_obat_pertanggal=rs2.getBoolean("pemberian_obat_pertanggal");
                         akses.penjualan_obat_pertanggal=rs2.getBoolean("penjualan_obat_pertanggal");
-                        akses.pcare_cek_kesadaran=rs2.getBoolean("pcare_cek_kesadaran");                        
+                        akses.pcare_cek_kesadaran=rs2.getBoolean("pcare_cek_kesadaran");
                         akses.pembatalan_periksa_dokter=rs2.getBoolean("pembatalan_periksa_dokter");
                         akses.pembayaran_per_unit=rs2.getBoolean("pembayaran_per_unit");
-                        akses.rekap_pembayaran_per_unit=rs2.getBoolean("rekap_pembayaran_per_unit");                        
+                        akses.rekap_pembayaran_per_unit=rs2.getBoolean("rekap_pembayaran_per_unit");
                         akses.grafik_kunjungan_percarabayar=rs2.getBoolean("grafik_kunjungan_percarabayar");
                         akses.ipsrs_pengadaan_pertanggal=rs2.getBoolean("ipsrs_pengadaan_pertanggal");
                         akses.ipsrs_stokkeluar_pertanggal=rs2.getBoolean("ipsrs_stokkeluar_pertanggal");
                         akses.grafik_kunjungan_ranaptahun=rs2.getBoolean("grafik_kunjungan_ranaptahun");
                         akses.pcare_cek_rujukan=rs2.getBoolean("pcare_cek_rujukan");
-                        akses.grafik_lab_ralantahun=rs2.getBoolean("grafik_lab_ralantahun");                        
+                        akses.grafik_lab_ralantahun=rs2.getBoolean("grafik_lab_ralantahun");
                         akses.grafik_rad_ralantahun=rs2.getBoolean("grafik_rad_ralantahun");
                         akses.cek_entry_ralan=rs2.getBoolean("cek_entry_ralan");
                         akses.inacbg_klaim_baru_manual2=rs2.getBoolean("inacbg_klaim_baru_manual2");
@@ -1840,7 +1877,7 @@ public final class akses {
                         akses.bpjs_cek_kelas_rawat=rs2.getBoolean("bpjs_cek_kelas_rawat");
                         akses.bpjs_cek_dokter=rs2.getBoolean("bpjs_cek_dokter");
                         akses.bpjs_cek_spesialistik=rs2.getBoolean("bpjs_cek_spesialistik");
-                        akses.bpjs_cek_ruangrawat=rs2.getBoolean("bpjs_cek_ruangrawat");                        
+                        akses.bpjs_cek_ruangrawat=rs2.getBoolean("bpjs_cek_ruangrawat");
                         akses.bpjs_cek_carakeluar=rs2.getBoolean("bpjs_cek_carakeluar");
                         akses.bpjs_cek_pasca_pulang=rs2.getBoolean("bpjs_cek_pasca_pulang");
                         akses.detail_tindakan_okvk=rs2.getBoolean("detail_tindakan_okvk");
@@ -1873,7 +1910,7 @@ public final class akses {
                         akses.penerimaan_non_medis=rs2.getBoolean("penerimaan_non_medis");
                         akses.bayar_pesan_non_medis=rs2.getBoolean("bayar_pesan_non_medis");
                         akses.hutang_barang_non_medis=rs2.getBoolean("hutang_barang_non_medis");
-                        akses.rekap_pemesanan_non_medis=rs2.getBoolean("rekap_pemesanan_non_medis");                        
+                        akses.rekap_pemesanan_non_medis=rs2.getBoolean("rekap_pemesanan_non_medis");
                         akses.insiden_keselamatan=rs2.getBoolean("insiden_keselamatan");
                         akses.insiden_keselamatan_pasien=rs2.getBoolean("insiden_keselamatan_pasien");
                         akses.grafik_ikp_pertahun=rs2.getBoolean("grafik_ikp_pertahun");
@@ -2548,6 +2585,10 @@ public final class akses {
                         akses.hasil_pemeriksaan_ekg=rs2.getBoolean("hasil_pemeriksaan_ekg");
                         akses.hapus_edit_sep_bpjs=rs2.getBoolean("hapus_edit_sep_bpjs");
                         akses.satu_sehat_kirim_diet=rs2.getBoolean("satu_sehat_kirim_diet");
+                        akses.satu_sehat_kirim_nutritionorder=rs2.getBoolean("satu_sehat_kirim_nutritionorder");
+                        akses.satu_sehat_mapping_penjab=rs2.getBoolean("satu_sehat_mapping_penjab");
+                        akses.satu_sehat_coverage=rs2.getBoolean("satu_sehat_coverage");
+                        akses.satu_sehat_mapping_diet=rs2.getBoolean("satu_sehat_mapping_diet");
                         akses.satu_sehat_mapping_obat=rs2.getBoolean("satu_sehat_mapping_obat");
                         akses.dapur_ringkasan_pembelian=rs2.getBoolean("dapur_ringkasan_pembelian");
                         akses.satu_sehat_kirim_medication=rs2.getBoolean("satu_sehat_kirim_medication");
@@ -2798,6 +2839,31 @@ public final class akses {
                         akses.pcra_icra_item_evaluasi_konstruksi=rs2.getBoolean("pcra_icra_item_evaluasi_konstruksi");
                         akses.pcra_icra_evaluasi_konstruksi=rs2.getBoolean("pcra_icra_evaluasi_konstruksi");
                         akses.pcra_icra_rekap_status_proyek=rs2.getBoolean("pcra_icra_rekap_status_proyek");
+                        akses.pcra_icra_jadwal_monitoring_konstruksi=rs2.getBoolean("pcra_icra_jadwal_monitoring_konstruksi");
+                        akses.pcra_icra_jadwal_monitoring_infeksi=rs2.getBoolean("pcra_icra_jadwal_monitoring_infeksi");
+                        akses.pcra_icra_pengingat_monitoring_konstruksi=rs2.getBoolean("pcra_icra_pengingat_monitoring_konstruksi");
+                        akses.pcra_icra_pengingat_monitoring_infeksi=rs2.getBoolean("pcra_icra_pengingat_monitoring_infeksi");
+                        akses.pcra_icra_analisis_temuan_konstruksi=rs2.getBoolean("pcra_icra_analisis_temuan_konstruksi");
+                        akses.pcra_icra_analisis_temuan_infeksi=rs2.getBoolean("pcra_icra_analisis_temuan_infeksi");
+                        akses.pcra_icra_rekap_kinerja_kontraktor=rs2.getBoolean("pcra_icra_rekap_kinerja_kontraktor");
+                        akses.pcra_icra_rekap_kepatuhan_konstruksi=rs2.getBoolean("pcra_icra_rekap_kepatuhan_konstruksi");
+                        akses.pcra_icra_rekap_kepatuhan_infeksi=rs2.getBoolean("pcra_icra_rekap_kepatuhan_infeksi");
+                        akses.rekap_kepatuhan_kebersihan_tangan=rs2.getBoolean("rekap_kepatuhan_kebersihan_tangan");
+                        akses.skp_rekap_kepatuhan_petugas=rs2.getBoolean("skp_rekap_kepatuhan_petugas");
+                        akses.rekap_kepatuhan_bundle_hais=rs2.getBoolean("rekap_kepatuhan_bundle_hais");
+                        akses.rekap_kepatuhan_audit_ppi=rs2.getBoolean("rekap_kepatuhan_audit_ppi");
+                        akses.rekap_pasien_isolasi=rs2.getBoolean("rekap_pasien_isolasi");
+                        akses.penilaian_awal_keperawatan_invasif_non_bedah=rs2.getBoolean("penilaian_awal_keperawatan_invasif_non_bedah");
+                        akses.penilaian_awal_fungsi_kognitif_moca_ina=rs2.getBoolean("penilaian_awal_fungsi_kognitif_moca_ina");
+                        akses.penilaian_awal_keperawatan_intensif_dewasa=rs2.getBoolean("penilaian_awal_keperawatan_intensif_dewasa");
+                        akses.master_masalah_keperawatan_intensif=rs2.getBoolean("master_masalah_keperawatan_intensif");
+                        akses.master_rencana_keperawatan_intensif=rs2.getBoolean("master_rencana_keperawatan_intensif");
+                        akses.penilaian_awal_keperawatan_intensif_anak=rs2.getBoolean("penilaian_awal_keperawatan_intensif_anak");
+                        akses.master_masalah_keperawatan_intensif_anak=rs2.getBoolean("master_masalah_keperawatan_intensif_anak");
+                        akses.master_rencana_keperawatan_intensif_anak=rs2.getBoolean("master_rencana_keperawatan_intensif_anak");
+                        akses.penilaian_awal_keperawatan_intensif_neonatus=rs2.getBoolean("penilaian_awal_keperawatan_intensif_neonatus");
+                        akses.master_masalah_keperawatan_intensif_neonatus=rs2.getBoolean("master_masalah_keperawatan_intensif_neonatus");
+                        akses.master_rencana_keperawatan_intensif_neonatus=rs2.getBoolean("master_rencana_keperawatan_intensif_neonatus");
                     }else if((rs.getRow()==0)&&(rs2.getRow()==0)){
                         setLogOut();
                     }
@@ -2821,9 +2887,9 @@ public final class akses {
                 System.out.println("Notifikasi : "+e);
             }
     }
-    
+
     public static void setLogOut(){
-        akses.kode="";                  
+        akses.kode="";
         akses.penyakit= false;
         akses.obat_penyakit= false;
         akses.dokter= false;
@@ -2939,11 +3005,11 @@ public final class akses {
         akses.set_no_rm= false;
         akses.billing_ralan=false;
         akses.billing_ranap=false;
-        akses.jm_ranap_dokter=false;   
-        akses.igd=false;   
-        akses.barcoderalan=false; 
+        akses.jm_ranap_dokter=false;
+        akses.igd=false;
+        akses.barcoderalan=false;
         akses.barcoderanap=false;
-        akses.set_harga_obat_ralan=false; 
+        akses.set_harga_obat_ralan=false;
         akses.set_harga_obat_ranap=false;
         akses.admin= false;
         akses.user= false;
@@ -2963,10 +3029,10 @@ public final class akses {
         akses.rl37=false;
         akses.rl38=false;
         akses.harian_tindakan_dokter=false;
-        akses.sms=false;             
-        akses.sidikjari=false;  
-        akses.jam_masuk=false;  
-        akses.jadwal_pegawai=false;   
+        akses.sms=false;
+        akses.sidikjari=false;
+        akses.jam_masuk=false;
+        akses.jadwal_pegawai=false;
         akses.parkir_barcode=false;
         akses.set_nota=false;
         akses.dpjp_ranap=false;
@@ -2984,7 +3050,7 @@ public final class akses {
         akses.pemasukan_lain=false;
         akses.pengaturan_rekening=false;
         akses.closing_kasir=false;
-        akses.keterlambatan_presensi=false; 
+        akses.keterlambatan_presensi=false;
         akses.set_harga_kamar=false;
         akses.rekap_per_shift=false;
         akses.bpjs_cek_nik=false;
@@ -3044,7 +3110,7 @@ public final class akses {
         akses.mutasi_berkas=false;
         akses.akun_piutang=false;
         akses.harian_kso=false;
-        akses.bulanan_kso=false;                                    
+        akses.bulanan_kso=false;
         akses.harian_menejemen=false;
         akses.bulanan_menejemen=false;
         akses.inhealth_cek_eligibilitas=false;
@@ -3057,7 +3123,7 @@ public final class akses {
         akses.detail_piutang_penjab=false;
         akses.lama_pelayanan_ralan=false;
         akses.catatan_pasien=false;
-        akses.rl4b=false;              
+        akses.rl4b=false;
         akses.rl4asebab=false;
         akses.rl4bsebab=false;
         akses.data_HAIs=false;
@@ -3079,11 +3145,11 @@ public final class akses {
         akses.berkas_digital_perawatan=false;
         akses.penyakit_menular_ranap=false;
         akses.penyakit_menular_ralan=false;
-        akses.grafik_kunjungan_perbulan=false;                    
+        akses.grafik_kunjungan_perbulan=false;
         akses.grafik_kunjungan_pertanggal=false;
         akses.grafik_kunjungan_demografi=false;
         akses.grafik_kunjungan_statusdaftartahun=false;
-        akses.grafik_kunjungan_statusdaftartahun2=false;                        
+        akses.grafik_kunjungan_statusdaftartahun2=false;
         akses.grafik_kunjungan_statusdaftarbulan=false;
         akses.grafik_kunjungan_statusdaftarbulan2=false;
         akses.grafik_kunjungan_statusdaftartanggal=false;
@@ -3153,7 +3219,7 @@ public final class akses {
         akses.penerimaan_non_medis=false;
         akses.bayar_pesan_non_medis=false;
         akses.hutang_barang_non_medis=false;
-        akses.rekap_pemesanan_non_medis=false;                      
+        akses.rekap_pemesanan_non_medis=false;
         akses.insiden_keselamatan=false;
         akses.insiden_keselamatan_pasien=false;
         akses.grafik_ikp_pertahun=false;
@@ -3828,6 +3894,10 @@ public final class akses {
         akses.hasil_pemeriksaan_ekg=false;
         akses.hapus_edit_sep_bpjs=false;
         akses.satu_sehat_kirim_diet=false;
+        akses.satu_sehat_kirim_nutritionorder=false;
+        akses.satu_sehat_mapping_penjab=false;
+        akses.satu_sehat_coverage=false;
+        akses.satu_sehat_mapping_diet=false;
         akses.satu_sehat_mapping_obat=false;
         akses.dapur_ringkasan_pembelian=false;
         akses.satu_sehat_kirim_medication=false;
@@ -4073,154 +4143,179 @@ public final class akses {
         akses.pcra_icra_item_evaluasi_konstruksi=false;
         akses.pcra_icra_evaluasi_konstruksi=false;
         akses.pcra_icra_rekap_status_proyek=false;
+        akses.pcra_icra_jadwal_monitoring_konstruksi=false;
+        akses.pcra_icra_jadwal_monitoring_infeksi=false;
+        akses.pcra_icra_pengingat_monitoring_konstruksi=false;
+        akses.pcra_icra_pengingat_monitoring_infeksi=false;
+        akses.pcra_icra_analisis_temuan_konstruksi=false;
+        akses.pcra_icra_analisis_temuan_infeksi=false;
+        akses.pcra_icra_rekap_kinerja_kontraktor=false;
+        akses.pcra_icra_rekap_kepatuhan_konstruksi=false;
+        akses.pcra_icra_rekap_kepatuhan_infeksi=false;
+        akses.rekap_kepatuhan_kebersihan_tangan=false;
+        akses.skp_rekap_kepatuhan_petugas=false;
+        akses.rekap_kepatuhan_bundle_hais=false;
+        akses.rekap_kepatuhan_audit_ppi=false;
+        akses.rekap_pasien_isolasi=false;
+        akses.penilaian_awal_keperawatan_invasif_non_bedah=false;
+        akses.penilaian_awal_fungsi_kognitif_moca_ina=false;
+        akses.penilaian_awal_keperawatan_intensif_dewasa=false;
+        akses.master_masalah_keperawatan_intensif=false;
+        akses.master_rencana_keperawatan_intensif=false;
+        akses.penilaian_awal_keperawatan_intensif_anak=false;
+        akses.master_masalah_keperawatan_intensif_anak=false;
+        akses.master_rencana_keperawatan_intensif_anak=false;
+        akses.penilaian_awal_keperawatan_intensif_neonatus=false;
+        akses.master_masalah_keperawatan_intensif_neonatus=false;
+        akses.master_rencana_keperawatan_intensif_neonatus=false;
     }
-    
-    public static int getjml1() {return akses.jml1;}    
-    public static int getjml2() {return akses.jml2;}    
-    public static boolean getadmin(){return akses.admin;}        
-    public static boolean getuser(){return akses.user;} 
+
+    public static int getjml1() {return akses.jml1;}
+    public static int getjml2() {return akses.jml2;}
+    public static boolean getadmin(){return akses.admin;}
+    public static boolean getuser(){return akses.user;}
     public static boolean gete_eksekutif(){return akses.e_eksekutif;}
-    public static boolean getvakum(){return akses.vakum;} 
-    public static boolean getaplikasi(){return akses.aplikasi;} 
-    public static boolean getpenyakit(){return akses.penyakit;} 
-    public static boolean getobat_penyakit(){return akses.obat_penyakit;} 
-    public static boolean getdokter(){return akses.dokter;} 
-    public static boolean getjadwal_praktek(){return akses.jadwal_praktek;} 
-    public static boolean getpetugas(){return akses.petugas;} 
-    public static boolean getpasien(){return akses.pasien;} 
-    public static boolean getregistrasi(){return akses.registrasi;} 
-    public static boolean gettindakan_ralan(){return akses.tindakan_ralan;} 
-    public static boolean getkamar_inap(){return akses.kamar_inap;} 
-    public static boolean gettindakan_ranap(){return akses.tindakan_ranap;} 
-    public static boolean getoperasi(){return akses.operasi;} 
-    public static boolean getrujukan_keluar(){return akses.rujukan_keluar;} 
-    public static boolean getrujukan_masuk(){return akses.rujukan_masuk;} 
-    public static boolean getberi_obat(){return akses.beri_obat;} 
-    public static boolean getresep_pulang(){return akses.resep_pulang;} 
-    public static boolean getpasien_meninggal(){return akses.pasien_meninggal;} 
-    public static boolean getdiet_pasien(){return akses.diet_pasien;} 
-    public static boolean getkelahiran_bayi(){return akses.kelahiran_bayi;} 
-    public static boolean getperiksa_lab(){return akses.periksa_lab;} 
-    public static boolean getperiksa_radiologi(){return akses.periksa_radiologi;} 
-    public static boolean getkasir_ralan(){return akses.kasir_ralan;} 
-    public static boolean getdeposit_pasien(){return akses.deposit_pasien;} 
-    public static boolean getpiutang_pasien(){return akses.piutang_pasien;} 
-    public static boolean getpeminjaman_berkas(){return akses.peminjaman_berkas;} 
-    public static boolean getbarcode(){return akses.barcode;} 
-    public static boolean getpresensi_harian(){return akses.presensi_harian;} 
-    public static boolean getpresensi_bulanan(){return akses.presensi_bulanan;} 
-    public static boolean getpegawai_admin(){return akses.pegawai_admin;} 
-    public static boolean getpegawai_user(){return akses.pegawai_user;} 
-    public static boolean getsuplier(){return akses.suplier;} 
-    public static boolean getsatuan_barang(){return akses.satuan_barang;} 
-    public static boolean getkonversi_satuan(){return akses.konversi_satuan;} 
-    public static boolean getjenis_barang(){return akses.jenis_barang;} 
-    public static boolean getobat(){return akses.obat;} 
-    public static boolean getstok_opname_obat(){return akses.stok_opname_obat;} 
-    public static boolean getstok_obat_pasien(){return akses.stok_obat_pasien;} 
-    public static boolean getpengadaan_obat(){return akses.pengadaan_obat;} 
-    public static boolean getpemesanan_obat(){return akses.pemesanan_obat;} 
-    public static boolean getpenjualan_obat(){return akses.penjualan_obat;} 
-    public static void setpenjualan_obatfalse(){akses.penjualan_obat=false;} 
-    public static boolean getpiutang_obat(){return akses.piutang_obat;} 
-    public static boolean getretur_ke_suplier(){return akses.retur_ke_suplier;} 
-    public static boolean getretur_dari_pembeli(){return akses.retur_dari_pembeli;} 
-    public static boolean getretur_obat_ranap(){return akses.retur_obat_ranap;} 
-    public static boolean getretur_piutang_pasien(){return akses.retur_piutang_pasien;} 
-    public static boolean getkeuntungan_penjualan(){return akses.keuntungan_penjualan;} 
-    public static boolean getkeuntungan_beri_obat(){return akses.keuntungan_beri_obat;} 
-    public static boolean getsirkulasi_obat(){return akses.sirkulasi_obat;} 
-    public static boolean getipsrs_barang(){return akses.ipsrs_barang;} 
-    public static boolean getipsrs_pengadaan_barang(){return akses.ipsrs_pengadaan_barang;} 
-    public static boolean getipsrs_stok_keluar(){return akses.ipsrs_stok_keluar;} 
-    public static boolean getipsrs_rekap_pengadaan(){return akses.ipsrs_rekap_pengadaan;} 
-    public static boolean getipsrs_rekap_stok_keluar(){return akses.ipsrs_rekap_stok_keluar;} 
-    public static boolean getipsrs_pengeluaran_harian(){return akses.ipsrs_pengeluaran_harian;} 
-    public static boolean getipsrs_jenis_barang(){return akses.ipsrs_jenis_barang;} 
-    public static boolean getinventaris_jenis(){return akses.inventaris_jenis;} 
-    public static boolean getinventaris_kategori(){return akses.inventaris_kategori;} 
-    public static boolean getinventaris_merk(){return akses.inventaris_merk;} 
-    public static boolean getinventaris_ruang(){return akses.inventaris_ruang;} 
-    public static boolean getinventaris_produsen(){return akses.inventaris_produsen;} 
-    public static boolean getinventaris_koleksi(){return akses.inventaris_koleksi;} 
-    public static boolean getinventaris_inventaris(){return akses.inventaris_inventaris;} 
-    public static boolean getinventaris_sirkulasi(){return akses.inventaris_sirkulasi;} 
-    public static boolean getparkir_jenis(){return akses.parkir_jenis;} 
-    public static boolean getparkir_in(){return akses.parkir_in;} 
-    public static boolean getparkir_out(){return akses.parkir_out;} 
-    public static boolean getparkir_rekap_harian(){return akses.parkir_rekap_harian;} 
-    public static boolean getparkir_rekap_bulanan(){return akses.parkir_rekap_bulanan;} 
-    public static boolean getinformasi_kamar(){return akses.informasi_kamar;} 
-    public static boolean getharian_tindakan_poli(){return akses.harian_tindakan_poli;} 
-    public static boolean getobat_per_poli(){return akses.obat_per_poli;} 
-    public static boolean getobat_per_kamar(){return akses.obat_per_kamar;} 
-    public static boolean getobat_per_dokter_ralan(){return akses.obat_per_dokter_ralan;} 
-    public static boolean getobat_per_dokter_ranap(){return akses.obat_per_dokter_ranap;} 
-    public static boolean getharian_dokter(){return akses.harian_dokter;} 
-    public static boolean getbulanan_dokter(){return akses.bulanan_dokter;} 
-    public static boolean getharian_paramedis(){return akses.harian_paramedis;} 
-    public static boolean getbulanan_paramedis(){return akses.bulanan_paramedis;} 
-    public static boolean getpembayaran_ralan(){return akses.pembayaran_ralan;} 
-    public static boolean getpembayaran_ranap(){return akses.pembayaran_ranap;} 
-    public static boolean getrekap_pembayaran_ralan(){return akses.rekap_pembayaran_ralan;} 
-    public static boolean getrekap_pembayaran_ranap(){return akses.rekap_pembayaran_ranap;} 
-    public static boolean gettagihan_masuk(){return akses.tagihan_masuk;} 
-    public static boolean gettambahan_biaya(){return akses.tambahan_biaya;} 
-    public static boolean getpotongan_biaya(){return akses.potongan_biaya;} 
-    public static boolean getresep_obat(){return akses.resep_obat;} 
-    public static boolean getresume_pasien(){return akses.resume_pasien;} 
-    public static boolean getpenyakit_ralan(){return akses.penyakit_ralan;} 
-    public static boolean getpenyakit_ranap(){return akses.penyakit_ranap;} 
-    public static boolean getkamar(){return akses.kamar;} 
-    public static boolean gettarif_ralan(){return akses.tarif_ralan;} 
-    public static boolean gettarif_ranap(){return akses.tarif_ranap;} 
-    public static boolean gettarif_lab(){return akses.tarif_lab;} 
-    public static boolean gettarif_radiologi(){return akses.tarif_radiologi;} 
-    public static boolean gettarif_operasi(){return akses.tarif_operasi;} 
-    public static boolean getakun_rekening(){return akses.akun_rekening;} 
-    public static boolean getrekening_tahun(){return akses.rekening_tahun;} 
-    public static boolean getposting_jurnal(){return akses.posting_jurnal;} 
-    public static boolean getbuku_besar(){return akses.buku_besar;} 
-    public static boolean getcashflow(){return akses.cashflow;} 
-    public static boolean getkeuangan(){return akses.keuangan;} 
-    public static boolean getpengeluaran(){return akses.pengeluaran;} 
-    public static boolean getsetup_pjlab(){return akses.setup_pjlab;} 
-    public static boolean getsetup_otolokasi(){return akses.setup_otolokasi;} 
-    public static boolean getsetup_jam_kamin(){return akses.setup_jam_kamin;} 
-    public static boolean getsetup_embalase(){return akses.setup_embalase;} 
-    public static boolean gettracer_login(){return akses.tracer_login;} 
-    public static boolean getdisplay(){return akses.display;} 
-    public static boolean getset_harga_obat(){return akses.set_harga_obat;} 
-    public static boolean getset_penggunaan_tarif(){return akses.set_penggunaan_tarif;} 
-    public static boolean getset_oto_ralan(){return akses.set_oto_ralan;} 
-    public static boolean getbiaya_harian(){return akses.biaya_harian;} 
-    public static boolean getbiaya_masuk_sekali(){return akses.biaya_masuk_sekali;} 
-    public static boolean getset_no_rm(){return akses.set_no_rm;} 
-    public static boolean getbilling_ralan(){return akses.billing_ralan;} 
+    public static boolean getvakum(){return akses.vakum;}
+    public static boolean getaplikasi(){return akses.aplikasi;}
+    public static boolean getpenyakit(){return akses.penyakit;}
+    public static boolean getobat_penyakit(){return akses.obat_penyakit;}
+    public static boolean getdokter(){return akses.dokter;}
+    public static boolean getjadwal_praktek(){return akses.jadwal_praktek;}
+    public static boolean getpetugas(){return akses.petugas;}
+    public static boolean getpasien(){return akses.pasien;}
+    public static boolean getregistrasi(){return akses.registrasi;}
+    public static boolean gettindakan_ralan(){return akses.tindakan_ralan;}
+    public static boolean getkamar_inap(){return akses.kamar_inap;}
+    public static boolean gettindakan_ranap(){return akses.tindakan_ranap;}
+    public static boolean getoperasi(){return akses.operasi;}
+    public static boolean getrujukan_keluar(){return akses.rujukan_keluar;}
+    public static boolean getrujukan_masuk(){return akses.rujukan_masuk;}
+    public static boolean getberi_obat(){return akses.beri_obat;}
+    public static boolean getresep_pulang(){return akses.resep_pulang;}
+    public static boolean getpasien_meninggal(){return akses.pasien_meninggal;}
+    public static boolean getdiet_pasien(){return akses.diet_pasien;}
+    public static boolean getkelahiran_bayi(){return akses.kelahiran_bayi;}
+    public static boolean getperiksa_lab(){return akses.periksa_lab;}
+    public static boolean getperiksa_radiologi(){return akses.periksa_radiologi;}
+    public static boolean getkasir_ralan(){return akses.kasir_ralan;}
+    public static boolean getdeposit_pasien(){return akses.deposit_pasien;}
+    public static boolean getpiutang_pasien(){return akses.piutang_pasien;}
+    public static boolean getpeminjaman_berkas(){return akses.peminjaman_berkas;}
+    public static boolean getbarcode(){return akses.barcode;}
+    public static boolean getpresensi_harian(){return akses.presensi_harian;}
+    public static boolean getpresensi_bulanan(){return akses.presensi_bulanan;}
+    public static boolean getpegawai_admin(){return akses.pegawai_admin;}
+    public static boolean getpegawai_user(){return akses.pegawai_user;}
+    public static boolean getsuplier(){return akses.suplier;}
+    public static boolean getsatuan_barang(){return akses.satuan_barang;}
+    public static boolean getkonversi_satuan(){return akses.konversi_satuan;}
+    public static boolean getjenis_barang(){return akses.jenis_barang;}
+    public static boolean getobat(){return akses.obat;}
+    public static boolean getstok_opname_obat(){return akses.stok_opname_obat;}
+    public static boolean getstok_obat_pasien(){return akses.stok_obat_pasien;}
+    public static boolean getpengadaan_obat(){return akses.pengadaan_obat;}
+    public static boolean getpemesanan_obat(){return akses.pemesanan_obat;}
+    public static boolean getpenjualan_obat(){return akses.penjualan_obat;}
+    public static void setpenjualan_obatfalse(){akses.penjualan_obat=false;}
+    public static boolean getpiutang_obat(){return akses.piutang_obat;}
+    public static boolean getretur_ke_suplier(){return akses.retur_ke_suplier;}
+    public static boolean getretur_dari_pembeli(){return akses.retur_dari_pembeli;}
+    public static boolean getretur_obat_ranap(){return akses.retur_obat_ranap;}
+    public static boolean getretur_piutang_pasien(){return akses.retur_piutang_pasien;}
+    public static boolean getkeuntungan_penjualan(){return akses.keuntungan_penjualan;}
+    public static boolean getkeuntungan_beri_obat(){return akses.keuntungan_beri_obat;}
+    public static boolean getsirkulasi_obat(){return akses.sirkulasi_obat;}
+    public static boolean getipsrs_barang(){return akses.ipsrs_barang;}
+    public static boolean getipsrs_pengadaan_barang(){return akses.ipsrs_pengadaan_barang;}
+    public static boolean getipsrs_stok_keluar(){return akses.ipsrs_stok_keluar;}
+    public static boolean getipsrs_rekap_pengadaan(){return akses.ipsrs_rekap_pengadaan;}
+    public static boolean getipsrs_rekap_stok_keluar(){return akses.ipsrs_rekap_stok_keluar;}
+    public static boolean getipsrs_pengeluaran_harian(){return akses.ipsrs_pengeluaran_harian;}
+    public static boolean getipsrs_jenis_barang(){return akses.ipsrs_jenis_barang;}
+    public static boolean getinventaris_jenis(){return akses.inventaris_jenis;}
+    public static boolean getinventaris_kategori(){return akses.inventaris_kategori;}
+    public static boolean getinventaris_merk(){return akses.inventaris_merk;}
+    public static boolean getinventaris_ruang(){return akses.inventaris_ruang;}
+    public static boolean getinventaris_produsen(){return akses.inventaris_produsen;}
+    public static boolean getinventaris_koleksi(){return akses.inventaris_koleksi;}
+    public static boolean getinventaris_inventaris(){return akses.inventaris_inventaris;}
+    public static boolean getinventaris_sirkulasi(){return akses.inventaris_sirkulasi;}
+    public static boolean getparkir_jenis(){return akses.parkir_jenis;}
+    public static boolean getparkir_in(){return akses.parkir_in;}
+    public static boolean getparkir_out(){return akses.parkir_out;}
+    public static boolean getparkir_rekap_harian(){return akses.parkir_rekap_harian;}
+    public static boolean getparkir_rekap_bulanan(){return akses.parkir_rekap_bulanan;}
+    public static boolean getinformasi_kamar(){return akses.informasi_kamar;}
+    public static boolean getharian_tindakan_poli(){return akses.harian_tindakan_poli;}
+    public static boolean getobat_per_poli(){return akses.obat_per_poli;}
+    public static boolean getobat_per_kamar(){return akses.obat_per_kamar;}
+    public static boolean getobat_per_dokter_ralan(){return akses.obat_per_dokter_ralan;}
+    public static boolean getobat_per_dokter_ranap(){return akses.obat_per_dokter_ranap;}
+    public static boolean getharian_dokter(){return akses.harian_dokter;}
+    public static boolean getbulanan_dokter(){return akses.bulanan_dokter;}
+    public static boolean getharian_paramedis(){return akses.harian_paramedis;}
+    public static boolean getbulanan_paramedis(){return akses.bulanan_paramedis;}
+    public static boolean getpembayaran_ralan(){return akses.pembayaran_ralan;}
+    public static boolean getpembayaran_ranap(){return akses.pembayaran_ranap;}
+    public static boolean getrekap_pembayaran_ralan(){return akses.rekap_pembayaran_ralan;}
+    public static boolean getrekap_pembayaran_ranap(){return akses.rekap_pembayaran_ranap;}
+    public static boolean gettagihan_masuk(){return akses.tagihan_masuk;}
+    public static boolean gettambahan_biaya(){return akses.tambahan_biaya;}
+    public static boolean getpotongan_biaya(){return akses.potongan_biaya;}
+    public static boolean getresep_obat(){return akses.resep_obat;}
+    public static boolean getresume_pasien(){return akses.resume_pasien;}
+    public static boolean getpenyakit_ralan(){return akses.penyakit_ralan;}
+    public static boolean getpenyakit_ranap(){return akses.penyakit_ranap;}
+    public static boolean getkamar(){return akses.kamar;}
+    public static boolean gettarif_ralan(){return akses.tarif_ralan;}
+    public static boolean gettarif_ranap(){return akses.tarif_ranap;}
+    public static boolean gettarif_lab(){return akses.tarif_lab;}
+    public static boolean gettarif_radiologi(){return akses.tarif_radiologi;}
+    public static boolean gettarif_operasi(){return akses.tarif_operasi;}
+    public static boolean getakun_rekening(){return akses.akun_rekening;}
+    public static boolean getrekening_tahun(){return akses.rekening_tahun;}
+    public static boolean getposting_jurnal(){return akses.posting_jurnal;}
+    public static boolean getbuku_besar(){return akses.buku_besar;}
+    public static boolean getcashflow(){return akses.cashflow;}
+    public static boolean getkeuangan(){return akses.keuangan;}
+    public static boolean getpengeluaran(){return akses.pengeluaran;}
+    public static boolean getsetup_pjlab(){return akses.setup_pjlab;}
+    public static boolean getsetup_otolokasi(){return akses.setup_otolokasi;}
+    public static boolean getsetup_jam_kamin(){return akses.setup_jam_kamin;}
+    public static boolean getsetup_embalase(){return akses.setup_embalase;}
+    public static boolean gettracer_login(){return akses.tracer_login;}
+    public static boolean getdisplay(){return akses.display;}
+    public static boolean getset_harga_obat(){return akses.set_harga_obat;}
+    public static boolean getset_penggunaan_tarif(){return akses.set_penggunaan_tarif;}
+    public static boolean getset_oto_ralan(){return akses.set_oto_ralan;}
+    public static boolean getbiaya_harian(){return akses.biaya_harian;}
+    public static boolean getbiaya_masuk_sekali(){return akses.biaya_masuk_sekali;}
+    public static boolean getset_no_rm(){return akses.set_no_rm;}
+    public static boolean getbilling_ralan(){return akses.billing_ralan;}
     public static boolean getbilling_ranap(){return akses.billing_ranap;}
     public static String getkode(){return akses.kode;}
     public static void setkdbangsal(String kdbangsal){akses.kdbangsal=kdbangsal;}
-    public static String getkdbangsal(){return akses.kdbangsal;} 
+    public static String getkdbangsal(){return akses.kdbangsal;}
     public static void setalamatip(String alamatip){akses.alamatip=alamatip;}
-    public static String getalamatip(){return akses.alamatip;}     
+    public static String getalamatip(){return akses.alamatip;}
     public static void setform(String form){akses.form=form;}
-    public static String getform(){return akses.form;}   
+    public static String getform(){return akses.form;}
     public static void setnamauser(String namauser){akses.namauser=namauser;}
-    public static String getnamauser(){return akses.namauser;}   
+    public static String getnamauser(){return akses.namauser;}
     public static void setstatus(boolean status){akses.status=status;}
     public static boolean getstatus(){return akses.status;}
-    public static boolean getjm_ranap_dokter(){return akses.jm_ranap_dokter;}     
-    public static boolean getigd(){return akses.igd;}     
-    public static boolean getbarcoderalan(){return akses.barcoderalan;}     
-    public static boolean getbarcoderanap(){return akses.barcoderanap;}    
-    public static boolean getset_harga_obat_ralan(){return akses.set_harga_obat_ralan;}  
-    public static boolean getset_harga_obat_ranap(){return akses.set_harga_obat_ranap;}  
-    public static boolean getpenyakit_pd3i(){return akses.penyakit_pd3i;}  
-    public static boolean getsurveilans_pd3i(){return akses.surveilans_pd3i;}  
-    public static boolean getsurveilans_ralan(){return akses.surveilans_ralan;}  
-    public static boolean getdiagnosa_pasien(){return akses.diagnosa_pasien;}  
-    public static boolean getsurveilans_ranap(){return akses.surveilans_ranap;}  
-    public static boolean getpny_takmenular_ranap(){return akses.pny_takmenular_ranap;}  
+    public static boolean getjm_ranap_dokter(){return akses.jm_ranap_dokter;}
+    public static boolean getigd(){return akses.igd;}
+    public static boolean getbarcoderalan(){return akses.barcoderalan;}
+    public static boolean getbarcoderanap(){return akses.barcoderanap;}
+    public static boolean getset_harga_obat_ralan(){return akses.set_harga_obat_ralan;}
+    public static boolean getset_harga_obat_ranap(){return akses.set_harga_obat_ranap;}
+    public static boolean getpenyakit_pd3i(){return akses.penyakit_pd3i;}
+    public static boolean getsurveilans_pd3i(){return akses.surveilans_pd3i;}
+    public static boolean getsurveilans_ralan(){return akses.surveilans_ralan;}
+    public static boolean getdiagnosa_pasien(){return akses.diagnosa_pasien;}
+    public static boolean getsurveilans_ranap(){return akses.surveilans_ranap;}
+    public static boolean getpny_takmenular_ranap(){return akses.pny_takmenular_ranap;}
     public static boolean getpny_takmenular_ralan(){return akses.pny_takmenular_ralan;}
     public static void setnamars(String namars){akses.namars=namars;}
     public static void setalamatrs(String alamatrs){akses.alamatrs=alamatrs;}
@@ -4245,8 +4340,8 @@ public final class akses {
     public static boolean getrl38(){return akses.rl38;}
     public static boolean getharian_tindakan_dokter(){return akses.harian_tindakan_dokter;}
     public static boolean getsms(){return akses.sms;}
-    public static boolean getsidikjari(){return akses.sidikjari;} 
-    public static boolean getjam_masuk(){return akses.jam_masuk;}  
+    public static boolean getsidikjari(){return akses.sidikjari;}
+    public static boolean getjam_masuk(){return akses.jam_masuk;}
     public static boolean getjadwal_pegawai(){return akses.jadwal_pegawai;}
     public static boolean getparkir_barcode(){return akses.parkir_barcode;}
     public static boolean getset_nota(){return akses.set_nota;}
@@ -4265,16 +4360,16 @@ public final class akses {
     public static boolean getpemasukan_lain(){return akses.pemasukan_lain;}
     public static boolean getpengaturan_rekening(){return akses.pengaturan_rekening;}
     public static boolean getclosing_kasir(){return akses.closing_kasir;}
-    public static boolean getketerlambatan_presensi(){return akses.keterlambatan_presensi;} 
-    public static boolean getset_harga_kamar(){return akses.set_harga_kamar;} 
+    public static boolean getketerlambatan_presensi(){return akses.keterlambatan_presensi;}
+    public static boolean getset_harga_kamar(){return akses.set_harga_kamar;}
     public static boolean getrekap_per_shift(){return akses.rekap_per_shift;}
-    public static boolean getbpjs_cek_nik(){return akses.bpjs_cek_nik;} 
-    public static boolean getbpjs_cek_kartu(){return akses.bpjs_cek_kartu;} 
-    public static boolean getbpjs_cek_riwayat(){return akses.bpjs_cek_riwayat;} 
-    public static boolean getobat_per_cara_bayar(){return akses.obat_per_cara_bayar;} 
-    public static boolean getkunjungan_ranap(){return akses.kunjungan_ranap;} 
-    public static boolean getbayar_piutang(){return akses.bayar_piutang;} 
-    public static boolean getpayment_point(){return akses.payment_point;} 
+    public static boolean getbpjs_cek_nik(){return akses.bpjs_cek_nik;}
+    public static boolean getbpjs_cek_kartu(){return akses.bpjs_cek_kartu;}
+    public static boolean getbpjs_cek_riwayat(){return akses.bpjs_cek_riwayat;}
+    public static boolean getobat_per_cara_bayar(){return akses.obat_per_cara_bayar;}
+    public static boolean getkunjungan_ranap(){return akses.kunjungan_ranap;}
+    public static boolean getbayar_piutang(){return akses.bayar_piutang;}
+    public static boolean getpayment_point(){return akses.payment_point;}
     public static boolean getbpjs_cek_nomor_rujukan(){return akses.bpjs_cek_nomor_rujukan;}
     public static boolean geticd9(){return akses.icd9;}
     public static boolean getdarurat_stok(){return akses.darurat_stok;}
@@ -4291,30 +4386,30 @@ public final class akses {
     public static boolean getharian_paket_bhp(){return akses.harian_paket_bhp;}
     public static boolean getbulanan_paket_bhp(){return akses.bulanan_paket_bhp;}
     public static boolean getpiutang_pasien2(){return akses.piutang_pasien2;}
-    public static boolean getbpjs_referensi_faskes(){return akses.bpjs_referensi_faskes;} 
-    public static boolean getbpjs_sep(){return akses.bpjs_sep;} 
-    public static boolean getpengambilan_utd(){return akses.pengambilan_utd;} 
-    public static boolean gettarif_utd(){return akses.tarif_utd;} 
-    public static boolean getpengambilan_utd2(){return akses.pengambilan_utd2;}  
-    public static boolean getutd_medis_rusak(){return akses.utd_medis_rusak;}  
-    public static boolean getpengambilan_penunjang_utd(){return akses.pengambilan_penunjang_utd;}  
-    public static boolean getpengambilan_penunjang_utd2(){return akses.pengambilan_penunjang_utd2;}  
-    public static boolean getutd_penunjang_rusak(){return akses.utd_penunjang_rusak;}  
-    public static boolean getsuplier_penunjang(){return akses.suplier_penunjang;}  
-    public static boolean getutd_donor(){return akses.utd_donor;}  
-    public static boolean getbpjs_monitoring_klaim(){return akses.bpjs_monitoring_klaim;}  
-    public static boolean getutd_cekal_darah(){return akses.utd_cekal_darah;}  
-    public static boolean getutd_komponen_darah(){return akses.utd_komponen_darah;}  
-    public static boolean getutd_stok_darah(){return akses.utd_stok_darah;}  
-    public static boolean getutd_pemisahan_darah(){return akses.utd_pemisahan_darah;}  
-    public static boolean getharian_kamar(){return akses.harian_kamar;}  
-    public static boolean getrincian_piutang_pasien(){return akses.rincian_piutang_pasien;}  
-    public static boolean getkeuntungan_beri_obat_nonpiutang(){return akses.keuntungan_beri_obat_nonpiutang;}  
-    public static boolean getreklasifikasi_ralan(){return akses.reklasifikasi_ralan;}  
-    public static boolean getreklasifikasi_ranap(){return akses.reklasifikasi_ranap;}  
-    public static boolean getutd_penyerahan_darah(){return akses.utd_penyerahan_darah;} 
-    public static void setutd_penyerahan_darahfalse(){akses.utd_penyerahan_darah=false;} 
-    public static boolean gethutang_obat(){return akses.hutang_obat;}  
+    public static boolean getbpjs_referensi_faskes(){return akses.bpjs_referensi_faskes;}
+    public static boolean getbpjs_sep(){return akses.bpjs_sep;}
+    public static boolean getpengambilan_utd(){return akses.pengambilan_utd;}
+    public static boolean gettarif_utd(){return akses.tarif_utd;}
+    public static boolean getpengambilan_utd2(){return akses.pengambilan_utd2;}
+    public static boolean getutd_medis_rusak(){return akses.utd_medis_rusak;}
+    public static boolean getpengambilan_penunjang_utd(){return akses.pengambilan_penunjang_utd;}
+    public static boolean getpengambilan_penunjang_utd2(){return akses.pengambilan_penunjang_utd2;}
+    public static boolean getutd_penunjang_rusak(){return akses.utd_penunjang_rusak;}
+    public static boolean getsuplier_penunjang(){return akses.suplier_penunjang;}
+    public static boolean getutd_donor(){return akses.utd_donor;}
+    public static boolean getbpjs_monitoring_klaim(){return akses.bpjs_monitoring_klaim;}
+    public static boolean getutd_cekal_darah(){return akses.utd_cekal_darah;}
+    public static boolean getutd_komponen_darah(){return akses.utd_komponen_darah;}
+    public static boolean getutd_stok_darah(){return akses.utd_stok_darah;}
+    public static boolean getutd_pemisahan_darah(){return akses.utd_pemisahan_darah;}
+    public static boolean getharian_kamar(){return akses.harian_kamar;}
+    public static boolean getrincian_piutang_pasien(){return akses.rincian_piutang_pasien;}
+    public static boolean getkeuntungan_beri_obat_nonpiutang(){return akses.keuntungan_beri_obat_nonpiutang;}
+    public static boolean getreklasifikasi_ralan(){return akses.reklasifikasi_ralan;}
+    public static boolean getreklasifikasi_ranap(){return akses.reklasifikasi_ranap;}
+    public static boolean getutd_penyerahan_darah(){return akses.utd_penyerahan_darah;}
+    public static void setutd_penyerahan_darahfalse(){akses.utd_penyerahan_darah=false;}
+    public static boolean gethutang_obat(){return akses.hutang_obat;}
     public static boolean getriwayat_obat_alkes_bhp(){return akses.riwayat_obat_alkes_bhp;}
     public static boolean getsensus_harian_poli(){return akses.sensus_harian_poli;}
     public static boolean getrl4a(){return akses.rl4a;}
@@ -4348,7 +4443,7 @@ public final class akses {
     public static boolean gethitung_bor(){return akses.hitung_bor;}
     public static boolean getperusahaan_pasien(){return akses.perusahaan_pasien;}
     public static boolean getresep_dokter(){return akses.resep_dokter;}
-    public static void setresep_dokterfalse(){akses.resep_dokter=false;} 
+    public static void setresep_dokterfalse(){akses.resep_dokter=false;}
     public static boolean getlama_pelayanan_apotek(){return akses.lama_pelayanan_apotek;}
     public static boolean gethitung_alos(){return akses.hitung_alos;}
     public static boolean getdetail_tindakan(){return akses.detail_tindakan;}
@@ -4366,12 +4461,12 @@ public final class akses {
     public static boolean getgrafik_kunjungan_pertanggal(){return akses.grafik_kunjungan_pertanggal;}
     public static boolean getgrafik_kunjungan_demografi(){return akses.grafik_kunjungan_demografi;}
     public static boolean getgrafik_kunjungan_statusdaftartahun(){return akses.grafik_kunjungan_statusdaftartahun;}
-    public static boolean getgrafik_kunjungan_statusdaftartahun2(){return akses.grafik_kunjungan_statusdaftartahun2;}                        
-    public static boolean getgrafik_kunjungan_statusdaftarbulan(){return akses.grafik_kunjungan_statusdaftarbulan;}  
-    public static boolean getgrafik_kunjungan_statusdaftarbulan2(){return akses.grafik_kunjungan_statusdaftarbulan2;} 
-    public static boolean getgrafik_kunjungan_statusdaftartanggal(){return akses.grafik_kunjungan_statusdaftartanggal;} 
-    public static boolean getgrafik_kunjungan_statusdaftartanggal2(){return akses.grafik_kunjungan_statusdaftartanggal2;} 
-    public static boolean getgrafik_kunjungan_statusbataltahun(){return akses.grafik_kunjungan_statusbataltahun;} 
+    public static boolean getgrafik_kunjungan_statusdaftartahun2(){return akses.grafik_kunjungan_statusdaftartahun2;}
+    public static boolean getgrafik_kunjungan_statusdaftarbulan(){return akses.grafik_kunjungan_statusdaftarbulan;}
+    public static boolean getgrafik_kunjungan_statusdaftarbulan2(){return akses.grafik_kunjungan_statusdaftarbulan2;}
+    public static boolean getgrafik_kunjungan_statusdaftartanggal(){return akses.grafik_kunjungan_statusdaftartanggal;}
+    public static boolean getgrafik_kunjungan_statusdaftartanggal2(){return akses.grafik_kunjungan_statusdaftartanggal2;}
+    public static boolean getgrafik_kunjungan_statusbataltahun(){return akses.grafik_kunjungan_statusbataltahun;}
     public static boolean getgrafik_kunjungan_statusbatalbulan(){return akses.grafik_kunjungan_statusbatalbulan;}
     public static boolean getpcare_cek_penyakit(){return akses.pcare_cek_penyakit;}
     public static boolean getgrafik_kunjungan_statusbataltanggal(){return akses.grafik_kunjungan_statusbataltanggal;}
@@ -4405,7 +4500,7 @@ public final class akses {
     public static boolean getbpjs_cek_spesialistik(){return akses.bpjs_cek_spesialistik;}
     public static boolean getbpjs_cek_ruangrawat(){return akses.bpjs_cek_ruangrawat;}
     public static boolean getbpjs_cek_carakeluar(){return  akses.bpjs_cek_carakeluar;}
-    public static boolean getbpjs_cek_pasca_pulang(){return akses.bpjs_cek_pasca_pulang;} 
+    public static boolean getbpjs_cek_pasca_pulang(){return akses.bpjs_cek_pasca_pulang;}
     public static boolean getdetail_tindakan_okvk(){return akses.detail_tindakan_okvk;}
     public static boolean getbilling_parsial(){return akses.billing_parsial;}
     public static boolean getbpjs_cek_nomor_rujukan_rs(){return akses.bpjs_cek_nomor_rujukan_rs;}
@@ -4446,7 +4541,7 @@ public final class akses {
     public static boolean getgrafik_ikp_jenis(){return akses.grafik_ikp_jenis;}
     public static boolean getgrafik_ikp_dampak(){return akses.grafik_ikp_dampak;}
     public static boolean getpiutang_akun_piutang(){return akses.piutang_akun_piutang;}
-    public static void setresep_obatfalse(){akses.resep_obat=false;} 
+    public static void setresep_obatfalse(){akses.resep_obat=false;}
     public static boolean getgrafik_kunjungan_per_agama(){return akses.grafik_kunjungan_per_agama;}
     public static boolean getgrafik_kunjungan_per_umur(){return akses.grafik_kunjungan_per_umur;}
     public static boolean getsuku_bangsa(){return akses.suku_bangsa;}
@@ -4475,13 +4570,13 @@ public final class akses {
     public static boolean getbpjs_cek_riwayat_rujukanrs(){return akses.bpjs_cek_riwayat_rujukanrs;}
     public static boolean getbpjs_cek_tanggal_rujukan(){return akses.bpjs_cek_tanggal_rujukan;}
     public static boolean getpermintaan_lab(){return akses.permintaan_lab;}
-    public static void setperiksalabfalse(){akses.periksa_lab=false;} 
-    public static void setperiksalabpafalse(){akses.pemeriksaan_lab_pa=false;} 
-    public static void setperiksalabmbfalse(){akses.pemeriksaan_lab_mb=false;} 
-    public static void setpermintaanlabfalse(){akses.permintaan_lab=false;} 
+    public static void setperiksalabfalse(){akses.periksa_lab=false;}
+    public static void setperiksalabpafalse(){akses.pemeriksaan_lab_pa=false;}
+    public static void setperiksalabmbfalse(){akses.pemeriksaan_lab_mb=false;}
+    public static void setpermintaanlabfalse(){akses.permintaan_lab=false;}
     public static boolean getpermintaan_radiologi(){return akses.permintaan_radiologi;}
-    public static void setperiksaradiologifalse(){akses.periksa_radiologi=false;} 
-    public static void setpermintaanradiologifalse(){akses.permintaan_radiologi=false;} 
+    public static void setperiksaradiologifalse(){akses.periksa_radiologi=false;}
+    public static void setpermintaanradiologifalse(){akses.permintaan_radiologi=false;}
     public static boolean getsurat_indeks(){return akses.surat_indeks;}
     public static boolean getsurat_map(){return akses.surat_map;}
     public static boolean getsurat_almari(){return akses.surat_almari;}
@@ -4526,8 +4621,8 @@ public final class akses {
     public static boolean getsurat_keluar(){return akses.surat_keluar;}
     public static boolean getkegiatan_farmasi(){return akses.kegiatan_farmasi;}
     public static boolean getstok_opname_logistik(){return akses.stok_opname_logistik;}
-    public static boolean getsirkulasi_non_medis(){return akses.sirkulasi_non_medis;} 
-    public static boolean getrekap_lab_pertahun(){return akses.rekap_lab_pertahun;} 
+    public static boolean getsirkulasi_non_medis(){return akses.sirkulasi_non_medis;}
+    public static boolean getrekap_lab_pertahun(){return akses.rekap_lab_pertahun;}
     public static boolean getperujuk_lab_pertahun(){return akses.perujuk_lab_pertahun;}
     public static boolean getrekap_radiologi_pertahun(){return akses.rekap_radiologi_pertahun;}
     public static boolean getperujuk_radiologi_pertahun(){return akses.perujuk_radiologi_pertahun;}
@@ -4545,7 +4640,7 @@ public final class akses {
     public static boolean getsisrute_referensi_diagnosa(){return akses.sisrute_referensi_diagnosa;}
     public static boolean getsisrute_rujukan_masuk(){return akses.sisrute_rujukan_masuk;}
     public static boolean getAktif(){return akses.aktif;}
-    public static void setAktif(boolean status){akses.aktif=status;} 
+    public static void setAktif(boolean status){akses.aktif=status;}
     public static boolean getsisrute_rujukan_keluar(){return akses.sisrute_rujukan_keluar;}
     public static boolean getbpjs_cek_skdp(){return akses.bpjs_cek_skdp;}
     public static boolean getdata_batch(){return akses.data_batch;}
@@ -4676,7 +4771,7 @@ public final class akses {
     public static boolean getgrafik_HAIs_pasienbangsal(){return akses.grafik_HAIs_pasienbangsal;}
     public static boolean getgrafik_HAIs_pasienbulan(){return akses.grafik_HAIs_pasienbulan;}
     public static boolean getpermintaan_perbaikan_inventaris(){return akses.permintaan_perbaikan_inventaris;}
-    public static boolean getgrafik_HAIs_laju_vap(){return akses.grafik_HAIs_laju_vap;} 
+    public static boolean getgrafik_HAIs_laju_vap(){return akses.grafik_HAIs_laju_vap;}
     public static boolean getgrafik_HAIs_laju_iad(){return akses.grafik_HAIs_laju_iad;}
     public static boolean getgrafik_HAIs_laju_pleb(){return akses.grafik_HAIs_laju_pleb;}
     public static boolean getgrafik_HAIs_laju_isk(){return akses.grafik_HAIs_laju_isk;}
@@ -5120,6 +5215,10 @@ public final class akses {
     public static boolean gethasil_pemeriksaan_ekg(){return akses.hasil_pemeriksaan_ekg;}
     public static boolean gethapus_edit_sep_bpjs(){return akses.hapus_edit_sep_bpjs;}
     public static boolean getsatu_sehat_kirim_diet(){return akses.satu_sehat_kirim_diet;}
+    public static boolean getsatu_sehat_kirim_nutritionorder(){return akses.satu_sehat_kirim_nutritionorder;}
+    public static boolean getsatu_sehat_mapping_penjab(){return akses.satu_sehat_mapping_penjab;}
+    public static boolean getsatu_sehat_coverage(){return akses.satu_sehat_coverage;}
+    public static boolean getsatu_sehat_mapping_diet(){return akses.satu_sehat_mapping_diet;}
     public static boolean getsatu_sehat_mapping_obat(){return akses.satu_sehat_mapping_obat;}
     public static boolean getdapur_ringkasan_pembelian(){return akses.dapur_ringkasan_pembelian;}
     public static boolean getsatu_sehat_kirim_medication(){return akses.satu_sehat_kirim_medication;}
@@ -5364,6 +5463,30 @@ public final class akses {
     public static boolean getpcra_icra_monitoring_konstruksi(){return akses.pcra_icra_monitoring_konstruksi;}
     public static boolean getpcra_icra_item_evaluasi_konstruksi(){return akses.pcra_icra_item_evaluasi_konstruksi;}
     public static boolean getpcra_icra_evaluasi_konstruksi(){return akses.pcra_icra_evaluasi_konstruksi;}
-
     public static boolean getpcra_icra_rekap_status_proyek(){return akses.pcra_icra_rekap_status_proyek;}
-}   
+    public static boolean getpcra_icra_jadwal_monitoring_konstruksi(){return akses.pcra_icra_jadwal_monitoring_konstruksi;}
+    public static boolean getpcra_icra_jadwal_monitoring_infeksi(){return akses.pcra_icra_jadwal_monitoring_infeksi;}
+    public static boolean getpcra_icra_pengingat_monitoring_konstruksi(){return akses.pcra_icra_pengingat_monitoring_konstruksi;}
+    public static boolean getpcra_icra_pengingat_monitoring_infeksi(){return akses.pcra_icra_pengingat_monitoring_infeksi;}
+    public static boolean getpcra_icra_analisis_temuan_konstruksi(){return akses.pcra_icra_analisis_temuan_konstruksi;}
+    public static boolean getpcra_icra_analisis_temuan_infeksi(){return akses.pcra_icra_analisis_temuan_infeksi;}
+    public static boolean getpcra_icra_rekap_kinerja_kontraktor(){return akses.pcra_icra_rekap_kinerja_kontraktor;}
+    public static boolean getpcra_icra_rekap_kepatuhan_konstruksi(){return akses.pcra_icra_rekap_kepatuhan_konstruksi;}
+    public static boolean getpcra_icra_rekap_kepatuhan_infeksi(){return akses.pcra_icra_rekap_kepatuhan_infeksi;}
+    public static boolean getrekap_kepatuhan_kebersihan_tangan(){return akses.rekap_kepatuhan_kebersihan_tangan;}
+    public static boolean getskp_rekap_kepatuhan_petugas(){return akses.skp_rekap_kepatuhan_petugas;}
+    public static boolean getrekap_kepatuhan_bundle_hais(){return akses.rekap_kepatuhan_bundle_hais;}
+    public static boolean getrekap_kepatuhan_audit_ppi(){return akses.rekap_kepatuhan_audit_ppi;}
+    public static boolean getrekap_pasien_isolasi(){return akses.rekap_pasien_isolasi;}
+    public static boolean getpenilaian_awal_keperawatan_invasif_non_bedah(){return akses.penilaian_awal_keperawatan_invasif_non_bedah;}
+    public static boolean getpenilaian_awal_fungsi_kognitif_moca_ina(){return akses.penilaian_awal_fungsi_kognitif_moca_ina;}
+    public static boolean getpenilaian_awal_keperawatan_intensif_dewasa(){return akses.penilaian_awal_keperawatan_intensif_dewasa;}
+    public static boolean getmaster_masalah_keperawatan_intensif(){return akses.master_masalah_keperawatan_intensif;}
+    public static boolean getmaster_rencana_keperawatan_intensif(){return akses.master_rencana_keperawatan_intensif;}
+    public static boolean getpenilaian_awal_keperawatan_intensif_anak(){return akses.penilaian_awal_keperawatan_intensif_anak;}
+    public static boolean getmaster_masalah_keperawatan_intensif_anak(){return akses.master_masalah_keperawatan_intensif_anak;}
+    public static boolean getmaster_rencana_keperawatan_intensif_anak(){return akses.master_rencana_keperawatan_intensif_anak;}
+    public static boolean getpenilaian_awal_keperawatan_intensif_neonatus(){return akses.penilaian_awal_keperawatan_intensif_neonatus;}
+    public static boolean getmaster_masalah_keperawatan_intensif_neonatus(){return akses.master_masalah_keperawatan_intensif_neonatus;}
+    public static boolean getmaster_rencana_keperawatan_intensif_neonatus(){return akses.master_rencana_keperawatan_intensif_neonatus;}
+}

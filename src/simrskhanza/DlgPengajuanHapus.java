@@ -87,11 +87,13 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             hitungPilihan();
         });
 
-        tmDaftar = modelBaca("No.Pengajuan", "Tgl.Pengajuan", "No.Rawat", "No.RM", "Nama Pasien", "Pemohon", "Alasan", "Jenis", "Item", "Perubahan", "Status", "Diputuskan Oleh", "Tgl.Keputusan");
+        tmDaftar = modelBaca("No.Pengajuan", "Tgl.Pengajuan", "No.Rawat", "No.RM", "Nama Pasien", "Pemohon", "Alasan", "Jenis", "Item", "Perubahan", "Status", "Diputuskan Oleh", "Tgl.Keputusan", "Jenis Bayar", "Perusahaan Pasien");
         tbDaftar.setModel(tmDaftar);
-        atur(tbDaftar, 110, 115, 120, 90, 180, 150, 150, 235, 40, 85, 80, 150, 125);
+        atur(tbDaftar, 110, 115, 120, 90, 180, 150, 150, 235, 40, 85, 80, 150, 125, 140, 160);
         tbDaftar.getColumnModel().moveColumn(D_STATUS, 2); // status & nama pasien di depan supaya terlihat tanpa menggeser
         tbDaftar.getColumnModel().moveColumn(5, 3);
+        tbDaftar.getColumnModel().moveColumn(13, 6); // jenis bayar & perusahaan setelah No.RM
+        tbDaftar.getColumnModel().moveColumn(14, 7);
         tbDaftar.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) tampilDetail(); });
 
         // kiri daftar pengajuan, kanan atas tindakan/lab/radiologi, kanan bawah obat
@@ -1126,7 +1128,7 @@ public class DlgPengajuanHapus extends javax.swing.JDialog {
             SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd");
             daftar = PengajuanHapus.daftarPengajuan(f.format(Tgl1.getDate()), f.format(Tgl2.getDate()), CmbStatus.getSelectedItem().toString(), CmbJenis.getSelectedItem().toString(), TCari.getText(), penyetuju);
             tmDaftar.setRowCount(0);
-            for (String[] b : daftar) tmDaftar.addRow(new Object[]{b[0], menit(b[1]), b[2], b[3], b[4], b[5], b[6], b[15], b[8], rp.format(Double.parseDouble(b[9])), b[10], b[11], menit(b[12])});
+            for (String[] b : daftar) tmDaftar.addRow(new Object[]{b[0], menit(b[1]), b[2], b[3], b[4], b[5], b[6], b[15], b[8], rp.format(Double.parseDouble(b[9])), b[10], b[11], menit(b[12]), b[16], b[17]});
             LCount.setText("" + daftar.size());
         });
         tampilDetail();

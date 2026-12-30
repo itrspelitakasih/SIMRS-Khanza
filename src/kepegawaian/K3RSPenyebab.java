@@ -379,9 +379,15 @@ public class K3RSPenyebab extends javax.swing.JDialog {
         }else if(TNm.getText().trim().equals("")){
             Valid.textKosong(TNm,"Penyebab Kecelakaan");
         }else{
-            Sequel.menyimpan("k3rs_penyebab","'"+TKd.getText()+"','"+TNm.getText()+"'","Kode");
-            runBackground(() ->tampil());
-            emptTeks();
+            if(Sequel.menyimpantf("k3rs_penyebab","?,?","Kode",2,new String[]{
+                TKd.getText(),TNm.getText()
+            })==true){
+                tabMode.addRow(new Object[]{
+                    TKd.getText(),TNm.getText()
+                });
+                LCount.setText(""+tabMode.getRowCount());
+                emptTeks();
+            }
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 
@@ -405,8 +411,8 @@ public class K3RSPenyebab extends javax.swing.JDialog {
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
         Valid.hapusTable(tabMode,TKd,"k3rs_penyebab","kode_penyebab");
-        runBackground(() ->tampil());
         emptTeks();
+        runBackground(() ->tampil());
 }//GEN-LAST:event_BtnHapusActionPerformed
 
     private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
@@ -625,7 +631,7 @@ public class K3RSPenyebab extends javax.swing.JDialog {
         TNm.setText("");
         TCari.setText("");
         TKd.requestFocus();
-        Valid.autoNomer(tabMode,"PK",3,TKd);
+        Valid.autoNomer("k3rs_penyebab","PK",3,TKd);
         TKd.requestFocus();
     }
 

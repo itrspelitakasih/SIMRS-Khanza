@@ -1,4 +1,9 @@
 <?php
+    if(strpos(strtolower(rawurldecode($_SERVER['REQUEST_URI'])),"pages")){
+        exit(header("Location:../index.php"));
+    }
+?>
+<?php
     $sekarang    = date("Y-m-d");
     $thnsekarang = substr($sekarang,0,4);
     $blnsekarang = substr($sekarang,5,2);
@@ -10,12 +15,12 @@
     $blncaripelayanan2 = $blnsekarang;
     $tglcaripelayanan2 = $tglsekarang;
     if(isset($_POST["BtnCari"])){
-        $thncaripelayanan  = validTeks(trim(isset($_POST['tgl_cari_pelayanan']))?substr($_POST['tgl_cari_pelayanan'],6,4):$thnsekarang);
-        $blncaripelayanan  = validTeks(trim(isset($_POST['tgl_cari_pelayanan']))?substr($_POST['tgl_cari_pelayanan'],3,2):$blnsekarang);
-        $tglcaripelayanan  = validTeks(trim(isset($_POST['tgl_cari_pelayanan']))?substr($_POST['tgl_cari_pelayanan'],0,2):$tglsekarang);
-        $thncaripelayanan2 = validTeks(trim(isset($_POST['tgl_cari_pelayanan2']))?substr($_POST['tgl_cari_pelayanan2'],6,4):$thnsekarang);
-        $blncaripelayanan2 = validTeks(trim(isset($_POST['tgl_cari_pelayanan2']))?substr($_POST['tgl_cari_pelayanan2'],3,2):$blnsekarang);
-        $tglcaripelayanan2 = validTeks(trim(isset($_POST['tgl_cari_pelayanan2']))?substr($_POST['tgl_cari_pelayanan2'],0,2):$tglsekarang);
+        $thncaripelayanan  = validTeks(isset($_POST['tgl_cari_pelayanan'])?substr($_POST['tgl_cari_pelayanan'],6,4):$thnsekarang);
+        $blncaripelayanan  = validTeks(isset($_POST['tgl_cari_pelayanan'])?substr($_POST['tgl_cari_pelayanan'],3,2):$blnsekarang);
+        $tglcaripelayanan  = validTeks(isset($_POST['tgl_cari_pelayanan'])?substr($_POST['tgl_cari_pelayanan'],0,2):$tglsekarang);
+        $thncaripelayanan2 = validTeks(isset($_POST['tgl_cari_pelayanan2'])?substr($_POST['tgl_cari_pelayanan2'],6,4):$thnsekarang);
+        $blncaripelayanan2 = validTeks(isset($_POST['tgl_cari_pelayanan2'])?substr($_POST['tgl_cari_pelayanan2'],3,2):$blnsekarang);
+        $tglcaripelayanan2 = validTeks(isset($_POST['tgl_cari_pelayanan2'])?substr($_POST['tgl_cari_pelayanan2'],0,2):$tglsekarang);
     }
 ?>
 <link href="plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
@@ -373,8 +378,12 @@
                                 <?php
                                     $no               = 1;
                                     $totalDokterPoli  = 0;
+                                    $datapoli         = array();
                                     $querypolidokter  = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli not in ('UGD','UGD-K') and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                    while($rsquerypolidokter = mysqli_fetch_array($querypolidokter)) {
+                                    while($rsdatapoli = mysqli_fetch_array($querypolidokter)) {
+                                        $datapoli[] = $rsdatapoli;
+                                    }
+                                    foreach($datapoli as $rsquerypolidokter) {
                                         $totalDokterPoli += $rsquerypolidokter["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
@@ -425,8 +434,7 @@
                                     $totalPoliStts  = 0;
                                     $totalPoliLama  = 0;
                                     $totalPoliBaru  = 0;
-                                    $querypolistts  = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli not in ('UGD','UGD-K') and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                    while($rsquerypolistts = mysqli_fetch_array($querypolistts)) {
+                                    foreach($datapoli as $rsquerypolistts) {
                                         $totalPoliStts += $rsquerypolistts["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
@@ -491,8 +499,7 @@
                                     $totalPoliJk        = 0;
                                     $totalPoliLaki      = 0;
                                     $totalPoliPerempuan = 0;
-                                    $querypolijk = bukaquery("select poliklinik.kd_poli,poliklinik.nm_poli,count(reg_periksa.no_rawat) as jumlah from reg_periksa inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli where reg_periksa.kd_poli not in ('UGD','UGD-K') and reg_periksa.tgl_registrasi between '$thncaripelayanan-$blncaripelayanan-$tglcaripelayanan' and '$thncaripelayanan2-$blncaripelayanan2-$tglcaripelayanan2' group by poliklinik.kd_poli order by jumlah desc");
-                                    while($rsquerypolijk = mysqli_fetch_array($querypolijk)) {
+                                    foreach($datapoli as $rsquerypolijk) {
                                         $totalPoliJk += $rsquerypolijk["jumlah"];
                                         echo "<tr>
                                                 <td align='center'><b>".$no++."</b></td>
@@ -638,11 +645,7 @@
         </div>
     </div>
 </div>
-<script src="plugins/jquery/jquery.min.js" type="text/javascript"></script>
 <script src="plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
-<script src="plugins/flot-charts/jquery.flot.js"></script>
-<script src="plugins/flot-charts/jquery.flot.resize.js"></script>
-<script src="plugins/flot-charts/jquery.flot.pie.js"></script>
 <script>
 $(function() {
     var dataCaraBayar = <?= json_encode($dataCaraBayar) ?>;

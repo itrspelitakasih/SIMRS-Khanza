@@ -34,7 +34,6 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -70,7 +69,7 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
     private DlgCariAturanPakai aturanpakai;
     private PreparedStatement psresep,pscarikapasitas,ps2;
     private ResultSet rsobat,carikapasitas,rs2;
-    private double y=0,kenaikan=0,ttl=0,ppnobat=0,jumlahracik=0,persenracik=0,kapasitasracik=0,MAKSIMALNOMINALRESEPRAJAL=0;
+    private double y=0,kenaikan=0,ttl=0,ppnobat=0,jumlahracik=0,persenracik=0,kapasitasracik=0,MAKSIMALNOMINALRESEPRAJAL=0,totalsebelumppn=0;
     private String kolomHargaTetap="ralan"; // RSPK: kolom harga barang tetap sesuai kelas
     private int i=0,z=0,row2=0,r=0;
     private boolean ubah=false,copy=false,sukses=true,pesanaktif=true;
@@ -90,6 +89,7 @@ public final class DlgPeresepanDokter extends javax.swing.JDialog {
     private String TANGGALMUNDUR="yes";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
+    private DlgCariMetodeRacik metoderacik;
     /** Creates new form DlgPenyakit
      * @param parent
      * @param modal */
@@ -1062,7 +1062,13 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             JOptionPane.showMessageDialog(null,"Maaf, silahkan masukkan terlebih dahulu obat yang mau diberikan...!!!");
             TCari.requestFocus();
         }else{
-            int reply = JOptionPane.showConfirmDialog(rootPane,"Eeiiiiiits, udah bener belum data yang mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION);
+            int reply;
+            if(melebihiBatasNominal()){
+                Object[] pilihan={"Tetap Simpan","Batal"};
+                reply = JOptionPane.showOptionDialog(rootPane,"Total resep Rp "+Valid.SetAngka(totalsebelumppn)+" melebihi batas resep rawat jalan BPJS Rp "+Valid.SetAngka(MAKSIMALNOMINALRESEPRAJAL)+".\nApakah resep tetap mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION,JOptionPane.WARNING_MESSAGE,null,pilihan,pilihan[1]);
+            }else{
+                reply = JOptionPane.showConfirmDialog(rootPane,"Eeiiiiiits, udah bener belum data yang mau disimpan..??","Konfirmasi",JOptionPane.YES_NO_OPTION);
+            }
             if (reply == JOptionPane.YES_OPTION) {                 
                 ChkJln.setSelected(false);    
                 Sequel.AutoComitFalse();
@@ -1313,8 +1319,8 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                 @Override
                 public void windowClosed(WindowEvent e) {
                     if(dokter.getTable().getSelectedRow()!= -1){        
-                         KdDokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
-                         NmDokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
+                        KdDokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
+                        NmDokter.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
                     }  
                     KdDokter.requestFocus();
                     dokter=null;
@@ -1439,46 +1445,45 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
                             JOptionPane.showMessageDialog(null,"Silahkan masukkan nama racikan..!!");
                             tbObatResepRacikan.requestFocus();
                         }else{
-                            DlgCariMetodeRacik metoderacik=new DlgCariMetodeRacik(null,false);
-        
-                            metoderacik.addWindowListener(new WindowListener() {
-                                @Override
-                                public void windowOpened(WindowEvent e) {}
-                                @Override
-                                public void windowClosing(WindowEvent e) {}
-                                @Override
-                                public void windowClosed(WindowEvent e) {
-                                    if(metoderacik.getTable().getSelectedRow()!= -1){  
-                                        tbObatResepRacikan.setValueAt(metoderacik.getTable().getValueAt(metoderacik.getTable().getSelectedRow(),1).toString(),tbObatResepRacikan.getSelectedRow(),2);
-                                        tbObatResepRacikan.setValueAt(metoderacik.getTable().getValueAt(metoderacik.getTable().getSelectedRow(),2).toString(),tbObatResepRacikan.getSelectedRow(),3);
-                                        tbObatResepRacikan.requestFocus();
-                                    }  
-                                }
-                                @Override
-                                public void windowIconified(WindowEvent e) {}
-                                @Override
-                                public void windowDeiconified(WindowEvent e) {}
-                                @Override
-                                public void windowActivated(WindowEvent e) {}
-                                @Override
-                                public void windowDeactivated(WindowEvent e) {}
-                            });
-
-                            metoderacik.getTable().addKeyListener(new KeyListener() {
-                                @Override
-                                public void keyTyped(KeyEvent e) {}
-                                @Override
-                                public void keyPressed(KeyEvent e) {
-                                    if(e.getKeyCode()==KeyEvent.VK_SPACE){
-                                        metoderacik.dispose();
+                            if (metoderacik == null || !metoderacik.isDisplayable()) {
+                                metoderacik=new DlgCariMetodeRacik(null,false);
+                                metoderacik.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                                metoderacik.addWindowListener(new WindowAdapter() {
+                                    @Override
+                                    public void windowClosed(WindowEvent e) {
+                                        if(metoderacik.getTable().getSelectedRow()!= -1){
+                                            tbObatResepRacikan.setValueAt(metoderacik.getTable().getValueAt(metoderacik.getTable().getSelectedRow(),1).toString(),tbObatResepRacikan.getSelectedRow(),2);
+                                            tbObatResepRacikan.setValueAt(metoderacik.getTable().getValueAt(metoderacik.getTable().getSelectedRow(),2).toString(),tbObatResepRacikan.getSelectedRow(),3);
+                                            tbObatResepRacikan.requestFocus();
+                                        }
+                                        metoderacik=null;
                                     }
-                                }
-                                @Override
-                                public void keyReleased(KeyEvent e) {}
-                            }); 
-                            metoderacik.isCek();
-                            metoderacik.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                            metoderacik.setLocationRelativeTo(internalFrame1);
+                                });
+
+                                metoderacik.getTable().addKeyListener(new KeyListener() {
+                                    @Override
+                                    public void keyTyped(KeyEvent e) {}
+                                    @Override
+                                    public void keyPressed(KeyEvent e) {
+                                        if(e.getKeyCode()==KeyEvent.VK_SPACE){
+                                            metoderacik.dispose();
+                                        }
+                                    }
+                                    @Override
+                                    public void keyReleased(KeyEvent e) {}
+                                });
+                                metoderacik.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                                metoderacik.setLocationRelativeTo(internalFrame1);
+                            }
+                            if (metoderacik == null) return;
+                            if (!metoderacik.isVisible()) {
+                                metoderacik.isCek();
+                            }
+
+                            if (metoderacik.isVisible()) {
+                                metoderacik.toFront();
+                                return;
+                            }
                             metoderacik.setVisible(true);
                         }
                     }
@@ -1497,7 +1502,9 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
     }//GEN-LAST:event_tbObatResepRacikanKeyPressed
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
-        if(tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),1).equals("")&&tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),4).equals("")&&tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),5).equals("")&&tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),6).equals("")){
+        if(tbObatResepRacikan.getSelectedRow()== -1){
+            JOptionPane.showMessageDialog(null,"Maaf, silahkan pilih data terlebih dahulu...!!!!");
+        }else if(tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),1).equals("")&&tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),4).equals("")&&tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),5).equals("")&&tbObatResepRacikan.getValueAt(tbObatResepRacikan.getSelectedRow(),6).equals("")){
             tabModeResepRacikan.removeRow(tbObatResepRacikan.getSelectedRow());
         }else{
             JOptionPane.showMessageDialog(null,"Maaf sudah terisi, gak boleh dihapus..!!");
@@ -4241,6 +4248,11 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
         }
     }
     
+    private boolean melebihiBatasNominal() {
+        return "yes".equals(NOTIFMAKSIMALNOMINALRESEPRAJAL)&&status.equals("ralan")&&
+               kodebpjs.getKodeBPJS().equals(KdPj.getText())&&(totalsebelumppn>MAKSIMALNOMINALRESEPRAJAL);
+    }
+    
     private void hitungResep() {
         ttl=0;
         y=0;
@@ -4272,17 +4284,12 @@ private void ppBersihkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-F
             }
         }
         
-        if(kodebpjs.getKodeBPJS().equals(KdPj.getText())){    
-            if(status.equals("ralan")){
-                if(NOTIFMAKSIMALNOMINALRESEPRAJAL.equals("yes")){
-                    if((tbResep.getSelectedColumn()!=2)){
-                        if(pesanaktif==true){
-                            if(ttl>MAKSIMALNOMINALRESEPRAJAL){
-                                JOptionPane.showMessageDialog(rootPane,"Maaf nominal obat sudah melebihi batas yang ditentukan..!!");
-                                pesanaktif=false;
-                            }
-                        }
-                    }
+        totalsebelumppn=ttl;
+        if(melebihiBatasNominal()){
+            if((tbResep.getSelectedColumn()!=2)){
+                if(pesanaktif==true){
+                    JOptionPane.showMessageDialog(rootPane,"Maaf nominal obat sudah melebihi batas yang ditentukan..!!");
+                    pesanaktif=false;
                 }
             }
         }

@@ -1,6 +1,32 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.29 (31-12-2026)
+----------------------------------------
+Fitur Baru:
+- Pembaruan SIMRS Khanza dari pusat: antara lain pengkajian keperawatan
+  intensif dewasa, anak dan neonatus, pengkajian fungsi kognitif
+  MoCA-INA, rekap kepatuhan PPI dan SKP, serta monitoring PCRA/ICRA.
+- Pengajuan Hapus Data: daftar pengajuan kini memuat Jenis Bayar dan
+  Perusahaan Pasien, bisa dicari lewat Key Word.
+- Daftar Pasien Rawat Inap: kolom Kamar kini memuat nomor kamar,
+  misalnya Kamar Kelas 2 - 215.
+- Resep dokter rawat jalan BPJS: bila total melebihi batas, muncul
+  pilihan Tetap Simpan atau Batal saat menyimpan.
+
+Perbaikan:
+- Role User: hak akses baru kini tampil dengan nama menunya.
+- Surat Keterangan Sehat: kesimpulan Tidak Sehat tidak berubah menjadi
+  Sehat saat data diganti.
+- Pengkajian Awal Keperawatan Ranap dan Keseimbangan Cairan: isian yang
+  tersimpan kini terbaca benar saat baris diklik.
+- Rehab Medik, Obstetri, Kebidanan, Psikiatri, Post Operasi, MPP, Second
+  Opinion dan Memilih DPJP: isian tidak lagi hilang atau berubah saat
+  baris diklik lalu diganti.
+- Triase IGD: ada pesan bila keputusan ruang/zona belum dipilih.
+- Surat Kontrol BPJS dan Skrining Merokok Sekolah: pilihan kosong tidak
+  lagi memakai pilihan baris sebelumnya.
+
 Versi 202612.28 (30-12-2026)
 ----------------------------------------
 Perbaikan:
