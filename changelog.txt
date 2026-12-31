@@ -1,6 +1,14 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202612.32 (31-12-2026)
+----------------------------------------
+Perbaikan:
+- Cetak hasil laboratorium Model 3: tanggal cetak dihilangkan.
+- Daftar dokter, petugas dan pegawai di jendela pencarian diperbarui
+  setiap aplikasi dibuka, jadi data baru langsung muncul.
+- Nama dokter dan petugas tampil lebih cepat setelah update aplikasi.
+
 Versi 202612.31 (31-12-2026)
 ----------------------------------------
 Perbaikan:

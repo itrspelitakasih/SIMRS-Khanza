@@ -1396,6 +1396,7 @@ public class frmUtama extends javax.swing.JFrame {
     private frmUtama() {
         super();
         fungsi.SegarkanCache.jalankan(); // RSPK: hapus cache yang didaftarkan paket update (segarkan-cache.txt)
+        fungsi.SegarkanCache.perbaruiMaster(); // RSPK: cache dokter, petugas, pegawai dibuat ulang di latar belakang
         initComponents();
         initKhanza();
         initKhanza2();
@@ -27433,7 +27434,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.31"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.32"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));
