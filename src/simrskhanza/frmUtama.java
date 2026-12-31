@@ -1239,6 +1239,7 @@ import surat.SuratStatus;
 import surat.SuratTidakHamil;
 import toko.TokoBarang;
 import toko.TokoBayarPiutang;
+import toko.TokoCariPenjualan;
 import toko.TokoInputStok;
 import toko.TokoJenis;
 import toko.TokoKeuntunganBarang;
@@ -1420,6 +1421,8 @@ public class frmUtama extends javax.swing.JFrame {
         tambahMenuPanduan();
         tambahMenuInfoUpdate();
         tambahMenuSuratMenemaniBerobat();
+        widget.TataMenu.rapikan(MenuBar,6,4); // jarak antar menu seragam
+        widget.TataMenu.rapikan(panelToolKiri,5,11);
         jMenu5.setOpaque(false);
         jMenu6.setOpaque(false);
         jMenu7.setOpaque(false);
@@ -1983,6 +1986,7 @@ public class frmUtama extends javax.swing.JFrame {
         btnToolLab = new widget.ButtonBig();
         btnToolRad = new widget.ButtonBig();
         BtnToolJualObat = new widget.ButtonBig();
+        BtnToolToko = new widget.ButtonBig();
         btnToolMCU = new widget.ButtonBig();
         jSeparator9 = new javax.swing.JSeparator();
         BtnToolKamnap = new widget.ButtonBig();
@@ -1991,9 +1995,8 @@ public class frmUtama extends javax.swing.JFrame {
         BtnLog = new widget.ButtonBig();
         BtnToolChat = new widget.ButtonBig();
         BtnClose = new widget.ButtonBig();
-        panelToolKanan = new widget.Panel();
-        BtnNotif = new widget.ButtonBig();
         internalFrame4 = new widget.InternalFrame();
+        panelStatus = new widget.Panel();
         lblStts = new widget.Label();
         jSeparator1 = new javax.swing.JSeparator();
         lblUser = new widget.Label();
@@ -2003,6 +2006,8 @@ public class frmUtama extends javax.swing.JFrame {
         LblIP = new widget.Label();
         jSeparator6 = new javax.swing.JSeparator();
         jLabel7 = new widget.Label();
+        panelToolKanan = new widget.Panel();
+        BtnNotif = new widget.ButtonBig();
         PanelUtama = new javax.swing.JPanel();
         scrollPane1 = new widget.ScrollPane();
         PanelWall = new usu.widget.glass.PanelGlass();
@@ -7646,6 +7651,24 @@ public class frmUtama extends javax.swing.JFrame {
         });
         panelToolKiri.add(BtnToolJualObat);
 
+        BtnToolToko.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/shopping-bag24.png"))); // NOI18N
+        BtnToolToko.setMnemonic('T');
+        BtnToolToko.setText("Toko");
+        BtnToolToko.setToolTipText("Alt+T");
+        BtnToolToko.setEnabled(false);
+        BtnToolToko.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        BtnToolToko.setIconTextGap(2);
+        BtnToolToko.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        BtnToolToko.setName("BtnToolToko"); // NOI18N
+        BtnToolToko.setPreferredSize(new java.awt.Dimension(74, 38));
+        BtnToolToko.setVerticalTextPosition(javax.swing.SwingConstants.CENTER);
+        BtnToolToko.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnToolTokoActionPerformed(evt);
+            }
+        });
+        panelToolKiri.add(BtnToolToko);
+
         btnToolMCU.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/MCU24.png"))); // NOI18N
         btnToolMCU.setMnemonic('A');
         btnToolMCU.setText("MCU/FU");
@@ -7770,30 +7793,6 @@ public class frmUtama extends javax.swing.JFrame {
 
         internalFrame1.add(panelToolKiri, java.awt.BorderLayout.CENTER);
 
-        panelToolKanan.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 15));
-        panelToolKanan.setName("panelToolKanan"); // NOI18N
-        panelToolKanan.setOpaque(false);
-        panelToolKanan.setPreferredSize(new java.awt.Dimension(80, 42));
-        panelToolKanan.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 2));
-
-        BtnNotif.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/bell.png"))); // NOI18N
-        BtnNotif.setToolTipText("Tidak ada pesan baru");
-        BtnNotif.setEnabled(false);
-        BtnNotif.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        BtnNotif.setIconTextGap(3);
-        BtnNotif.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        BtnNotif.setName("BtnNotif"); // NOI18N
-        BtnNotif.setPreferredSize(new java.awt.Dimension(60, 38));
-        BtnNotif.setVerticalTextPosition(javax.swing.SwingConstants.CENTER);
-        BtnNotif.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                BtnNotifActionPerformed(evt);
-            }
-        });
-        panelToolKanan.add(BtnNotif);
-
-        internalFrame1.add(panelToolKanan, java.awt.BorderLayout.EAST);
-
         getContentPane().add(internalFrame1, java.awt.BorderLayout.PAGE_START);
 
         internalFrame4.setBackground(new java.awt.Color(234, 245, 255));
@@ -7802,7 +7801,11 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame4.setPreferredSize(new java.awt.Dimension(330, 25));
         internalFrame4.setWarnaAtas(new java.awt.Color(0, 153, 255));
         internalFrame4.setWarnaBawah(new java.awt.Color(234, 245, 255));
-        internalFrame4.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 1));
+        internalFrame4.setLayout(new java.awt.BorderLayout());
+
+        panelStatus.setName("panelStatus"); // NOI18N
+        panelStatus.setOpaque(false);
+        panelStatus.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 1));
 
         lblStts.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         lblStts.setForeground(new java.awt.Color(2, 25, 92));
@@ -7811,7 +7814,7 @@ public class frmUtama extends javax.swing.JFrame {
         lblStts.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         lblStts.setName("lblStts"); // NOI18N
         lblStts.setPreferredSize(new java.awt.Dimension(100, 23));
-        internalFrame4.add(lblStts);
+        panelStatus.add(lblStts);
 
         jSeparator1.setBackground(new java.awt.Color(7, 145, 243));
         jSeparator1.setForeground(new java.awt.Color(7, 145, 243));
@@ -7820,7 +7823,7 @@ public class frmUtama extends javax.swing.JFrame {
         jSeparator1.setName("jSeparator1"); // NOI18N
         jSeparator1.setOpaque(true);
         jSeparator1.setPreferredSize(new java.awt.Dimension(1, 21));
-        internalFrame4.add(jSeparator1);
+        panelStatus.add(jSeparator1);
 
         lblUser.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         lblUser.setForeground(new java.awt.Color(2, 25, 92));
@@ -7829,7 +7832,7 @@ public class frmUtama extends javax.swing.JFrame {
         lblUser.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         lblUser.setName("lblUser"); // NOI18N
         lblUser.setPreferredSize(new java.awt.Dimension(170, 23));
-        internalFrame4.add(lblUser);
+        panelStatus.add(lblUser);
 
         jSeparator2.setBackground(new java.awt.Color(7, 145, 243));
         jSeparator2.setForeground(new java.awt.Color(7, 145, 243));
@@ -7838,7 +7841,7 @@ public class frmUtama extends javax.swing.JFrame {
         jSeparator2.setName("jSeparator2"); // NOI18N
         jSeparator2.setOpaque(true);
         jSeparator2.setPreferredSize(new java.awt.Dimension(1, 21));
-        internalFrame4.add(jSeparator2);
+        panelStatus.add(jSeparator2);
 
         lblTgl.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         lblTgl.setForeground(new java.awt.Color(2, 25, 92));
@@ -7847,7 +7850,7 @@ public class frmUtama extends javax.swing.JFrame {
         lblTgl.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         lblTgl.setName("lblTgl"); // NOI18N
         lblTgl.setPreferredSize(new java.awt.Dimension(100, 23));
-        internalFrame4.add(lblTgl);
+        panelStatus.add(lblTgl);
 
         jSeparator3.setBackground(new java.awt.Color(7, 145, 243));
         jSeparator3.setForeground(new java.awt.Color(7, 145, 243));
@@ -7856,7 +7859,7 @@ public class frmUtama extends javax.swing.JFrame {
         jSeparator3.setName("jSeparator3"); // NOI18N
         jSeparator3.setOpaque(true);
         jSeparator3.setPreferredSize(new java.awt.Dimension(1, 21));
-        internalFrame4.add(jSeparator3);
+        panelStatus.add(jSeparator3);
 
         LblIP.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         LblIP.setForeground(new java.awt.Color(2, 25, 92));
@@ -7865,7 +7868,7 @@ public class frmUtama extends javax.swing.JFrame {
         LblIP.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         LblIP.setName("LblIP"); // NOI18N
         LblIP.setPreferredSize(new java.awt.Dimension(120, 23));
-        internalFrame4.add(LblIP);
+        panelStatus.add(LblIP);
 
         jSeparator6.setBackground(new java.awt.Color(7, 145, 243));
         jSeparator6.setForeground(new java.awt.Color(7, 145, 243));
@@ -7874,7 +7877,7 @@ public class frmUtama extends javax.swing.JFrame {
         jSeparator6.setName("jSeparator6"); // NOI18N
         jSeparator6.setOpaque(true);
         jSeparator6.setPreferredSize(new java.awt.Dimension(1, 21));
-        internalFrame4.add(jSeparator6);
+        panelStatus.add(jSeparator6);
 
         jLabel7.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(2, 25, 92));
@@ -7885,7 +7888,33 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel7.setIconTextGap(3);
         jLabel7.setName("jLabel7"); // NOI18N
         jLabel7.setPreferredSize(new java.awt.Dimension(287, 23));
-        internalFrame4.add(jLabel7);
+        panelStatus.add(jLabel7);
+
+        internalFrame4.add(panelStatus, java.awt.BorderLayout.CENTER);
+
+        panelToolKanan.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 8));
+        panelToolKanan.setName("panelToolKanan"); // NOI18N
+        panelToolKanan.setOpaque(false);
+        panelToolKanan.setPreferredSize(new java.awt.Dimension(70, 25));
+        panelToolKanan.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 1));
+
+        BtnNotif.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/bell16.png"))); // NOI18N
+        BtnNotif.setToolTipText("Tidak ada pesan baru");
+        BtnNotif.setEnabled(false);
+        BtnNotif.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        BtnNotif.setIconTextGap(3);
+        BtnNotif.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        BtnNotif.setName("BtnNotif"); // NOI18N
+        BtnNotif.setPreferredSize(new java.awt.Dimension(60, 23));
+        BtnNotif.setVerticalTextPosition(javax.swing.SwingConstants.CENTER);
+        BtnNotif.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnNotifActionPerformed(evt);
+            }
+        });
+        panelToolKanan.add(BtnNotif);
+
+        internalFrame4.add(panelToolKanan, java.awt.BorderLayout.EAST);
 
         getContentPane().add(internalFrame4, java.awt.BorderLayout.PAGE_END);
 
@@ -8854,6 +8883,7 @@ public class frmUtama extends javax.swing.JFrame {
                 hentikanChat();
                 tutupAsistenAI();
                 akses.setLogOut();
+                aturAksesToolToko();
                 isTutup();
                 break;
             case "Log In":
@@ -8882,6 +8912,7 @@ public class frmUtama extends javax.swing.JFrame {
                 cachekamarinap.reset();
                 cacheregistrasi.reset();
                 akses.setData(edAdmin.getText(),edPwd.getText());
+                aturAksesToolToko();
                 if(akses.getjml1()>=1){
                     BtnMenu.setEnabled(true);
                     BtnToolReg.setEnabled(true);
@@ -9287,7 +9318,9 @@ private void BtnToolKasirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-
         PopupNotif.pack();
         // tooltip lonceng jangan menutupi daftar; dipasang lagi oleh listener setelah daftar ditutup
         BtnNotif.setToolTipText(null);
-        PopupNotif.show(BtnNotif,BtnNotif.getWidth()-PopupNotif.getPreferredSize().width,BtnNotif.getHeight());
+        // lonceng ada di bar status bawah: daftar dibuka ke atas
+        java.awt.Dimension ukuran=PopupNotif.getPreferredSize();
+        PopupNotif.show(BtnNotif,BtnNotif.getWidth()-ukuran.width,-ukuran.height-2);
     }
 
     private static String namaTugas(String jenis){
@@ -11986,6 +12019,29 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         btnResepObatDepan.setEnabled(akses.getresep_obat());
         FlayMenu.setVisible(true);
     }//GEN-LAST:event_BtnToolJualObatActionPerformed
+
+    private void BtnToolTokoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnToolTokoActionPerformed
+        isTutup();
+        FlayMenu.removeAll();
+        // tombolnya dipakai bersama menu utama, jadi yang tanpa hak akses tidak ditampilkan (bukan dinonaktifkan)
+        if(akses.gettoko_penjualan()==true){
+            FlayMenu.add(btnPenjualanToko);
+            FlayMenu.add(btnDataPenjualanToko);
+        }
+        if(akses.gettoko_piutang()==true){
+            FlayMenu.add(btnPiutangToko);
+        }
+        if(akses.getstok_opname_toko()==true){
+            FlayMenu.add(btnStokOpnameToko);
+        }
+        if(akses.gettoko_retur_jual()==true){
+            FlayMenu.add(btnReturJualToko);
+        }
+        if(akses.gettoko_barang()==true){
+            FlayMenu.add(btnBarangToko);
+        }
+        FlayMenu.setVisible(true);
+    }//GEN-LAST:event_BtnToolTokoActionPerformed
 
     private void PanelWallMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PanelWallMouseMoved
         setToolbar();
@@ -15420,6 +15476,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             hentikanChat();
             tutupAsistenAI();
             akses.setLogOut();
+            aturAksesToolToko();
             isTutup();
             break;
             case "Log In":
@@ -18404,6 +18461,25 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         form.setVisible(true);
         DlgHome.dispose();
         this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    private void btnDataPenjualanTokoActionPerformed(java.awt.event.ActionEvent evt) {
+        isTutup();
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        TokoCariPenjualan form=new TokoCariPenjualan(this,false);
+        form.emptTeks();
+        form.isCek();
+        form.setSize(PanelUtama.getWidth(),PanelUtama.getHeight());
+        form.setLocationRelativeTo(PanelUtama);
+        form.setVisible(true);
+        DlgHome.dispose();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    /** RSPK: tombol Toko di toolbar aktif bila user punya salah satu hak akses yang ada di dalamnya. */
+    private void aturAksesToolToko(){
+        BtnToolToko.setEnabled(akses.gettoko_penjualan()||akses.gettoko_piutang()||akses.getstok_opname_toko()||
+                akses.gettoko_retur_jual()||akses.gettoko_barang());
     }
 
     private void btnPiutangTokoActionPerformed(java.awt.event.ActionEvent evt) {
@@ -26723,6 +26799,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private widget.ButtonBig BtnToolKamnap;
     private widget.ButtonBig BtnToolKasir;
     private widget.ButtonBig BtnToolReg;
+    private widget.ButtonBig BtnToolToko;
     private widget.CekBox ChkInput;
     private widget.CekBox ChkSuaraNotif;
     private javax.swing.JDialog DlgHome;
@@ -27306,6 +27383,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     private usu.widget.glass.PanelGlass panelJudul;
     private widget.panelisi panelJudulNotif;
     private widget.InternalFrame panelMenu;
+    private widget.Panel panelStatus;
     private widget.Panel panelToolKanan;
     private widget.Panel panelToolKiri;
     private widget.panelisi panelisi2;
@@ -27336,7 +27414,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             btnMappingTindakanLaboratInhealth,btnMappingTindakanOperasiInhealth,btnHibahObatBHP,btnAsalHibah,btnAsuhanGizi,btnKirimTagihanInheath,
             btnSirkulasiObat4,btnSirkulasiObat5,btnSirkulasiObat6,btnSirkulasiNonMedis2,btnMonitoringAsuhanGizi,btnGrafikPenerimaanObatPerBulan,btnRekapKunjungan,
             btnSuratSakit,btnPenilaianAwalKeperawatanRalan,btnMasterMasalahKeperawatan,btnPengajuanCuti,btnKedatanganPasienPerJam,btnPendonorDarah,
-            btnSuplierToko,btnJenisToko,btnSetHargaToko,btnBarangToko,btnPenagihanPiutangPasien,btnAkunPenagihanPiutang,btnStokOpnameToko,
+            btnDataPenjualanToko,btnSuplierToko,btnJenisToko,btnSetHargaToko,btnBarangToko,btnPenagihanPiutangPasien,btnAkunPenagihanPiutang,btnStokOpnameToko,
             btnRiwayatBarangToko,btnSuratPemesananToko,btnPengajuanBarangToko,btnPenerimaanBarangToko,btnPengadaanBarangToko,btnHutangToko,
             btnBayarPesanToko,btnMemberToko,btnPenjualanToko,btnRegistrasiPoliPerTanggal,btnPiutangToko,btnReturKeSuplierToko,btnReturBarangNonMedis,
             btnRiwayatBarangNonMedis,btnPasienCorona,btnPendapatanHarianToko,btnDiagnosaPasienCorona,btnPerawatanPasienCorona,btnPenilaianAwalKeperawatanGigi,
@@ -27470,7 +27548,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.32"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202701.01"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));
@@ -27513,9 +27591,13 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     }
 
     private void setToolbar(){
-        if(panelToolKiri.getWidth()<(BtnMenu.getWidth()+BtnToolReg.getWidth()+btnToolIGD.getWidth()+
-                btnToolLab.getWidth()+btnToolRad.getWidth()+BtnToolJualObat.getWidth()+BtnToolKamnap.getWidth()+
-                BtnToolKasir.getWidth()+BtnLog.getWidth()+BtnToolChat.getWidth()+BtnClose.getWidth()+8)){
+        int lebar=0; // dihitung dari isi toolbar, tombol baru otomatis ikut
+        for(java.awt.Component tombol:panelToolKiri.getComponents()){
+            if(tombol.isVisible()){
+                lebar+=tombol.getPreferredSize().width;
+            }
+        }
+        if(panelToolKiri.getWidth()<lebar){
             internalFrame1.setSize(new Dimension(PanelUtama.getWidth(),90));
         }else{
             internalFrame1.setSize(new Dimension(PanelUtama.getWidth(),44));
@@ -55069,6 +55151,14 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
     }
 
     private void initKhanza2() {
+        btnDataPenjualanToko = new widget.ButtonBig();
+        btnDataPenjualanToko.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/1485357971_desktop_computer.png")));
+        btnDataPenjualanToko.setText("Data Penjualan Toko");
+        btnDataPenjualanToko.setIconTextGap(0);
+        btnDataPenjualanToko.setName("btnDataPenjualanToko");
+        btnDataPenjualanToko.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnDataPenjualanToko.addActionListener(this::btnDataPenjualanTokoActionPerformed);
+
         btnDokumenMekariSign = new widget.ButtonBig();
         btnDokumenMekariSign.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/3298612_document_paper_sign_signing_icon.png")));
         btnDokumenMekariSign.setText("Dokumen TTE MekariSign");
