@@ -1396,6 +1396,7 @@ public class frmUtama extends javax.swing.JFrame {
     private frmUtama() {
         super();
         fungsi.SegarkanCache.jalankan(); // RSPK: hapus cache yang didaftarkan paket update (segarkan-cache.txt)
+        fungsi.SegarkanCache.perbaruiMaster(); // RSPK: cache dokter, petugas, pegawai dibuat ulang di latar belakang
         initComponents();
         initKhanza();
         initKhanza2();
@@ -1415,6 +1416,7 @@ public class frmUtama extends javax.swing.JFrame {
         tambahMenuRoleUser();
         tambahMenuSetWATelegram();
         tambahMenuPengajuanHapus();
+        pasangAksesMenuProgram();
         tambahMenuPanduan();
         tambahMenuInfoUpdate();
         tambahMenuSuratMenemaniBerobat();
@@ -16496,6 +16498,41 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
         });
         jMenu1.insert(MnPengajuanHapus,jMenu1.getPopupMenu().getComponentIndex(jSeparator14));
     }
+    /** RSPK: item menu Program disesuaikan dengan hak akses user setiap kali menu dibuka, jadi tetap benar setelah log in/log out. */
+    private void pasangAksesMenuProgram(){
+        jMenu1.getPopupMenu().addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
+                aturAksesMenuProgram();
+            }
+            @Override
+            public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent e) {}
+            @Override
+            public void popupMenuCanceled(javax.swing.event.PopupMenuEvent e) {}
+        });
+    }
+    private void aturAksesMenuProgram(){
+        boolean adminUtama="Admin Utama".equals(akses.getkode());
+        for(java.awt.Component item:jMenu1.getPopupMenu().getComponents()){
+            if(item.getName()==null){
+                continue;
+            }
+            switch (item.getName()) {
+                case "MnTemplatePesanWA":
+                case "MnMonitoringWA":
+                case "MnRoleUser":
+                case "MnSetWATelegram":
+                    item.setEnabled(adminUtama);
+                    break;
+                case "MnPaketTindakan":
+                    item.setEnabled(bolehPaketTindakan());
+                    break;
+                case "MnPengajuanHapus": // semua user yang sudah log in boleh mengajukan; menyetujui dicek di dalam form
+                    item.setEnabled(akses.getkode()!=null&&!akses.getkode().trim().equals(""));
+                    break;
+            }
+        }
+    }
     /** Menu bar "Panduan": membuka panduan/index.html (folder panduan ikut hasil build di dist/panduan). */
     private void tambahMenuPanduan(){
         widget.Menu MnPanduan=new widget.Menu();
@@ -27433,7 +27470,7 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
                 rs=ps.executeQuery();
                 while(rs.next()){
                     jLabel8.setText(rs.getString(1));
-                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.31"));
+                    this.setTitle("SIMRS "+rs.getString("nama_instansi")+(" | 202612.32"));
                     jLabel11.setText(rs.getString(2) +", "+rs.getString(3) +", "+rs.getString(4) +" ");
                     akses.setnamars(rs.getString("nama_instansi"));
                     akses.setalamatrs(rs.getString("alamat_instansi"));

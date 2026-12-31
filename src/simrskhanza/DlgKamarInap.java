@@ -347,14 +347,14 @@ public class DlgKamarInap extends javax.swing.JDialog {
             }
         }
         tbKamIn.setDefaultRenderer(Object.class, new WarnaTable());
-        // kolom Kamar menampilkan nama bangsal dan nomor kamar; isi sel tetap "kd_kamar nm_bangsal" karena dipakai form/laporan lain
+        // kolom Kamar menampilkan nomor kamar lalu nama bangsal; isi sel tetap "kd_kamar nm_bangsal" karena dipakai form/laporan lain
         tbKamIn.getColumnModel().getColumn(7).setCellRenderer(new WarnaTable(){
             @Override
             protected void setValue(Object value){
                 String kamar=value==null?"":value.toString();
                 int spasi=kamar.indexOf(' ');
                 String nomor=spasi>0?nomorKamar(kamar.substring(0,spasi)):"";
-                super.setValue(spasi>0?kamar.substring(spasi+1)+(nomor.equals("")?"":" - "+nomor):kamar);
+                super.setValue(spasi>0?(nomor.equals("")?"":nomor+" - ")+kamar.substring(spasi+1):kamar);
             }
         });
 
