@@ -73,7 +73,8 @@ public class ButtonBig extends ButtonImageReflection {
 
         @Override
         public int getIconHeight() {
-            return gambar.getIconHeight() + JARAK_TEKS;
+            int tinggi = gambar.getIconHeight();
+            return tinggi <= 16 ? tinggi : tinggi + JARAK_TEKS; // ikon kecil (lonceng di bar status) sejajar teks
         }
     }
 }

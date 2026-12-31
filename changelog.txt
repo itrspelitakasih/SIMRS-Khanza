@@ -1,6 +1,18 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
+Versi 202701.01 (01-01-2027)
+----------------------------------------
+Fitur baru:
+- Tombol Toko di menu atas, di sebelah Farmasi. Isinya Penjualan Toko,
+  Data Penjualan Toko, Piutang Toko, Stok Opname Toko, Retur Jual Toko
+  dan Barang Toko, sesuai hak akses user.
+
+Perbaikan:
+- Lonceng notifikasi pindah ke kanan bawah dan ukurannya lebih kecil.
+  Daftar notifikasi terbuka ke atas.
+- Jarak antar menu atas dibuat seragam, ikon sejajar dengan tulisannya.
+
 Versi 202612.32 (31-12-2026)
 ----------------------------------------
 Perbaikan:
