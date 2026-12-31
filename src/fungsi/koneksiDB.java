@@ -33,6 +33,23 @@ public class koneksiDB {
     private static final long CHECK_INTERVAL =40000;
     
     private koneksiDB(){}
+
+    // RSPK: setting/database.xml dulu dibaca & diurai ulang dari disk pada setiap pemanggilan fungsi di bawah
+    // (puluhan kali tiap form dibuka). Sekarang isi disimpan dan dibaca ulang hanya bila berkasnya berubah.
+    private static final File BERKAS_SETTING=new File("setting/database.xml");
+    private static long waktuSetting=-1,ukuranSetting=-1;
+
+    private static synchronized void muatSetting() throws java.io.IOException {
+        long waktu=BERKAS_SETTING.lastModified(),ukuran=BERKAS_SETTING.length();
+        if(waktu!=0&&waktu==waktuSetting&&ukuran==ukuranSetting){
+            return;
+        }
+        try (FileInputStream fis = new FileInputStream(BERKAS_SETTING)) {
+            prop.loadFromXML(fis);
+        }
+        waktuSetting=waktu;
+        ukuranSetting=ukuran;
+    }
     
     static {
         Runtime.getRuntime().addShutdownHook(new Thread(koneksiDB::closeConnection));
@@ -77,9 +94,7 @@ public class koneksiDB {
     }
 
     private static void initDataSource() throws Exception {
-        try (FileInputStream fis =new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
-        }
+        muatSetting();
         dataSource.setURL("jdbc:mysql://"+EnkripsiAES.decrypt(prop.getProperty("HOST"))+":"+EnkripsiAES.decrypt(prop.getProperty("PORT"))+"/"+EnkripsiAES.decrypt(prop.getProperty("DATABASE"))+"?zeroDateTimeBehavior=convertToNull&tcpKeepAlive=true&connectTimeout=100000&socketTimeout=600000&maintainTimeStats=false&autoReconnect=true&dontTrackOpenResources=true");
         dataSource.setUser(EnkripsiAES.decrypt(prop.getProperty("USER")));
         dataSource.setPassword(EnkripsiAES.decrypt(prop.getProperty("PAS")));
@@ -187,8 +202,8 @@ public class koneksiDB {
     }
     
     public static String HOST(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("HOST"));
         }catch(Exception e){
             var=""; 
@@ -197,8 +212,8 @@ public class koneksiDB {
     }
     
     public static String DATABASE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("DATABASE"));
         }catch(Exception e){
             var=""; 
@@ -207,8 +222,8 @@ public class koneksiDB {
     }
     
     public static String PORT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PORT"));
         }catch(Exception e){
             var=""; 
@@ -217,8 +232,8 @@ public class koneksiDB {
     }
     
     public static String USER(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USER"));
         }catch(Exception e){
             var=""; 
@@ -227,8 +242,8 @@ public class koneksiDB {
     }
     
     public static String CARICEPAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("CARICEPAT");
         }catch(Exception e){
             var=""; 
@@ -237,8 +252,8 @@ public class koneksiDB {
     }
     
     public static String HOSTHYBRIDWEB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("HOSTHYBRIDWEB"));
         }catch(Exception e){
             var=""; 
@@ -247,8 +262,8 @@ public class koneksiDB {
     }
     
     public static String USERHYBRIDWEB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERHYBRIDWEB"));
         }catch(Exception e){
             var=""; 
@@ -405,8 +420,8 @@ public class koneksiDB {
     }
     
     public static String HYBRIDWEB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("HYBRIDWEB");
         }catch(Exception e){
             var=""; 
@@ -415,8 +430,8 @@ public class koneksiDB {
     }
     
     public static String PORTWEB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("PORTWEB");
         }catch(Exception e){
             var=""; 
@@ -425,8 +440,8 @@ public class koneksiDB {
     }
     
     public static String ANTRIAN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ANTRIAN");
         }catch(Exception e){
             var=""; 
@@ -435,8 +450,8 @@ public class koneksiDB {
     }
     
     public static String ALARMAPOTEK(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMAPOTEK");
         }catch(Exception e){
             var=""; 
@@ -445,8 +460,8 @@ public class koneksiDB {
     }
     
     public static String FORMALARMAPOTEK(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("FORMALARMAPOTEK");
         }catch(Exception e){
             var=""; 
@@ -455,8 +470,8 @@ public class koneksiDB {
     }
     
     public static String ALARMLAB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMLAB");
         }catch(Exception e){
             var=""; 
@@ -465,8 +480,8 @@ public class koneksiDB {
     }
     
     public static String FORMALARMLAB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("FORMALARMLAB");
         }catch(Exception e){
             var=""; 
@@ -475,8 +490,8 @@ public class koneksiDB {
     }
     
     public static String ALARMRADIOLOGI(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMRADIOLOGI");
         }catch(Exception e){
             var=""; 
@@ -485,8 +500,8 @@ public class koneksiDB {
     }
     
     public static String FORMALARMRADIOLOGI(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("FORMALARMRADIOLOGI");
         }catch(Exception e){
             var=""; 
@@ -495,8 +510,8 @@ public class koneksiDB {
     }
     
     public static String ALARMRSISRUTE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMRSISRUTE");
         }catch(Exception e){
             var=""; 
@@ -505,8 +520,8 @@ public class koneksiDB {
     }
     
     public static String ALARMBOOKINGPERIKSA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMBOOKINGPERIKSA");
         }catch(Exception e){
             var=""; 
@@ -515,8 +530,8 @@ public class koneksiDB {
     }
     
     public static String ALARMPERMINTAANRANAP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMPERMINTAANRANAP");
         }catch(Exception e){
             var=""; 
@@ -525,8 +540,8 @@ public class koneksiDB {
     }
     
     public static String ALARMPENGADUANPASIEN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ALARMPENGADUANPASIEN");
         }catch(Exception e){
             var=""; 
@@ -535,8 +550,8 @@ public class koneksiDB {
     }
     
     public static String MENUTRANSPARAN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("MENUTRANSPARAN");
         }catch(Exception e){
             var=""; 
@@ -545,8 +560,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIBPJS");
         }catch(Exception e){
             var=""; 
@@ -555,8 +570,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIBPJS"));
         }catch(Exception e){
             var=""; 
@@ -565,8 +580,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIBPJS"));
         }catch(Exception e){
             var=""; 
@@ -575,8 +590,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPIBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPIBPJS"));
         }catch(Exception e){
             var=""; 
@@ -585,8 +600,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIAPLICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIAPLICARE");
         }catch(Exception e){
             var=""; 
@@ -595,8 +610,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIAPLICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIAPLICARE"));
         }catch(Exception e){
             var=""; 
@@ -605,8 +620,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIAPLICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIAPLICARE"));
         }catch(Exception e){
             var=""; 
@@ -615,8 +630,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPIAPLICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPIAPLICARE"));
         }catch(Exception e){
             var=""; 
@@ -625,8 +640,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIMOBILEJKN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIMOBILEJKN");
         }catch(Exception e){
             var=""; 
@@ -635,8 +650,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIMOBILEJKN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIMOBILEJKN"));
         }catch(Exception e){
             var=""; 
@@ -645,8 +660,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIMOBILEJKN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIMOBILEJKN"));
         }catch(Exception e){
             var=""; 
@@ -655,8 +670,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPIMOBILEJKN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPIMOBILEJKN"));
         }catch(Exception e){
             var=""; 
@@ -665,8 +680,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIAPOTEKBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIAPOTEKBPJS");
         }catch(Exception e){
             var=""; 
@@ -675,8 +690,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIAPOTEKBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIAPOTEKBPJS"));
         }catch(Exception e){
             var=""; 
@@ -685,8 +700,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIAPOTEKBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIAPOTEKBPJS"));
         }catch(Exception e){
             var=""; 
@@ -695,8 +710,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPIAPOTEKBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPIAPOTEKBPJS"));
         }catch(Exception e){
             var=""; 
@@ -705,8 +720,8 @@ public class koneksiDB {
     }
     
     public static String KODEPPKAPOTEKBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("KODEPPKAPOTEKBPJS"));
         }catch(Exception e){
             var=""; 
@@ -715,8 +730,8 @@ public class koneksiDB {
     }
     
     public static String JADIKANPIUTANGAPOTEKBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("JADIKANPIUTANGAPOTEKBPJS");
         }catch(Exception e){
             var="no"; 
@@ -725,8 +740,8 @@ public class koneksiDB {
     }
     
     public static String AKTIFKANRESEPITERDOKTER(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("AKTIFKANRESEPITERDOKTER");
         }catch(Exception e){
             var="no"; 
@@ -735,8 +750,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIPCARE");
         }catch(Exception e){
             var=""; 
@@ -745,8 +760,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIPCARE"));
         }catch(Exception e){
             var=""; 
@@ -755,8 +770,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIPCARE"));
         }catch(Exception e){
             var=""; 
@@ -765,8 +780,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPIPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPIPCARE"));
         }catch(Exception e){
             var=""; 
@@ -775,8 +790,8 @@ public class koneksiDB {
     }
     
     public static String PASSPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSPCARE"));
         }catch(Exception e){
             var=""; 
@@ -785,8 +800,8 @@ public class koneksiDB {
     }
     
     public static String USERPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERPCARE"));
         }catch(Exception e){
             var=""; 
@@ -795,8 +810,8 @@ public class koneksiDB {
     }
     
     public static String DIVREGPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("DIVREGPCARE");
         }catch(Exception e){
             var=""; 
@@ -805,8 +820,8 @@ public class koneksiDB {
     }
     
     public static String KACABPCARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KACABPCARE");
         }catch(Exception e){
             var=""; 
@@ -815,8 +830,8 @@ public class koneksiDB {
     }
     
     public static String URLAPISISRUTE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPISISRUTE");
         }catch(Exception e){
             var=""; 
@@ -825,8 +840,8 @@ public class koneksiDB {
     }
     
     public static String IDSISRUTE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("IDSISRUTE"));
         }catch(Exception e){
             var=""; 
@@ -835,8 +850,8 @@ public class koneksiDB {
     }
     
     public static String PASSSISRUTE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSSISRUTE"));
         }catch(Exception e){
             var=""; 
@@ -845,8 +860,8 @@ public class koneksiDB {
     }
     
     public static String URLAPISIRS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPISIRS");
         }catch(Exception e){
             var=""; 
@@ -855,8 +870,8 @@ public class koneksiDB {
     }
     
     public static String IDSIRS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("IDSIRS"));
         }catch(Exception e){
             var=""; 
@@ -865,8 +880,8 @@ public class koneksiDB {
     }
     
     public static String PASSSIRS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSSIRS"));
         }catch(Exception e){
             var=""; 
@@ -875,8 +890,8 @@ public class koneksiDB {
     }
     
     public static String URLAPICORONA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPICORONA");
         }catch(Exception e){
             var=""; 
@@ -885,8 +900,8 @@ public class koneksiDB {
     }
     
     public static String IDCORONA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("IDCORONA"));
         }catch(Exception e){
             var=""; 
@@ -895,8 +910,8 @@ public class koneksiDB {
     }
     
     public static String PASSCORONA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSCORONA"));
         }catch(Exception e){
             var=""; 
@@ -905,8 +920,8 @@ public class koneksiDB {
     }
     
     public static String URLAPISITT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPISITT");
         }catch(Exception e){
             var=""; 
@@ -915,8 +930,8 @@ public class koneksiDB {
     }
     
     public static String IDSITT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("IDSITT"));
         }catch(Exception e){
             var=""; 
@@ -925,8 +940,8 @@ public class koneksiDB {
     }
     
     public static String PASSSITT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSSITT"));
         }catch(Exception e){
             var=""; 
@@ -935,8 +950,8 @@ public class koneksiDB {
     }
     
     public static String KABUPATENSITT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KABUPATENSITT");
         }catch(Exception e){
             var=""; 
@@ -945,8 +960,8 @@ public class koneksiDB {
     }
     
     public static String KAMARAKTIFRANAP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KAMARAKTIFRANAP").replaceAll("'","");;
         }catch(Exception e){
             var=""; 
@@ -955,8 +970,8 @@ public class koneksiDB {
     }
     
     public static String DOKTERAKTIFKASIRRALAN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("DOKTERAKTIFKASIRRALAN").replaceAll("'","");;
         }catch(Exception e){
             var=""; 
@@ -965,8 +980,8 @@ public class koneksiDB {
     }
     
     public static String POLIAKTIFKASIRRALAN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("POLIAKTIFKASIRRALAN").replaceAll("'","");;
         }catch(Exception e){
             var=""; 
@@ -975,8 +990,8 @@ public class koneksiDB {
     }
     
     public static String RUANGANAKTIFINVENTARIS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("RUANGANAKTIFINVENTARIS").replaceAll("'","");;
         }catch(Exception e){
             var=""; 
@@ -985,8 +1000,8 @@ public class koneksiDB {
     }
     
     public static String BASENOREG(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("BASENOREG");
         }catch(Exception e){
             var=""; 
@@ -995,8 +1010,8 @@ public class koneksiDB {
     }
     
     public static String VALIDASIULANGBERIOBAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("VALIDASIULANGBERIOBAT");
         }catch(Exception e){
             var=""; 
@@ -1005,8 +1020,8 @@ public class koneksiDB {
     }
     
     public static String URUTNOREG(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URUTNOREG");
         }catch(Exception e){
             var=""; 
@@ -1015,8 +1030,8 @@ public class koneksiDB {
     }
     
     public static String JADWALDOKTERDIREGISTRASI(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("JADWALDOKTERDIREGISTRASI");
         }catch(Exception e){
             var=""; 
@@ -1025,8 +1040,8 @@ public class koneksiDB {
     }
     
     public static String IPPRINTERTRACER(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("IPPRINTERTRACER");
         }catch(Exception e){
             var=""; 
@@ -1035,8 +1050,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIINHEALTH(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIINHEALTH");
         }catch(Exception e){
             var=""; 
@@ -1045,8 +1060,8 @@ public class koneksiDB {
     }
     
     public static String TOKENINHEALTH(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("TOKENINHEALTH"));
         }catch(Exception e){
             var=""; 
@@ -1055,8 +1070,8 @@ public class koneksiDB {
     }
     
     public static String PEMBULATANHARGAOBAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("PEMBULATANHARGAOBAT");
         }catch(Exception e){
             var=""; 
@@ -1065,8 +1080,8 @@ public class koneksiDB {
     }
     
     public static String AKTIFKANBATCHOBAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("AKTIFKANBATCHOBAT");
         }catch(Exception e){
             var=""; 
@@ -1075,8 +1090,8 @@ public class koneksiDB {
     }
     
     public static String CETAKRINCIANOBAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("CETAKRINCIANOBAT");
         }catch(Exception e){
             var=""; 
@@ -1085,8 +1100,8 @@ public class koneksiDB {
     }
     
     public static String AKTIFKANBILLINGPARSIAL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("AKTIFKANBILLINGPARSIAL");
         }catch(Exception e){
             var=""; 
@@ -1095,8 +1110,8 @@ public class koneksiDB {
     }
     
     public static String URLDUKCAPILJAKARTA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLDUKCAPILJAKARTA");
         }catch(Exception e){
             var=""; 
@@ -1105,8 +1120,8 @@ public class koneksiDB {
     }
     
     public static String USERDUKCAPILJAKARTA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERDUKCAPILJAKARTA"));
         }catch(Exception e){
             var=""; 
@@ -1115,8 +1130,8 @@ public class koneksiDB {
     }
     
     public static String PASSDUKCAPILJAKARTA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSDUKCAPILJAKARTA"));
         }catch(Exception e){
             var=""; 
@@ -1125,8 +1140,8 @@ public class koneksiDB {
     }
     
     public static String VAR1DUKCAPILJAKARTA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("VAR1DUKCAPILJAKARTA");
         }catch(Exception e){
             var=""; 
@@ -1135,8 +1150,8 @@ public class koneksiDB {
     }
     
     public static String VAR2DUKCAPILJAKARTA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("VAR2DUKCAPILJAKARTA");
         }catch(Exception e){
             var=""; 
@@ -1145,8 +1160,8 @@ public class koneksiDB {
     }
     
     public static String URLDUKCAPIL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLDUKCAPIL");
         }catch(Exception e){
             var=""; 
@@ -1155,8 +1170,8 @@ public class koneksiDB {
     }
     
     public static String USERDUKCAPIL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERDUKCAPIL"));
         }catch(Exception e){
             var=""; 
@@ -1165,8 +1180,8 @@ public class koneksiDB {
     }
     
     public static String PASSDUKCAPIL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSDUKCAPIL"));
         }catch(Exception e){
             var=""; 
@@ -1175,8 +1190,8 @@ public class koneksiDB {
     }
     
     public static String IPUSERDUKCAPIL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("IPUSERDUKCAPIL");
         }catch(Exception e){
             var=""; 
@@ -1185,8 +1200,8 @@ public class koneksiDB {
     }
     
     public static String AKTIFKANTRACKSQL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("AKTIFKANTRACKSQL"));
         }catch(Exception e){
             var=""; 
@@ -1195,8 +1210,8 @@ public class koneksiDB {
     }
     
     public static String HOSTWSLICA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("HOSTWSLICA");
         }catch(Exception e){
             var=""; 
@@ -1205,8 +1220,8 @@ public class koneksiDB {
     }
     
     public static String KEYWSLICA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("KEYWSLICA"));
         }catch(Exception e){
             var=""; 
@@ -1215,8 +1230,8 @@ public class koneksiDB {
     }
     
     public static String DEPOAKTIFOBAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("DEPOAKTIFOBAT").replaceAll("'","");
         }catch(Exception e){
             var=""; 
@@ -1225,8 +1240,8 @@ public class koneksiDB {
     }
     
     public static String STOKKOSONGRESEP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("STOKKOSONGRESEP");
         }catch(Exception e){
             var="no"; 
@@ -1235,8 +1250,8 @@ public class koneksiDB {
     }
     
     public static String NOTIFMAKSIMALNOMINALRESEPRAJAL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("NOTIFMAKSIMALNOMINALRESEPRAJAL");
         }catch(Exception e){
             var="no"; 
@@ -1245,8 +1260,8 @@ public class koneksiDB {
     }
     
     public static Double MAKSIMALNOMINALRESEPRAJAL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("MAKSIMALNOMINALRESEPRAJAL");
         }catch(Exception e){
             var="no"; 
@@ -1255,8 +1270,8 @@ public class koneksiDB {
     }
     
     public static String TAMPILKANCOPYRESEPDOKTERLAIN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("TAMPILKANCOPYRESEPDOKTERLAIN");
         }catch(Exception e){
             var="no"; 
@@ -1265,8 +1280,8 @@ public class koneksiDB {
     }
     
     public static String HPPFARMASI(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             if(prop.getProperty("HPPFARMASI").equals("h_beli")){
                 var="h_beli";
             }else{
@@ -1279,8 +1294,8 @@ public class koneksiDB {
     }
     
     public static String HPPTOKO(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             if(prop.getProperty("HPPTOKO").equals("h_beli")){
                 var="h_beli";
             }else{
@@ -1293,8 +1308,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIMEDQLAB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIMEDQLAB");
         }catch(Exception e){
             var=""; 
@@ -1303,8 +1318,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIMEDQLAB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIMEDQLAB"));
         }catch(Exception e){
             var=""; 
@@ -1313,8 +1328,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIMEDQLAB(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIMEDQLAB"));
         }catch(Exception e){
             var=""; 
@@ -1323,8 +1338,8 @@ public class koneksiDB {
     }
     
     public static String URLCARESTREAM(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLCARESTREAM");
         }catch(Exception e){
             var=""; 
@@ -1333,8 +1348,8 @@ public class koneksiDB {
     }
     
     public static String URLAPISOFTMEDIX(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPISOFTMEDIX");
         }catch(Exception e){
             var=""; 
@@ -1343,8 +1358,8 @@ public class koneksiDB {
     }
     
     public static String PRODUCTSOFTMEDIX(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PRODUCTSOFTMEDIX"));
         }catch(Exception e){
             var=""; 
@@ -1353,8 +1368,8 @@ public class koneksiDB {
     }
     
     public static String VERSIONSOFTMEDIX(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("VERSIONSOFTMEDIX"));
         }catch(Exception e){
             var=""; 
@@ -1363,8 +1378,8 @@ public class koneksiDB {
     }
     
     public static String USERIDSOFTMEDIX(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERIDSOFTMEDIX"));
         }catch(Exception e){
             var=""; 
@@ -1373,8 +1388,8 @@ public class koneksiDB {
     }
     
     public static String KEYSOFTMEDIX(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("KEYSOFTMEDIX"));
         }catch(Exception e){
             var=""; 
@@ -1383,8 +1398,8 @@ public class koneksiDB {
     }
     
     public static String RESEPRAJALKEPLAN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("RESEPRAJALKEPLAN");
         }catch(Exception e){
             var=""; 
@@ -1393,8 +1408,8 @@ public class koneksiDB {
     }
     
     public static String DIAGNOSARUJUKANMASUKAPIBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("DIAGNOSARUJUKANMASUKAPIBPJS");
         }catch(Exception e){
             var=""; 
@@ -1403,8 +1418,8 @@ public class koneksiDB {
     }
     
     public static String AKTIFKANWARNARALAN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("AKTIFKANWARNARALAN");
         }catch(Exception e){
             var=""; 
@@ -1413,8 +1428,8 @@ public class koneksiDB {
     }
     
     public static String CLIENTIDSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CLIENTIDSATUSEHAT"));
         }catch(Exception e){
             var=""; 
@@ -1423,8 +1438,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYSATUSEHAT"));
         }catch(Exception e){
             var=""; 
@@ -1433,8 +1448,8 @@ public class koneksiDB {
     }
     
     public static String IDSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("IDSATUSEHAT"));
         }catch(Exception e){
             var=""; 
@@ -1443,8 +1458,8 @@ public class koneksiDB {
     }
     
     public static String URLAUTHSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAUTHSATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1453,8 +1468,8 @@ public class koneksiDB {
     }
     
     public static String URLFHIRSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLFHIRSATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1463,8 +1478,8 @@ public class koneksiDB {
     }
     
     public static String KELURAHANSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KELURAHANSATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1473,8 +1488,8 @@ public class koneksiDB {
     }
     
     public static String KECAMATANSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KECAMATANSATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1483,8 +1498,8 @@ public class koneksiDB {
     }
     
     public static String KABUPATENSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KABUPATENSATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1493,8 +1508,8 @@ public class koneksiDB {
     }
     
     public static String PROPINSISATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("PROPINSISATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1503,8 +1518,8 @@ public class koneksiDB {
     }
     
     public static String KODEPOSSATUSEHAT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("KODEPOSSATUSEHAT");
         }catch(Exception e){
             var=""; 
@@ -1513,8 +1528,8 @@ public class koneksiDB {
     }
     
     public static String USERORTHANC(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERORTHANC"));
         }catch(Exception e){
             var=""; 
@@ -1523,8 +1538,8 @@ public class koneksiDB {
     }
     
     public static String PASSORTHANC(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSORTHANC"));
         }catch(Exception e){
             var=""; 
@@ -1533,8 +1548,8 @@ public class koneksiDB {
     }
     
     public static String PORTORTHANC(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PORTORTHANC"));
         }catch(Exception e){
             var=""; 
@@ -1543,8 +1558,8 @@ public class koneksiDB {
     }
     
     public static String URLORTHANC(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLORTHANC");
         }catch(Exception e){
             var=""; 
@@ -1553,8 +1568,8 @@ public class koneksiDB {
     }
     
     public static String ADDANTRIANAPIMOBILEJKN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ADDANTRIANAPIMOBILEJKN");
         }catch(Exception e){
             var=""; 
@@ -1563,8 +1578,8 @@ public class koneksiDB {
     }
     
     public static String JADIKANBOOKINGSURATKONTROL(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("JADIKANBOOKINGSURATKONTROL");
         }catch(Exception e){
             var=""; 
@@ -1573,8 +1588,8 @@ public class koneksiDB {
     }
     
     public static String JADIKANBOOKINGSURATKONTROLAPIBPJS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("JADIKANBOOKINGSURATKONTROLAPIBPJS");
         }catch(Exception e){
             var=""; 
@@ -1583,8 +1598,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIICARE");
         }catch(Exception e){
             var=""; 
@@ -1593,8 +1608,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPIICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPIICARE"));
         }catch(Exception e){
             var=""; 
@@ -1603,8 +1618,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPIICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPIICARE"));
         }catch(Exception e){
             var=""; 
@@ -1613,8 +1628,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPIICARE(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPIICARE"));
         }catch(Exception e){
             var=""; 
@@ -1623,8 +1638,8 @@ public class koneksiDB {
     }
     
     public static String URLAPISMARTCLAIM(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPISMARTCLAIM");
         }catch(Exception e){
             var=""; 
@@ -1633,8 +1648,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYAPISMARTCLAIM(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYAPISMARTCLAIM"));
         }catch(Exception e){
             var=""; 
@@ -1643,8 +1658,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDAPISMARTCLAIM(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDAPISMARTCLAIM"));
         }catch(Exception e){
             var=""; 
@@ -1653,8 +1668,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYAPISMARTCLAIM(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYAPISMARTCLAIM"));
         }catch(Exception e){
             var=""; 
@@ -1663,8 +1678,8 @@ public class koneksiDB {
     }
     
     public static String TANGGALMUNDUR(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("TANGGALMUNDUR");
         }catch(Exception e){
             var="yes"; 
@@ -1673,8 +1688,8 @@ public class koneksiDB {
     }
     
     public static String URLMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLMOBILEJKNFKTP");
         }catch(Exception e){
             var=""; 
@@ -1683,8 +1698,8 @@ public class koneksiDB {
     }
     
     public static String SECRETKEYMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SECRETKEYMOBILEJKNFKTP"));
         }catch(Exception e){
             var=""; 
@@ -1693,8 +1708,8 @@ public class koneksiDB {
     }
     
     public static String CONSIDMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("CONSIDMOBILEJKNFKTP"));
         }catch(Exception e){
             var=""; 
@@ -1703,8 +1718,8 @@ public class koneksiDB {
     }
     
     public static String USERKEYMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERKEYMOBILEJKNFKTP"));
         }catch(Exception e){
             var=""; 
@@ -1713,8 +1728,8 @@ public class koneksiDB {
     }
     
     public static String PASSMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSMOBILEJKNFKTP"));
         }catch(Exception e){
             var=""; 
@@ -1723,8 +1738,8 @@ public class koneksiDB {
     }
     
     public static String USERMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERMOBILEJKNFKTP"));
         }catch(Exception e){
             var=""; 
@@ -1733,8 +1748,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPATHPEMBAYARANPIHAKKETIGA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPATHPEMBAYARANPIHAKKETIGA"));
         }catch(Exception e){
             var=""; 
@@ -1743,8 +1758,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPATHPEMBAYARANPAJAK(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPATHPEMBAYARANPAJAK"));
         }catch(Exception e){
             var=""; 
@@ -1753,8 +1768,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPATHPEMBAYARANVIRTUALACCOUNT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPATHPEMBAYARANVIRTUALACCOUNT"));
         }catch(Exception e){
             var=""; 
@@ -1763,8 +1778,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPATHACK(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPATHACK"));
         }catch(Exception e){
             var=""; 
@@ -1773,8 +1788,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPATHMT940(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPATHMT940"));
         }catch(Exception e){
             var=""; 
@@ -1783,8 +1798,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIHOST(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIHOST"));
         }catch(Exception e){
             var=""; 
@@ -1793,8 +1808,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPORT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPORT"));
         }catch(Exception e){
             var=""; 
@@ -1803,8 +1818,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIUSER(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIUSER"));
         }catch(Exception e){
             var=""; 
@@ -1813,8 +1828,8 @@ public class koneksiDB {
     }
     
     public static String SFTPMANDIRIPAS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPMANDIRIPAS"));
         }catch(Exception e){
             var=""; 
@@ -1823,8 +1838,8 @@ public class koneksiDB {
     }
     
     public static String KUNCIDOKTERRANAP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("KUNCIDOKTERRANAP"));
         }catch(Exception e){
             var=""; 
@@ -1833,8 +1848,8 @@ public class koneksiDB {
     }
     
     public static String ADDANTRIANAPIMOBILEJKNFKTP(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("ADDANTRIANAPIMOBILEJKNFKTP");
         }catch(Exception e){
             var=""; 
@@ -1843,8 +1858,8 @@ public class koneksiDB {
     }
     
     public static String URLAPIESIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPIESIGN");
         }catch(Exception e){
             var=""; 
@@ -1853,8 +1868,8 @@ public class koneksiDB {
     }
     
     public static String USERNAMEAPIESIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("USERNAMEAPIESIGN"));
         }catch(Exception e){
             var=""; 
@@ -1863,8 +1878,8 @@ public class koneksiDB {
     }
     
     public static String PASSAPIESIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("PASSAPIESIGN"));
         }catch(Exception e){
             var=""; 
@@ -1873,8 +1888,8 @@ public class koneksiDB {
     }
     
     public static String SFTPFILEESIGNHOST(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPFILEESIGNHOST"));
         }catch(Exception e){
             var=""; 
@@ -1883,8 +1898,8 @@ public class koneksiDB {
     }
     
     public static String SFTPFILEESIGNPORT(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPFILEESIGNPORT"));
         }catch(Exception e){
             var=""; 
@@ -1893,8 +1908,8 @@ public class koneksiDB {
     }
     
     public static String SFTPFILEESIGNUSER(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPFILEESIGNUSER"));
         }catch(Exception e){
             var=""; 
@@ -1903,8 +1918,8 @@ public class koneksiDB {
     }
     
     public static String SFTPFILEESIGNPAS(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPFILEESIGNPAS"));
         }catch(Exception e){
             var=""; 
@@ -1913,8 +1928,8 @@ public class koneksiDB {
     }
     
     public static String SFTPFILEESIGNFOLDER(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("SFTPFILEESIGNFOLDER"));
         }catch(Exception e){
             var=""; 
@@ -1923,8 +1938,8 @@ public class koneksiDB {
     }
     
     public static String URLAKSESFILEESIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAKSESFILEESIGN");
         }catch(Exception e){
             var=""; 
@@ -1933,8 +1948,8 @@ public class koneksiDB {
     }
     
     public static String URLAPISERTISIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLAPISERTISIGN");
         }catch(Exception e){
             var=""; 
@@ -1943,8 +1958,8 @@ public class koneksiDB {
     }
     
     public static String APIKEYSERTISIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=EnkripsiAES.decrypt(prop.getProperty("APIKEYSERTISIGN"));
         }catch(Exception e){
             var=""; 
@@ -1953,8 +1968,8 @@ public class koneksiDB {
     }
     
     public static String URLDOKUMENSERTISIGN(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("URLDOKUMENSERTISIGN");
         }catch(Exception e){
             var=""; 
@@ -1963,8 +1978,8 @@ public class koneksiDB {
     }
     
     public static String TAMPILTARIFOPERASI(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var=prop.getProperty("TAMPILTARIFOPERASI");
         }catch(Exception e){
             var="no"; 
@@ -1973,15 +1988,17 @@ public class koneksiDB {
     }
     
      public static String NOWABOOKINGPERIKSA(){
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
+            Properties gabungan = new Properties(); // RSPK: tidak menimpa prop bersama
+            gabungan.putAll(prop);
             File extra = new File("setting/database-extra.xml");
             if (extra.exists()) {
                 try (FileInputStream fisExtra = new FileInputStream(extra)) {
-                    prop.loadFromXML(fisExtra);
+                    gabungan.loadFromXML(fisExtra);
                 }
             }
-            var=prop.getProperty("NOWABOOKINGPERIKSA");
+            var=gabungan.getProperty("NOWABOOKINGPERIKSA");
         }catch(Exception e){
             var="";
         }
@@ -1989,8 +2006,8 @@ public class koneksiDB {
     }
 
     public static String URLAPPLINKSATUSEHAT() {
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var = prop.getProperty("URLAPPLINKSATUSEHAT");
             if (var == null) {
                 var = "";
@@ -2002,8 +2019,8 @@ public class koneksiDB {
     }
 
     public static String IDORGBPJSSATUSEHAT() {
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var = prop.getProperty("IDORGBPJSSATUSEHAT");
         } catch (Exception e) {
             var = "";
@@ -2012,8 +2029,8 @@ public class koneksiDB {
     }
 
     public static String KODEAKUNPENGELUARANHARIAN() {
-        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
-            prop.loadFromXML(fis);
+        try {
+            muatSetting();
             var = prop.getProperty("KODEAKUNPENGELUARANHARIAN");
         } catch (Exception e) {
             var = "";
@@ -2023,7 +2040,7 @@ public class koneksiDB {
 
     public static String URLRMESATUSEHAT() {
         try {
-            try (FileInputStream fisx = new FileInputStream("setting/database.xml")) { prop.loadFromXML(fisx); }
+            muatSetting();
             var = prop.getProperty("URLRMESATUSEHAT");
         } catch (Exception e) {
             var = "";

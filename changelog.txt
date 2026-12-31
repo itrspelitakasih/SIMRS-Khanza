@@ -8,6 +8,13 @@ Perbaikan:
 - Daftar dokter, petugas dan pegawai di jendela pencarian diperbarui
   setiap aplikasi dibuka, jadi data baru langsung muncul.
 - Nama dokter dan petugas tampil lebih cepat setelah update aplikasi.
+- Registrasi, IGD/UGD, Rawat Inap dan Rawat Jalan terbuka lebih cepat
+  dari menu atas.
+- Daftar Pasien Rawat Inap: kolom Kamar menampilkan nomor kamar dulu,
+  misalnya 215 - Kamar Kelas 2.
+- Menu Program: menu yang tidak sesuai hak akses user kini tidak aktif.
+- Ikon menu utama dirapikan dan bayangan pantulannya dihilangkan.
+- Logo rumah sakit di kop surat lebih tajam.
 
 Versi 202612.31 (31-12-2026)
 ----------------------------------------

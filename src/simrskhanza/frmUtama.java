@@ -1416,6 +1416,7 @@ public class frmUtama extends javax.swing.JFrame {
         tambahMenuRoleUser();
         tambahMenuSetWATelegram();
         tambahMenuPengajuanHapus();
+        pasangAksesMenuProgram();
         tambahMenuPanduan();
         tambahMenuInfoUpdate();
         tambahMenuSuratMenemaniBerobat();
@@ -16496,6 +16497,41 @@ private void formWindowStateChanged(java.awt.event.WindowEvent evt) {//GEN-FIRST
             DlgPengajuanHapus.buka(PanelUtama,"",new java.util.ArrayList<>());
         });
         jMenu1.insert(MnPengajuanHapus,jMenu1.getPopupMenu().getComponentIndex(jSeparator14));
+    }
+    /** RSPK: item menu Program disesuaikan dengan hak akses user setiap kali menu dibuka, jadi tetap benar setelah log in/log out. */
+    private void pasangAksesMenuProgram(){
+        jMenu1.getPopupMenu().addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
+                aturAksesMenuProgram();
+            }
+            @Override
+            public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent e) {}
+            @Override
+            public void popupMenuCanceled(javax.swing.event.PopupMenuEvent e) {}
+        });
+    }
+    private void aturAksesMenuProgram(){
+        boolean adminUtama="Admin Utama".equals(akses.getkode());
+        for(java.awt.Component item:jMenu1.getPopupMenu().getComponents()){
+            if(item.getName()==null){
+                continue;
+            }
+            switch (item.getName()) {
+                case "MnTemplatePesanWA":
+                case "MnMonitoringWA":
+                case "MnRoleUser":
+                case "MnSetWATelegram":
+                    item.setEnabled(adminUtama);
+                    break;
+                case "MnPaketTindakan":
+                    item.setEnabled(bolehPaketTindakan());
+                    break;
+                case "MnPengajuanHapus": // semua user yang sudah log in boleh mengajukan; menyetujui dicek di dalam form
+                    item.setEnabled(akses.getkode()!=null&&!akses.getkode().trim().equals(""));
+                    break;
+            }
+        }
     }
     /** Menu bar "Panduan": membuka panduan/index.html (folder panduan ikut hasil build di dist/panduan). */
     private void tambahMenuPanduan(){

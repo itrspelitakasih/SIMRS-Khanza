@@ -33,6 +33,7 @@ public class SIMRSKhanza {
            // RSPK: pemantau freeze mulai setelah jendela utama tampil; pembuatan ±1.300 tombol menu
            // di initKhanza (±2 detik, sekali saat buka aplikasi) tidak dicatat sebagai freeze
            fungsi.PemantauFreeze.mulai();
+           fungsi.PemuatForm.mulai(); // RSPK: kelas form Registrasi, IGD, Rawat Inap, Rawat Jalan dimuat di latar belakang
         });
     }
     
