@@ -1,7 +1,7 @@
 INFORMASI UPDATE SIMRS KHANZA - RS PELITA KASIH
 ========================================
 
-Versi 202701.01 (01-01-2027)
+Versi 20270101 (01-01-2027)
 ----------------------------------------
 Fitur baru:
 - Tombol Toko di menu atas, di sebelah Farmasi. Isinya Penjualan Toko,
